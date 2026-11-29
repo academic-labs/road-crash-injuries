@@ -1,9 +1,9 @@
 // Chapter 3: How do people get hurt?  Sankey (main), sorted bars and a trend line (supporting).
-import * as d3 from "./d3.js";
+import * as d3 from "../d3.js";
 import { sankey as makeSankey, sankeyLinkHorizontal } from "https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/+esm";
-import { attachTooltip } from "./tooltip.js";
+import { attachTooltip } from "../tooltip.js";
 import * as M from "./chapter3-data.js";
-import * as S from "./shared.js";
+import * as S from "../shared.js";
 
 const DATA_URL = "data/national_by_road_user_counterparty_year.csv";
 const state = { year: 2021, travel: S.loadTravel() };

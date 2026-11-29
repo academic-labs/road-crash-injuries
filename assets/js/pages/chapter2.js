@@ -1,7 +1,7 @@
 // Chapter 2: Who is getting hurt?  Indexed lines (main), age heatmap and women/men split (supporting).
-import * as d3 from "./d3.js";
-import { attachTooltip } from "./tooltip.js";
-import * as S from "./shared.js";
+import * as d3 from "../d3.js";
+import { attachTooltip } from "../tooltip.js";
+import * as S from "../shared.js";
 
 const $ = (sel) => document.querySelector(sel);
 const state = { travel: S.loadTravel(), mode: "index" };

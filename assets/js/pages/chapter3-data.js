@@ -1,6 +1,6 @@
 // Chapter 3 data helpers. Pure functions, no DOM, so they are easy to test.
 // Input rows come from data/national_by_road_user_counterparty_year.csv (KNIME output).
-import { USER_GROUPS, userGroup, TRAVEL, fmt, pct } from "./shared.js";
+import { USER_GROUPS, userGroup, TRAVEL, fmt, pct } from "../shared.js";
 export { USER_GROUPS, userGroup, TRAVEL, fmt, pct };
 
 // Right side of the Sankey: what they were hit by or crashed into (10 counterparties grouped into 5)
