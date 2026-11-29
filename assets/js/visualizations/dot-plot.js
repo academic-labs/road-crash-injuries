@@ -1,0 +1,190 @@
+/**
+ * visualizations/dot-plot.js
+ * A horizontal dot plot: one row per item, a dot at its value, a leader line from zero and the
+ * value printed beside the dot. Position on a common scale is the most accurate way to compare
+ * values (Munzner, 2014). Used by C10 (counts and rates by state); built so C7 (counterparty
+ * shares) and C8 (remoteness) can reuse it: optional hollow reference dot, fixed x range.
+ *
+ * Contract (coding-plan §6): createDotPlot(container, options) -> { update, resize, destroy }
+ *
+ * update(data, viewState):
+ *   data = { rows: [{ key, label, shortLabel, value, valueText?, refValue?, raw }] }
+ *   Rows are drawn in the order given (the page sorts). Rows are keyed by `key`, so a re-sort
+ *   moves each row smoothly to its new place instead of redrawing it.
+ *
+ * options: title, describe(data, viewState), xLabel, xFormat, xMax (fixed end of the scale, or
+ *   null for automatic), rowHeight, colorVar, tooltip({ row }) -> { title, rows, note },
+ *   ariaLabel(row) -> string
+ *
+ * Keyboard: one Tab stop per plot; Up/Down (and Left/Right) move between rows in visual order;
+ * Home/End first/last; Escape closes the tooltip. Labels switch to short labels on narrow plots.
+ *
+ * AI-ASSISTED [Claude Sonnet 5.5, 2026-11-28]: drafted from coding-plan §7 (C7, C8, C10), §8, §9;
+ * reviewed by K
+ */
+import * as d3 from '../utils/d3.js';
+import { cssVar, getDuration } from '../utils/constants.js';
+import { formatInteger } from '../utils/format.js';
+import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
+import { describeChart, makeRovingFocus } from '../utils/a11y.js';
+
+const MIN_WIDTH_PX = 200;
+const NARROW_BELOW_PX = 420;      // below this, use short labels
+const LABEL_WIDE_PX = 150;
+const LABEL_NARROW_PX = 44;
+const MARGIN = { top: 30, right: 60, bottom: 30 };
+const DOT_RADIUS = 6;
+
+export function createDotPlot(container, options = {}) {
+  const opts = {
+    title: 'Dot plot',
+    describe: () => '',
+    xLabel: '',
+    xFormat: formatInteger,
+    xMax: null,
+    rowHeight: 40,
+    colorVar: '--color-all-road-users',
+    tooltip: null,
+    ariaLabel: null,
+    ...options
+  };
+
+  const svg = d3.select(container).append('svg').attr('class', 'chart chart--dotplot');
+  const svgNode = svg.node();
+  const gGrid = svg.append('g').attr('class', 'chart__grid');
+  const gRows = svg.append('g').attr('class', 'chart__rows');
+  const gRing = svg.append('g').attr('class', 'chart__focus-ring').attr('aria-hidden', 'true').attr('display', 'none');
+  const gAxis = svg.append('g').attr('class', 'chart__axis chart__axis--x');
+  const axisTitle = svg.append('text').attr('class', 'chart__axis-title').attr('x', 0).attr('y', 14);
+  gRing.append('rect').attr('class', 'chart__ring-halo');
+  gRing.append('rect').attr('class', 'chart__ring');
+
+  let current = null;
+  let lastWidth = 0;
+
+  /* ---------- keyboard ---------- */
+  function getItems() {
+    return gRows.selectAll('.chart__row').nodes()
+      .sort((a, b) => d3.select(a).datum().index - d3.select(b).datum().index);
+  }
+  const roving = makeRovingFocus(svgNode, getItems);
+
+  /* ---------- drawing ---------- */
+  function draw(animate) {
+    if (!current) return;
+    const width = container.clientWidth;
+    if (!width) return;
+    lastWidth = width;
+    const { data, viewState } = current;
+    const duration = animate ? getDuration() : 0;
+    const t = (selection) => (duration ? selection.transition().duration(duration) : selection);
+
+    const w = Math.max(MIN_WIDTH_PX, width);
+    const narrow = w < NARROW_BELOW_PX;
+    const labelWidth = narrow ? LABEL_NARROW_PX : LABEL_WIDE_PX;
+    const rows = data.rows.map((row, index) => ({ ...row, index }));
+    const innerW = w - labelWidth - MARGIN.right;
+    const innerH = rows.length * opts.rowHeight;
+    const h = MARGIN.top + innerH + MARGIN.bottom;
+    svg.attr('width', w).attr('height', h);
+
+    const top = d3.max(rows, (r) => Math.max(r.value ?? 0, r.refValue ?? 0)) || 1;
+    const x = d3.scaleLinear().domain([0, opts.xMax ?? top * 1.05]).nice().range([0, innerW]);
+    if (opts.xMax !== null) x.domain([0, opts.xMax]);
+
+    const place = (g) => g.attr('transform', `translate(${labelWidth},${MARGIN.top})`);
+    [gGrid, gRows, gRing].forEach(place);
+    gAxis.attr('transform', `translate(${labelWidth},${MARGIN.top + innerH})`);
+
+    const ticks = Math.max(3, Math.min(5, Math.round(innerW / 80)));
+    gAxis.call(d3.axisBottom(x).ticks(ticks).tickFormat(opts.xFormat).tickSizeOuter(0).tickPadding(6));
+    gAxis.attr('font-size', null).attr('font-family', null).select('.domain').attr('class', 'domain chart__domain');
+    gGrid.selectAll('line').data(x.ticks(ticks)).join('line')
+      .attr('class', 'chart__gridline').attr('y1', 0).attr('y2', innerH)
+      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d));
+    axisTitle.text(opts.xLabel);
+
+    const color = cssVar(opts.colorVar);
+    const muted = cssVar('--color-muted');
+    const surface = cssVar('--color-surface');
+    const rowY = (d) => d.index * opts.rowHeight;
+    const dotX = (d) => x(d.value ?? 0);
+    const valueText = (d) => (d.value === null ? '\u2013' : d.valueText ?? opts.xFormat(d.value));
+    const labelOf = (d) => (narrow && d.shortLabel ? d.shortLabel : d.label);
+    const ariaLabel = (d) => (opts.ariaLabel ? opts.ariaLabel(d)
+      : `${d.label}: ${valueText(d)}`);
+    const tooltipContent = (d) => (opts.tooltip ? opts.tooltip({ row: d }) : {
+      title: d.label, rows: [[opts.xLabel || 'Value', valueText(d)]]
+    });
+
+    const wasFocused = svgNode.contains(document.activeElement);
+    const focusedKey = wasFocused ? d3.select(document.activeElement).datum()?.key : null;
+
+    const groups = gRows.selectAll('g.chart__row').data(rows, (d) => d.key).join((enter) => {
+      const g = enter.append('g').attr('class', 'chart__row').attr('tabindex', -1).attr('role', 'img')
+        .attr('transform', (d) => `translate(0,${rowY(d)})`);
+      g.append('rect').attr('class', 'chart__hit-row');
+      g.append('line').attr('class', 'chart__leader');
+      g.append('circle').attr('class', 'chart__ref-dot').attr('r', DOT_RADIUS);
+      g.append('circle').attr('class', 'chart__dot').attr('r', DOT_RADIUS);
+      g.append('text').attr('class', 'chart__row-label');
+      g.append('text').attr('class', 'chart__value-label');
+      return g;
+    });
+    groups.attr('aria-label', ariaLabel);                  // A11Y: every focusable row is named
+    t(groups).attr('transform', (d) => `translate(0,${rowY(d)})`);
+
+    groups.select('rect.chart__hit-row').attr('x', -labelWidth).attr('y', 0)
+      .attr('width', w).attr('height', opts.rowHeight);
+    const mid = opts.rowHeight / 2;
+    groups.select('text.chart__row-label').attr('x', -10).attr('y', mid).attr('dy', '0.32em')
+      .attr('text-anchor', 'end').text(labelOf);
+    const leaders = groups.select('line.chart__leader').attr('y1', mid).attr('y2', mid).attr('x1', 0).attr('stroke', color)
+      .attr('display', (d) => (d.value === null ? 'none' : null));
+    t(leaders).attr('x2', dotX);
+    const dots = groups.select('circle.chart__dot').attr('cy', mid).attr('fill', color).attr('stroke', surface)
+      .attr('display', (d) => (d.value === null ? 'none' : null));
+    t(dots).attr('cx', dotX);
+    // Optional hollow reference dot (for example "Everyone" on C7)
+    groups.select('circle.chart__ref-dot').attr('cy', mid).attr('fill', surface).attr('stroke', muted)
+      .attr('display', (d) => (d.refValue == null ? 'none' : null))
+      .attr('cx', (d) => x(d.refValue ?? 0));
+    const labels = groups.select('text.chart__value-label').attr('y', mid).attr('dy', '0.32em')
+      .attr('text-anchor', 'start').text(valueText);
+    t(labels).attr('x', (d) => dotX(d) + DOT_RADIUS + 6);
+
+    attachTooltip(groups, tooltipContent);
+    groups.on('focus.ring', (event, d) => {
+      gRing.attr('display', null).attr('transform', `translate(${labelWidth},${MARGIN.top + rowY(d)})`);
+      gRing.selectAll('rect').attr('x', -labelWidth + 2).attr('y', 2).attr('width', w - 4)
+        .attr('height', opts.rowHeight - 4).attr('rx', 4);
+    }).on('blur.ring', () => gRing.attr('display', 'none'));
+
+    describeChart(svg, {
+      title: opts.title,
+      desc: `${opts.describe(data, viewState)} Use the up and down arrow keys to move between rows. Press Escape to close the details.`.trim(),
+      interactive: true
+    });
+
+    roving.refresh();
+    if (focusedKey) {
+      const target = gRows.selectAll('.chart__row').filter((d) => d.key === focusedKey).node();
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  return {
+    update(data, viewState = {}) {
+      current = { data, viewState };
+      draw(true);
+    },
+    resize() {
+      if (current && container.clientWidth !== lastWidth) draw(false);
+    },
+    destroy() {
+      roving.destroy();
+      hideTooltip();
+      svg.remove();
+    }
+  };
+}

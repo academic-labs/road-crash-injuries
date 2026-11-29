@@ -1,53 +1,123 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hospitalised injuries from road crashes in Australia</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Road crash injuries in Australia: the hidden toll</title>
+  <meta name="description" content="Far more people are hospitalised than killed on Australian roads. A short data story, 2011 to 2021.">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/main.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <header class="site-header">
-    <nav class="site-nav" aria-label="Story">
-      <a href="index.html" aria-current="page">Intro</a>
-      <a href="chapter-1.html">1</a>
-      <a href="chapter-2.html">2</a>
-      <a href="chapter-3.html">3</a>
-      <a href="chapter-4.html">4</a>
-      <a href="about-data.html">About the data</a>
-    </nav>
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="index.html">Road crash injuries in Australia</a>
+      <nav aria-label="Main">
+        <details class="site-nav" open>
+          <summary>Menu</summary>
+          <ul>
+            <li><a href="index.html" aria-current="page">Introduction</a></li>
+            <li><a href="chapter-1.html">1. The hidden toll</a></li>
+            <li><a href="chapter-2.html">2. Who is getting hurt?</a></li>
+            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
+            <li><a href="chapter-4.html">4. Where you live</a></li>
+            <li><a href="about-data.html">About the data</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
   </header>
 
-  <main id="main" class="page">
-    <h1 class="chapter-title">Hospitalised injuries from road crashes in Australia</h1>
-    <p class="hero-number">39,505</p>
-    <p class="chapter-takeaway">hospital cases from road crashes in Australia in 2021. News stories focus on deaths, but many more people are hurt and go to hospital.</p>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <section class="intro-hero" aria-labelledby="page-title">
+        <h1 id="page-title">Every year, tens of thousands of people are hospitalised after a road crash in Australia.</h1>
+        <p class="intro-hero__lead">In <span data-stat="latest_year" data-format="year">2021</span>, about
+          <span data-stat="hosp_per_death_2021" data-format="ratio0">35</span> people were hospitalised for every
+          person killed. See why that matters.</p>
+        <p class="intro-actions">
+          <a class="button button--primary" href="chapter-1.html">See why this matters</a>
+        </p>
 
-    <section class="prose" aria-labelledby="pick">
-      <h2 id="pick">Start with how you travel</h2>
-      <p>Pick the way you usually get around. The story will highlight people like you in chapters 2 and 3. You can change your choice at any time.</p>
-    </section>
-    <div class="travel-bar" role="group" aria-labelledby="travel-label">
-      <span id="travel-label" class="travel-label">How do you travel?</span>
-      <span id="travel-options" style="display: contents"></span>
-      <span id="travel-showing" class="travel-showing" aria-live="polite">Your story follows: Everyone</span>
+        <div class="stat-cards">
+          <div class="stat-card">
+            <span class="stat-card__value" data-stat="hosp_2021" data-format="integer">n/a</span>
+            <p>people were hospitalised after a road crash in 2021.</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__value" data-stat="deaths_2021" data-format="integer">n/a</span>
+            <p>people died on the roads in 2021.</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__value"><span data-stat="hosp_change_pct_2011_2021" data-format="decimal0">n/a</span>%</span>
+            <p>more people were hospitalised than in 2011. The population grew too, so see Chapter 1.</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__value"><span data-stat="vulnerable_hosp_share_2021" data-format="decimal0">n/a</span>%</span>
+            <p>of people hospitalised were on foot, on a motorbike or on a bike. Of those who died, it was
+              <span data-stat="vulnerable_deaths_share_2021" data-format="decimal0">n/a</span>%.</p>
+          </div>
+        </div>
+        <p class="intro-hero__caveat">Deaths and hospitalisations come from different sources and use
+          different definitions, so “about 35 for every death” is a guide, not an exact figure.</p>
+      </section>
+
+      <section class="intro-section intro-section--statement" aria-labelledby="message-heading">
+        <h2 id="message-heading">The story in one sentence</h2>
+        <p class="intro-message">Many more people are hurt on Australian roads than killed, who is hurt is
+          changing, and where you live changes the rate, so totals alone do not show how safe roads are.</p>
+      </section>
+
+      <section class="intro-section prose" aria-labelledby="audience-heading">
+        <h2 id="audience-heading">Who this is for</h2>
+        <p>Anyone who drives, rides, cycles or walks in Australia. Journalists, researchers and students will
+          find tables, downloads and sources on every chart and on the
+          <a href="about-data.html">About the data</a> page.</p>
+      </section>
+
+      <section class="intro-section" aria-labelledby="chapters-heading">
+        <h2 id="chapters-heading">Four chapters, four questions</h2>
+        <ol class="chapter-list">
+          <li><a href="chapter-1.html">The hidden toll</a> <span>How many people are hurt, and is it getting worse?</span></li>
+          <li><a href="chapter-2.html">Who is getting hurt?</a> <span>Who is hurt, and how is that changing?</span></li>
+          <li><a href="chapter-3.html">How do people get hurt?</a> <span>With whom or what are people hurt?</span></li>
+          <li><a href="chapter-4.html">Where you live</a> <span>Do rates differ between states and territories?</span></li>
+        </ol>
+      </section>
+
+      <section class="intro-section prose" aria-labelledby="tips-heading">
+        <h2 id="tips-heading">Three tips for reading the charts</h2>
+        <ol>
+          <li><strong>Counts are not risk.</strong> More people hurt does not mean a place or group is less safe.
+            Each chart says whether it shows counts, shares or rates.</li>
+          <li><strong>Every chart explains itself.</strong> Open “How to read this chart”, or choose “View as
+            table” to see every number.</li>
+          <li><strong>Select a point for details.</strong> Click, tap, or use the arrow keys to see the exact
+            numbers.</li>
+        </ol>
+      </section>
+
+      <p class="intro-actions">
+        <a class="button button--primary" href="chapter-1.html">Start with the hidden toll</a>
+        <a class="button button--quiet" href="about-data.html">About the data</a>
+      </p>
+
+      <noscript>
+        <p>The numbers and charts on this site need JavaScript. You can still download the data:
+          <a href="assets/data/processed/national_by_year_derived.csv">hospitalisations and rates per year (CSV)</a>.</p>
+      </noscript>
     </div>
-
-    <a class="start-link" href="chapter-1.html">Start the story</a>
-
-    <section class="prose" aria-labelledby="chapters">
-      <h2 id="chapters">What you will see</h2>
-      <ol class="chapter-list">
-        <li><a href="chapter-1.html">The hidden toll:</a> how many people are hurt each year, and how that has changed.</li>
-        <li><a href="chapter-2.html">Who is getting hurt:</a> which groups of people, and their ages.</li>
-        <li><a href="chapter-3.html">How people get hurt:</a> what they crashed into.</li>
-        <li><a href="chapter-4.html">Where in Australia:</a> coming soon.</li>
-      </ol>
-      <p>The numbers come from open government data. Read <a href="about-data.html">about the data</a> to see what they can and cannot tell us.</p>
-    </section>
   </main>
 
-  <script type="module" src="assets/js/index.js"></script>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Data: Bureau of Infrastructure and Transport Research Economics, <em>Hospitalised Injury</em> (September 2023);
+        Bureau of Infrastructure and Transport Research Economics, <em>Road trauma Australia 2021</em>;
+        Australian Bureau of Statistics, <em>National, state and territory population</em>.
+        <a href="about-data.html">About the data</a></p>
+    </div>
+  </footer>
 </body>
 </html>
