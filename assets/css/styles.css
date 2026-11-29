@@ -1,0 +1,493 @@
+/* ==========================================================================
+   styles.css: tokens, base, layout, header, controls, chart card, tooltip
+   Plan refs: coding-plan.md §4 (layout), §7 (colour tokens), §9 (accessibility)
+   AI-ASSISTED [Claude Sonnet 5.5, 2026-11-28]; reviewed by K
+   Rules: body text >= 1rem (16px); chart text >= 0.75rem (12px); no px font sizes;
+   graphics >= 3:1, text >= 4.5:1. Chart-specific styles go in charts.css.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* Data colours (constants.js reads these; never hard-code them in JS) */
+  --color-car-occupants: #0072B2;
+  --color-motorcyclists: #D55E00;
+  --color-cyclists: #009E73;
+  --color-pedestrians: #CC79A7;
+  --color-pedestrians-edge: #9C5C82;  /* 1px outline keeps hue, lifts graphics contrast */
+  --color-other-road-users: #6B6B6B;
+  --color-all-road-users: #222222;
+  --color-grid: #D9D9D9;
+  --color-break: #767676;
+  --color-band: #DCE6F2;
+  --color-focus: #0B5FFF;
+
+  /* Text and surfaces */
+  --color-text: #1A1A1A;
+  --color-muted: #595959;             /* 7:1 on white */
+  --color-link: #0B4FB3;
+  --color-bg: #F2F4F6;
+  --color-surface: #FFFFFF;
+  --color-border: #D9D9D9;            /* decorative edges only */
+  --color-border-strong: #767676;     /* control edges: 4.5:1, meets 1.4.11 */
+  --color-ink: #12263A;               /* header, selected states (not a data colour) */
+  --color-on-ink: #FFFFFF;
+  --color-callout: #E8EFF7;
+
+  /* Type */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Avenir Next', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  --text-2xl: clamp(1.875rem, 1.3rem + 2.4vw, 3rem);
+  --text-stat: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --text-chart: 0.8125rem;            /* 13px; floor is 12px */
+  --line: 1.55;
+
+  /* Space and shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --space-7: 4rem;
+  --radius: 0.5rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --content-max: 68.75rem;            /* ~1100px */
+  --prose-max: 40rem;                 /* ~65 characters */
+  --target: 2.75rem;                  /* 44px minimum touch target */
+
+  /* Sticky heights: main.js overwrites these with measured values (ResizeObserver) */
+  --header-height: 4rem;
+  --sticky-height: 4rem;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* A11Y: focused elements and #anchors are never hidden under the sticky bars */
+  scroll-padding-top: calc(var(--sticky-height) + var(--space-3));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--line);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  margin: 0 0 var(--space-3);
+  text-wrap: balance;
+}
+h1 { font-size: var(--text-2xl); font-weight: 750; letter-spacing: -0.02em; }
+h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: var(--text-lg); font-weight: 700; }
+
+p, ul, ol { margin: 0 0 var(--space-4); }
+a { color: var(--color-link); text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
+img, svg { max-width: 100%; }
+
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A11Y: dual-tone focus ring (white inner gap + blue ring) so it survives dark tiles */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+svg :focus-visible { box-shadow: none; }   /* box-shadow does not apply to SVG */
+
+/* A11Y: skip link, first focus stop on every page */
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 300;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  border-radius: var(--radius);
+}
+.skip-link:focus { top: var(--space-3); }
+
+.container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.prose { max-width: var(--prose-max); }
+
+/* ---------- 3. Header and navigation ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-height: 3.5rem;
+  padding-block: var(--space-2);
+}
+.site-header__brand {
+  font-family: var(--font-display);
+  font-weight: 750;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.site-header__progress { margin-inline-start: auto; color: var(--color-muted); }
+
+.site-nav summary {
+  min-height: var(--target);
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-3);
+  cursor: pointer;
+  font-weight: 600;
+}
+.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.site-nav a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  padding-inline: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.site-nav a:hover { border-bottom-color: var(--color-border-strong); }
+/* Not colour alone: the current page also gets a heavier weight and an underline bar */
+.site-nav a[aria-current='page'] {
+  font-weight: 700;
+  border-bottom-color: var(--color-ink);
+}
+
+/* main.js keeps <details> open at >= 768px, so the summary is hidden there */
+@media (min-width: 48em) {
+  .site-nav summary { display: none; }
+  .site-nav ul { flex-direction: row; }
+}
+
+/* ---------- 4. Chapter controls (sticky, directly under the header) ---------- */
+.chapter-controls {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 90;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.chapter-controls__inner {
+  display: flex;
+  flex-wrap: wrap;                    /* wraps instead of scrolling sideways at 320px */
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-2);
+}
+.control-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.control-group legend { padding: 0; margin-bottom: var(--space-1); font-weight: 650; }
+.control-group__options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Radio "choice" pills. The real input stays in place and covers the label, so
+   native arrow-key behaviour, hit area and screen-reader semantics are kept. */
+.choice { position: relative; display: inline-flex; }
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding-inline: var(--space-4);
+  border: 2px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+.choice input:hover + span { background: var(--color-callout); }
+/* Not colour alone: the selected choice also shows a tick */
+.choice input:checked + span {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-on-ink);
+  font-weight: 650;
+}
+.choice input:checked + span::before { content: '\2713'; }
+.choice input:focus-visible + span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+.year-control { display: flex; align-items: center; gap: var(--space-3); }
+.year-control input[type='range'] {
+  width: min(100%, 18rem);
+  height: var(--target);
+  accent-color: var(--color-ink);
+}
+.year-control output { min-width: 3.5ch; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.chapter-controls__status { flex: 1 1 14rem; margin: 0; color: var(--color-muted); }
+
+/* ---------- 5. Buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding-inline: var(--space-4);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: var(--color-callout); }
+.button--primary { background: var(--color-ink); color: var(--color-on-ink); }
+.button--primary:hover { background: #1D3A57; }
+.button--quiet { border-color: var(--color-border-strong); font-weight: 500; }
+
+/* ---------- 6. Main content blocks ---------- */
+main { padding-block: var(--space-6) var(--space-7); }
+main:focus { outline: none; }          /* main is a skip-link target, not a control */
+
+.page-intro { margin-bottom: var(--space-5); }
+
+/* One plain-language sentence under the h1 */
+.takeaway {
+  padding: var(--space-4) var(--space-5);              /* spans the full content width, like the charts */
+  border-inline-start: 4px solid var(--color-ink);
+  background: var(--color-callout);
+  font-size: var(--text-lg);
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
+.stat-card {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.stat-card__value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-stat);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Introduction page. Only the hero is centred: it is one short focal block. Reading blocks are
+   centred as blocks but keep left-aligned text, which is easier to read and to scan. */
+.intro-hero { margin-bottom: var(--space-6); text-align: center; }
+.intro-hero h1 {
+  max-width: 30ch;
+  margin-inline: auto;
+  font-size: clamp(2rem, 1.3rem + 3.2vw, 3.5rem);
+}
+.intro-hero__lead {
+  max-width: 36rem;
+  margin: 0 auto var(--space-4);
+  font-size: var(--text-xl);
+  line-height: 1.35;
+}
+.intro-hero__caveat { max-width: var(--prose-max); margin-inline: auto; color: var(--color-muted); }
+.intro-hero .intro-actions { justify-content: center; }
+.intro-hero .stat-cards { margin-block: var(--space-6) var(--space-4); }
+.intro-hero .stat-card { text-align: center; }
+.stat-card p { margin: var(--space-2) 0 0; }
+.intro-section { max-width: var(--prose-max); margin: 0 auto var(--space-6); }
+.intro-section--statement { max-width: 46rem; text-align: center; }
+.intro-message { font-size: var(--text-xl); font-weight: 650; line-height: 1.35; text-wrap: balance; }
+.chapter-list { padding-inline-start: 1.5rem; }
+.chapter-list li { margin-bottom: var(--space-3); }
+.chapter-list a { font-weight: 700; }
+.chapter-list span { display: block; color: var(--color-muted); }
+.intro-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); max-width: var(--prose-max); margin: 0 auto var(--space-4); }
+main > .container > .intro-actions { justify-content: center; }
+
+/* ---------- 7. Chart cards and grids ---------- */
+.chart-row { display: grid; gap: var(--space-5); margin-bottom: var(--space-5); }
+@media (min-width: 48em) {            /* supporting charts side by side from 768px */
+  .chart-row--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64em) {            /* C1 + C2 side by side from 1024px */
+  .chart-row--pair-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.chart-card {
+  margin: 0;
+  min-width: 0;                        /* lets the SVG shrink inside a grid cell */
+  padding: var(--space-4);
+  background: var(--color-surface);   /* charts sit on white: colours were checked against it */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.chart-card__title { margin-bottom: var(--space-1); }
+.chart-card__takeaway { margin-bottom: var(--space-3); }
+.chart-card__adds { color: var(--color-muted); }
+
+.chart-card__help { margin-bottom: var(--space-3); }
+.chart-card__help summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.chart-card__body { position: relative; min-height: 12rem; }
+.chart-card__body[aria-busy='true']::after {
+  content: 'Loading chart\2026';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+}
+
+/* Error and empty states always say what happened and what to do */
+.chart-card__message {
+  padding: var(--space-4);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+}
+.chart-card__message--error { border-style: solid; border-color: var(--color-motorcyclists); }
+
+.chart-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-3); }
+.chart-card__source,
+.chart-card__caveat { margin: 0 0 var(--space-2); color: var(--color-muted); }
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-base);
+}
+
+/* ---------- 8. Table view ---------- */
+.data-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;                    /* wide tables scroll inside this box, never the page */
+}
+.data-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data-table caption { padding-bottom: var(--space-2); text-align: start; font-weight: 650; }
+.data-table th,
+.data-table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); text-align: start; }
+.data-table thead th { border-bottom: 2px solid var(--color-border-strong); }
+.data-table td.is-numeric,
+.data-table th.is-numeric { text-align: end; }
+
+/* Statistics check page: failures carry a cross in the text as well as this tint */
+.data-table tr.is-fail td { background: #FDECEA; font-weight: 650; }
+.check-summary {
+  max-width: var(--prose-max);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 6px solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-size: var(--text-lg);
+  font-weight: 650;
+}
+.check-summary--pass { border-inline-start-color: var(--color-cyclists); }
+.check-summary--fail { border-inline-start-color: var(--color-motorcyclists); }
+.site-nav__plain { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: 0; padding: 0; }
+
+/* ---------- 9. Chapter navigation and footer ---------- */
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.site-footer {
+  padding-block: var(--space-5);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+/* ---------- 10. Shared tooltip (created by utils/tooltip.js) ---------- */
+.tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-text);
+  color: #FFFFFF;
+  border-radius: var(--radius);
+  font-size: var(--text-chart);
+  line-height: 1.4;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms;
+  /* A11Y: hoverable, so the pointer can move onto it without it vanishing (WCAG 1.4.13) */
+  pointer-events: auto;
+}
+.tooltip.is-visible { visibility: visible; opacity: 1; }
+.tooltip-title { font-weight: 700; margin-bottom: var(--space-1); }
+.tooltip-rows > div { display: flex; justify-content: space-between; gap: var(--space-4); }
+.tooltip-value { font-variant-numeric: tabular-nums; font-weight: 650; }
+.tooltip-note { margin-top: var(--space-1); opacity: 0.85; }
+
+/* ---------- 11. User preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .choice input:checked + span { outline: 2px solid Highlight; }
+  .tooltip { border: 1px solid CanvasText; }
+}
