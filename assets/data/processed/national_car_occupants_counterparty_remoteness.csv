@@ -1,0 +1,265 @@
+"calendar_year","remoteness","counterparty_group","hospitalisations","bed_days","remoteness_total","share_within_remoteness_pct"
+2011,"Major Cities","Car, pick-up truck or van",6133,20461,10440,58.745210727969344
+2011,"Major Cities","Cyclist, motorbike, pedestrian or animal",86,1010,10440,0.8237547892720307
+2011,"Major Cities","Fixed or stationary object",2328,11680,10440,22.298850574712645
+2011,"Major Cities","Heavy vehicle or bus",425,2369,10440,4.07088122605364
+2011,"Major Cities","No other vehicle, person or object",971,3952,10440,9.300766283524904
+2011,"Major Cities","Other or unspecified",497,1588,10440,4.760536398467433
+2011,"Other or unknown","Car, pick-up truck or van",109,456,297,36.7003367003367
+2011,"Other or unknown","Cyclist, motorbike, pedestrian or animal",2,2,297,0.6734006734006733
+2011,"Other or unknown","Fixed or stationary object",74,582,297,24.915824915824917
+2011,"Other or unknown","Heavy vehicle or bus",11,125,297,3.7037037037037033
+2011,"Other or unknown","No other vehicle, person or object",94,606,297,31.64983164983165
+2011,"Other or unknown","Other or unspecified",7,50,297,2.356902356902357
+2011,"Regional","Car, pick-up truck or van",2055,10186,5387,38.147391869315015
+2011,"Regional","Cyclist, motorbike, pedestrian or animal",59,180,5387,1.0952292556153704
+2011,"Regional","Fixed or stationary object",1386,8398,5387,25.728605903100053
+2011,"Regional","Heavy vehicle or bus",247,2117,5387,4.58511230740672
+2011,"Regional","No other vehicle, person or object",1314,5761,5387,24.392054947094856
+2011,"Regional","Other or unspecified",326,1844,5387,6.051605717467979
+2011,"Remote","Car, pick-up truck or van",77,463,566,13.604240282685511
+2011,"Remote","Cyclist, motorbike, pedestrian or animal",20,67,566,3.53356890459364
+2011,"Remote","Fixed or stationary object",86,530,566,15.19434628975265
+2011,"Remote","Heavy vehicle or bus",25,232,566,4.41696113074205
+2011,"Remote","No other vehicle, person or object",309,1559,566,54.59363957597173
+2011,"Remote","Other or unspecified",49,161,566,8.657243816254418
+2012,"Major Cities","Car, pick-up truck or van",5875,19052,10061,58.39379783321738
+2012,"Major Cities","Cyclist, motorbike, pedestrian or animal",74,255,10061,0.7355133684524401
+2012,"Major Cities","Fixed or stationary object",2254,11056,10061,22.403339628267567
+2012,"Major Cities","Heavy vehicle or bus",394,2187,10061,3.9161117185170458
+2012,"Major Cities","No other vehicle, person or object",976,4499,10061,9.700824967697049
+2012,"Major Cities","Other or unspecified",488,1965,10061,4.850412483848524
+2012,"Other or unknown","Car, pick-up truck or van",148,963,369,40.10840108401084
+2012,"Other or unknown","Cyclist, motorbike, pedestrian or animal",4,9,369,1.084010840108401
+2012,"Other or unknown","Fixed or stationary object",72,375,369,19.51219512195122
+2012,"Other or unknown","Heavy vehicle or bus",14,33,369,3.7940379403794036
+2012,"Other or unknown","No other vehicle, person or object",116,641,369,31.43631436314363
+2012,"Other or unknown","Other or unspecified",15,66,369,4.0650406504065035
+2012,"Regional","Car, pick-up truck or van",1955,9999,5322,36.73431040962044
+2012,"Regional","Cyclist, motorbike, pedestrian or animal",80,310,5322,1.5031942878617062
+2012,"Regional","Fixed or stationary object",1376,8175,5322,25.854941751221343
+2012,"Regional","Heavy vehicle or bus",211,1317,5322,3.96467493423525
+2012,"Regional","No other vehicle, person or object",1406,6740,5322,26.418639609169485
+2012,"Regional","Other or unspecified",294,1325,5322,5.5242390078917705
+2012,"Remote","Car, pick-up truck or van",113,776,687,16.448326055312958
+2012,"Remote","Cyclist, motorbike, pedestrian or animal",19,62,687,2.7656477438136826
+2012,"Remote","Fixed or stationary object",109,691,687,15.866084425036389
+2012,"Remote","Heavy vehicle or bus",13,83,687,1.8922852983988356
+2012,"Remote","No other vehicle, person or object",384,1859,687,55.895196506550214
+2012,"Remote","Other or unspecified",49,216,687,7.132459970887918
+2013,"Major Cities","Car, pick-up truck or van",6147,17777,10536,58.342824601366736
+2013,"Major Cities","Cyclist, motorbike, pedestrian or animal",104,391,10536,0.9870918754745633
+2013,"Major Cities","Fixed or stationary object",2328,10933,10536,22.095671981776764
+2013,"Major Cities","Heavy vehicle or bus",465,2028,10536,4.413439635535307
+2013,"Major Cities","No other vehicle, person or object",993,3655,10536,9.424829157175399
+2013,"Major Cities","Other or unspecified",499,1810,10536,4.736142748671222
+2013,"Other or unknown","Car, pick-up truck or van",137,511,368,37.22826086956522
+2013,"Other or unknown","Cyclist, motorbike, pedestrian or animal",6,10,368,1.6304347826086956
+2013,"Other or unknown","Fixed or stationary object",74,694,368,20.108695652173914
+2013,"Other or unknown","Heavy vehicle or bus",10,116,368,2.717391304347826
+2013,"Other or unknown","No other vehicle, person or object",116,471,368,31.521739130434785
+2013,"Other or unknown","Other or unspecified",25,113,368,6.7934782608695645
+2013,"Regional","Car, pick-up truck or van",1757,8061,5033,34.909596662030594
+2013,"Regional","Cyclist, motorbike, pedestrian or animal",83,154,5033,1.6491158354857938
+2013,"Regional","Fixed or stationary object",1291,7007,5033,25.650705344724816
+2013,"Regional","Heavy vehicle or bus",235,1768,5033,4.6691833896284525
+2013,"Regional","No other vehicle, person or object",1364,5584,5033,27.101132525332805
+2013,"Regional","Other or unspecified",303,1455,5033,6.020266242797536
+2013,"Remote","Car, pick-up truck or van",84,363,651,12.903225806451612
+2013,"Remote","Cyclist, motorbike, pedestrian or animal",13,43,651,1.9969278033794162
+2013,"Remote","Fixed or stationary object",112,482,651,17.20430107526882
+2013,"Remote","Heavy vehicle or bus",10,38,651,1.5360983102918586
+2013,"Remote","No other vehicle, person or object",397,2223,651,60.98310291858679
+2013,"Remote","Other or unspecified",35,169,651,5.376344086021505
+2014,"Major Cities","Car, pick-up truck or van",6270,17566,10423,60.15542550129521
+2014,"Major Cities","Cyclist, motorbike, pedestrian or animal",74,251,10423,0.7099683392497361
+2014,"Major Cities","Fixed or stationary object",2256,9723,10423,21.644440180370335
+2014,"Major Cities","Heavy vehicle or bus",440,1535,10423,4.221433368511945
+2014,"Major Cities","No other vehicle, person or object",936,3872,10423,8.9801400748345
+2014,"Major Cities","Other or unspecified",447,1522,10423,4.288592535738271
+2014,"Other or unknown","Car, pick-up truck or van",180,793,434,41.474654377880185
+2014,"Other or unknown","Cyclist, motorbike, pedestrian or animal",3,11,434,0.6912442396313364
+2014,"Other or unknown","Fixed or stationary object",88,391,434,20.276497695852534
+2014,"Other or unknown","Heavy vehicle or bus",19,104,434,4.377880184331797
+2014,"Other or unknown","No other vehicle, person or object",124,832,434,28.57142857142857
+2014,"Other or unknown","Other or unspecified",20,73,434,4.6082949308755765
+2014,"Regional","Car, pick-up truck or van",1816,8727,5002,36.305477808876454
+2014,"Regional","Cyclist, motorbike, pedestrian or animal",75,214,5002,1.4994002399040383
+2014,"Regional","Fixed or stationary object",1370,7430,5002,27.389044382247103
+2014,"Regional","Heavy vehicle or bus",230,1128,5002,4.598160735705718
+2014,"Regional","No other vehicle, person or object",1248,5996,5002,24.9500199920032
+2014,"Regional","Other or unspecified",263,1131,5002,5.257896841263494
+2014,"Remote","Car, pick-up truck or van",93,544,616,15.0974025974026
+2014,"Remote","Cyclist, motorbike, pedestrian or animal",13,139,616,2.1103896103896105
+2014,"Remote","Fixed or stationary object",105,720,616,17.045454545454543
+2014,"Remote","Heavy vehicle or bus",11,51,616,1.7857142857142856
+2014,"Remote","No other vehicle, person or object",349,2132,616,56.65584415584416
+2014,"Remote","Other or unspecified",45,178,616,7.305194805194805
+2015,"Major Cities","Car, pick-up truck or van",6972,23521,11441,60.93872913206888
+2015,"Major Cities","Cyclist, motorbike, pedestrian or animal",68,213,11441,0.5943536404160475
+2015,"Major Cities","Fixed or stationary object",2366,14297,11441,20.680010488593652
+2015,"Major Cities","Heavy vehicle or bus",500,3328,11441,4.370247356000349
+2015,"Major Cities","No other vehicle, person or object",1024,4826,11441,8.950266585088716
+2015,"Major Cities","Other or unspecified",511,3176,11441,4.466392797832357
+2015,"Other or unknown","Car, pick-up truck or van",179,610,464,38.577586206896555
+2015,"Other or unknown","Cyclist, motorbike, pedestrian or animal",1,3,464,0.21551724137931033
+2015,"Other or unknown","Fixed or stationary object",95,521,464,20.474137931034484
+2015,"Other or unknown","Heavy vehicle or bus",31,245,464,6.68103448275862
+2015,"Other or unknown","No other vehicle, person or object",138,1006,464,29.74137931034483
+2015,"Other or unknown","Other or unspecified",20,32,464,4.310344827586207
+2015,"Regional","Car, pick-up truck or van",1985,10197,5426,36.583118319203834
+2015,"Regional","Cyclist, motorbike, pedestrian or animal",88,776,5426,1.6218208625138224
+2015,"Regional","Fixed or stationary object",1506,11718,5426,27.755252488020645
+2015,"Regional","Heavy vehicle or bus",210,2147,5426,3.870254330998894
+2015,"Regional","No other vehicle, person or object",1380,6515,5426,25.433099889421307
+2015,"Regional","Other or unspecified",257,1399,5426,4.736454109841503
+2015,"Remote","Car, pick-up truck or van",69,465,602,11.461794019933555
+2015,"Remote","Cyclist, motorbike, pedestrian or animal",12,20,602,1.9933554817275747
+2015,"Remote","Fixed or stationary object",112,394,602,18.6046511627907
+2015,"Remote","Heavy vehicle or bus",11,54,602,1.8272425249169437
+2015,"Remote","No other vehicle, person or object",370,2310,602,61.461794019933556
+2015,"Remote","Other or unspecified",28,113,602,4.651162790697675
+2016,"Major Cities","Car, pick-up truck or van",7720,29049,12475,61.88376753507014
+2016,"Major Cities","Cyclist, motorbike, pedestrian or animal",56,302,12475,0.44889779559118237
+2016,"Major Cities","Fixed or stationary object",2617,18659,12475,20.97795591182365
+2016,"Major Cities","Heavy vehicle or bus",485,3262,12475,3.8877755511022043
+2016,"Major Cities","No other vehicle, person or object",1066,5058,12475,8.545090180360722
+2016,"Major Cities","Other or unspecified",531,3405,12475,4.2565130260521045
+2016,"Other or unknown","Car, pick-up truck or van",181,1043,445,40.67415730337079
+2016,"Other or unknown","Cyclist, motorbike, pedestrian or animal",4,74,445,0.8988764044943821
+2016,"Other or unknown","Fixed or stationary object",83,409,445,18.651685393258425
+2016,"Other or unknown","Heavy vehicle or bus",25,248,445,5.617977528089887
+2016,"Other or unknown","No other vehicle, person or object",126,980,445,28.314606741573034
+2016,"Other or unknown","Other or unspecified",26,167,445,5.842696629213483
+2016,"Regional","Car, pick-up truck or van",2164,12889,5578,38.79526712083184
+2016,"Regional","Cyclist, motorbike, pedestrian or animal",106,695,5578,1.90032269630692
+2016,"Regional","Fixed or stationary object",1455,11661,5578,26.08461814270348
+2016,"Regional","Heavy vehicle or bus",235,2221,5578,4.212979562567228
+2016,"Regional","No other vehicle, person or object",1344,7141,5578,24.09465758336321
+2016,"Regional","Other or unspecified",274,1596,5578,4.912154894227322
+2016,"Remote","Car, pick-up truck or van",85,420,607,14.00329489291598
+2016,"Remote","Cyclist, motorbike, pedestrian or animal",28,116,607,4.612850082372323
+2016,"Remote","Fixed or stationary object",128,802,607,21.087314662273478
+2016,"Remote","Heavy vehicle or bus",18,152,607,2.9654036243822075
+2016,"Remote","No other vehicle, person or object",312,1739,607,51.40032948929159
+2016,"Remote","Other or unspecified",36,146,607,5.930807248764415
+2017,"Major Cities","Car, pick-up truck or van",7712,26688,12342,62.48582077459083
+2017,"Major Cities","Cyclist, motorbike, pedestrian or animal",62,136,12342,0.5023497002106627
+2017,"Major Cities","Fixed or stationary object",2476,16480,12342,20.061578350348405
+2017,"Major Cities","Heavy vehicle or bus",521,2680,12342,4.221357964673473
+2017,"Major Cities","No other vehicle, person or object",1056,5099,12342,8.55614973262032
+2017,"Major Cities","Other or unspecified",515,2896,12342,4.1727434775563115
+2017,"Other or unknown","Car, pick-up truck or van",206,686,488,42.21311475409836
+2017,"Other or unknown","Cyclist, motorbike, pedestrian or animal",4,18,488,0.819672131147541
+2017,"Other or unknown","Fixed or stationary object",95,668,488,19.4672131147541
+2017,"Other or unknown","Heavy vehicle or bus",29,308,488,5.942622950819672
+2017,"Other or unknown","No other vehicle, person or object",135,925,488,27.66393442622951
+2017,"Other or unknown","Other or unspecified",19,150,488,3.8934426229508197
+2017,"Regional","Car, pick-up truck or van",2363,13958,5791,40.80469694353307
+2017,"Regional","Cyclist, motorbike, pedestrian or animal",95,213,5791,1.6404766016232082
+2017,"Regional","Fixed or stationary object",1433,10333,5791,24.745294422379555
+2017,"Regional","Heavy vehicle or bus",230,1652,5791,3.9716801934035573
+2017,"Regional","No other vehicle, person or object",1389,7283,5791,23.9854947332067
+2017,"Regional","Other or unspecified",281,2019,5791,4.852357105853911
+2017,"Remote","Car, pick-up truck or van",83,621,525,15.80952380952381
+2017,"Remote","Cyclist, motorbike, pedestrian or animal",17,83,525,3.2380952380952377
+2017,"Remote","Fixed or stationary object",91,619,525,17.333333333333336
+2017,"Remote","Heavy vehicle or bus",10,54,525,1.9047619047619049
+2017,"Remote","No other vehicle, person or object",297,1897,525,56.57142857142857
+2017,"Remote","Other or unspecified",27,188,525,5.142857142857142
+2018,"Major Cities","Car, pick-up truck or van",7844,26545,12530,62.60175578611333
+2018,"Major Cities","Cyclist, motorbike, pedestrian or animal",85,366,12530,0.6783719074221868
+2018,"Major Cities","Fixed or stationary object",2490,14926,12530,19.872306464485234
+2018,"Major Cities","Heavy vehicle or bus",518,2981,12530,4.134078212290502
+2018,"Major Cities","No other vehicle, person or object",1008,4321,12530,8.044692737430168
+2018,"Major Cities","Other or unspecified",585,3298,12530,4.668794892258579
+2018,"Other or unknown","Car, pick-up truck or van",193,916,486,39.711934156378604
+2018,"Other or unknown","Cyclist, motorbike, pedestrian or animal",6,74,486,1.2345679012345678
+2018,"Other or unknown","Fixed or stationary object",116,667,486,23.868312757201647
+2018,"Other or unknown","Heavy vehicle or bus",12,85,486,2.4691358024691357
+2018,"Other or unknown","No other vehicle, person or object",144,766,486,29.629629629629626
+2018,"Other or unknown","Other or unspecified",15,290,486,3.0864197530864197
+2018,"Regional","Car, pick-up truck or van",2279,11644,5932,38.41874578556979
+2018,"Regional","Cyclist, motorbike, pedestrian or animal",93,398,5932,1.5677680377612948
+2018,"Regional","Fixed or stationary object",1456,13160,5932,24.54484153742414
+2018,"Regional","Heavy vehicle or bus",221,2102,5932,3.7255563047875926
+2018,"Regional","No other vehicle, person or object",1583,9397,5932,26.685772083614296
+2018,"Regional","Other or unspecified",300,2619,5932,5.057316250842886
+2018,"Remote","Car, pick-up truck or van",103,445,717,14.365411436541143
+2018,"Remote","Cyclist, motorbike, pedestrian or animal",21,47,717,2.928870292887029
+2018,"Remote","Fixed or stationary object",131,553,717,18.270571827057182
+2018,"Remote","Heavy vehicle or bus",13,71,717,1.813110181311018
+2018,"Remote","No other vehicle, person or object",417,2426,717,58.15899581589959
+2018,"Remote","Other or unspecified",32,334,717,4.463040446304045
+2019,"Major Cities","Car, pick-up truck or van",7874,25220,12325,63.886409736308316
+2019,"Major Cities","Cyclist, motorbike, pedestrian or animal",67,143,12325,0.5436105476673428
+2019,"Major Cities","Fixed or stationary object",2361,16018,12325,19.156186612576064
+2019,"Major Cities","Heavy vehicle or bus",495,2707,12325,4.016227180527383
+2019,"Major Cities","No other vehicle, person or object",989,4746,12325,8.024340770791074
+2019,"Major Cities","Other or unspecified",539,3540,12325,4.373225152129817
+2019,"Other or unknown","Car, pick-up truck or van",256,788,537,47.67225325884544
+2019,"Other or unknown","Cyclist, motorbike, pedestrian or animal",5,5,537,0.931098696461825
+2019,"Other or unknown","Fixed or stationary object",124,623,537,23.09124767225326
+2019,"Other or unknown","Heavy vehicle or bus",17,252,537,3.165735567970205
+2019,"Other or unknown","No other vehicle, person or object",110,434,537,20.48417132216015
+2019,"Other or unknown","Other or unspecified",25,280,537,4.655493482309125
+2019,"Regional","Car, pick-up truck or van",2247,11528,5791,38.801588672077365
+2019,"Regional","Cyclist, motorbike, pedestrian or animal",89,466,5791,1.5368675530996374
+2019,"Regional","Fixed or stationary object",1523,10945,5791,26.29943015023312
+2019,"Regional","Heavy vehicle or bus",212,2024,5791,3.660853047832844
+2019,"Regional","No other vehicle, person or object",1453,7066,5791,25.090657917458124
+2019,"Regional","Other or unspecified",267,2422,5791,4.610602659298912
+2019,"Remote","Car, pick-up truck or van",121,679,615,19.67479674796748
+2019,"Remote","Cyclist, motorbike, pedestrian or animal",19,47,615,3.089430894308943
+2019,"Remote","Fixed or stationary object",129,637,615,20.975609756097562
+2019,"Remote","Heavy vehicle or bus",12,48,615,1.951219512195122
+2019,"Remote","No other vehicle, person or object",314,1734,615,51.056910569105696
+2019,"Remote","Other or unspecified",20,161,615,3.2520325203252036
+2020,"Major Cities","Car, pick-up truck or van",6633,21906,10888,60.920279206465835
+2020,"Major Cities","Cyclist, motorbike, pedestrian or animal",68,255,10888,0.6245407788390889
+2020,"Major Cities","Fixed or stationary object",2400,14207,10888,22.04261572373255
+2020,"Major Cities","Heavy vehicle or bus",381,1924,10888,3.4992652461425426
+2020,"Major Cities","No other vehicle, person or object",967,5757,10888,8.881337252020574
+2020,"Major Cities","Other or unspecified",439,2426,10888,4.031961792799412
+2020,"Other or unknown","Car, pick-up truck or van",143,294,353,40.50991501416431
+2020,"Other or unknown","Cyclist, motorbike, pedestrian or animal",6,6,353,1.69971671388102
+2020,"Other or unknown","Fixed or stationary object",98,349,353,27.762039660056658
+2020,"Other or unknown","Heavy vehicle or bus",11,139,353,3.1161473087818696
+2020,"Other or unknown","No other vehicle, person or object",78,335,353,22.096317280453256
+2020,"Other or unknown","Other or unspecified",17,164,353,4.815864022662889
+2020,"Regional","Car, pick-up truck or van",2121,11162,5439,38.996138996138995
+2020,"Regional","Cyclist, motorbike, pedestrian or animal",74,146,5439,1.3605442176870748
+2020,"Regional","Fixed or stationary object",1431,11117,5439,26.309983452840598
+2020,"Regional","Heavy vehicle or bus",200,1898,5439,3.677146534289391
+2020,"Regional","No other vehicle, person or object",1359,6789,5439,24.986210700496414
+2020,"Regional","Other or unspecified",254,2357,5439,4.669976098547527
+2020,"Remote","Car, pick-up truck or van",89,521,612,14.54248366013072
+2020,"Remote","Cyclist, motorbike, pedestrian or animal",3,6,612,0.49019607843137253
+2020,"Remote","Fixed or stationary object",148,676,612,24.18300653594771
+2020,"Remote","Heavy vehicle or bus",18,241,612,2.941176470588235
+2020,"Remote","No other vehicle, person or object",336,1746,612,54.90196078431373
+2020,"Remote","Other or unspecified",18,49,612,2.941176470588235
+2021,"Major Cities","Car, pick-up truck or van",7487,23060,11889,62.97417781142233
+2021,"Major Cities","Cyclist, motorbike, pedestrian or animal",78,226,11889,0.6560686348725713
+2021,"Major Cities","Fixed or stationary object",2404,14323,11889,20.22037177222643
+2021,"Major Cities","Heavy vehicle or bus",472,3107,11889,3.9700563546135084
+2021,"Major Cities","No other vehicle, person or object",986,5308,11889,8.293380435696863
+2021,"Major Cities","Other or unspecified",462,2636,11889,3.885944991168307
+2021,"Other or unknown","Car, pick-up truck or van",116,497,264,43.93939393939394
+2021,"Other or unknown","Cyclist, motorbike, pedestrian or animal",2,4,264,0.7575757575757576
+2021,"Other or unknown","Fixed or stationary object",76,468,264,28.78787878787879
+2021,"Other or unknown","Heavy vehicle or bus",6,21,264,2.272727272727273
+2021,"Other or unknown","No other vehicle, person or object",59,288,264,22.348484848484848
+2021,"Other or unknown","Other or unspecified",5,36,264,1.893939393939394
+2021,"Regional","Car, pick-up truck or van",2316,12277,5784,40.04149377593361
+2021,"Regional","Cyclist, motorbike, pedestrian or animal",92,280,5784,1.590594744121715
+2021,"Regional","Fixed or stationary object",1469,10347,5784,25.39764868603043
+2021,"Regional","Heavy vehicle or bus",216,1995,5784,3.7344398340248963
+2021,"Regional","No other vehicle, person or object",1420,7679,5784,24.550484094052557
+2021,"Regional","Other or unspecified",271,2775,5784,4.685338865836791
+2021,"Remote","Car, pick-up truck or van",90,459,602,14.950166112956811
+2021,"Remote","Cyclist, motorbike, pedestrian or animal",13,122,602,2.1594684385382057
+2021,"Remote","Fixed or stationary object",110,727,602,18.272425249169437
+2021,"Remote","Heavy vehicle or bus",17,83,602,2.823920265780731
+2021,"Remote","No other vehicle, person or object",345,2740,602,57.308970099667775
+2021,"Remote","Other or unspecified",27,178,602,4.485049833887043

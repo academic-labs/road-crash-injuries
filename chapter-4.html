@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 4: Where in Australia? | Road crash injuries</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Story">
+      <a href="index.html">Intro</a>
+      <a href="chapter-1.html">1</a>
+      <a href="chapter-2.html">2</a>
+      <a href="chapter-3.html">3</a>
+      <a href="chapter-4.html" aria-current="page">4</a>
+      <a href="about-data.html">About the data</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page">
+    <h1 class="chapter-title">Chapter 4: Where in Australia?</h1>
+    <p id="takeaway" class="chapter-takeaway"></p>
+
+    <section class="chart-card chart-card--main" aria-labelledby="main-title">
+      <h2 id="main-title" class="chart-title">Cases for every 100,000 people</h2>
+      <details class="chart-how">
+        <summary>How to read this chart</summary>
+        <p>Each tile is a state or territory, placed roughly where it is on the map. Every tile is the same size. Darker tiles have more hospital cases for every 100,000 people who live there. The number on each tile is that rate. Select a tile to see its numbers.</p>
+      </details>
+      <div class="chart-tools">
+        <label class="year-picker">Year <select id="year"></select></label>
+        <button class="tool-button" type="button" aria-expanded="false" data-table-toggle="flow-table">View as table</button>
+        <a class="tool-button" href="data/state_by_year_rates.csv" download>Download CSV</a>
+      </div>
+      <div id="tilemap" class="tilemap"></div>
+      <div id="legend" class="legend"></div>
+      <p id="selection" class="chart-note" aria-live="polite">Select a state or territory to see its numbers.</p>
+      <div id="flow-table" class="chart-table" hidden></div>
+      <p class="chart-note">† Victoria (from 2012) and New South Wales (from June 2017) have a break in how their hospital data is recorded. Compare them with care, especially across years.</p>
+    </section>
+
+    <div class="chart-row">
+      <section class="chart-card" aria-labelledby="rate-title">
+        <h2 id="rate-title" class="chart-title">Rate: cases for every 100,000 people</h2>
+        <p class="chart-note">This takes the number of people living there into account.</p>
+        <div id="rate-bars" class="chart"></div>
+      </section>
+      <section class="chart-card" aria-labelledby="count-title">
+        <h2 id="count-title" class="chart-title">Count: number of cases</h2>
+        <p class="chart-note">Places with more people have more cases, so the order is different.</p>
+        <div id="count-bars" class="chart"></div>
+      </section>
+    </div>
+
+    <nav class="chapter-nav" aria-label="Chapters">
+      <a class="prev" href="chapter-3.html">Previous</a>
+      <a class="next" href="about-data.html">About the data</a>
+    </nav>
+  </main>
+
+  <script type="module" src="chapter4.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* ==========================================================================
+   charts.css: SVG chart styling shared by the visualizations
+   Chart text >= 0.8125rem (13px; the floor is 12px). Colours come from styles.css tokens.
+   AI-ASSISTED [Claude Sonnet 5.5, 2026-11-28]; reviewed by K
+   ========================================================================== */
+
+.chart {
+  display: block;
+  overflow: visible;
+  font-family: var(--font-body);
+  font-size: var(--text-chart);
+  fill: var(--color-text);
+}
+
+.chart__axis text { fill: var(--color-muted); font-size: var(--text-chart); }
+.chart__axis line,
+.chart__domain { stroke: var(--color-border-strong); }
+.chart__axis--y .chart__domain { display: none; }
+
+.chart__axis-title { fill: var(--color-muted); font-weight: 600; }
+.chart__gridline { stroke: var(--color-grid); stroke-width: 1; }
+
+/* Series breaks: marked with a rule and a label, not with a line style */
+.chart__break-line { stroke: var(--color-break); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart__break-label { fill: var(--color-muted); }
+
+.chart__reference-line { stroke: var(--color-all-road-users); stroke-width: 1; stroke-dasharray: 2 3; }
+.chart__reference-label { fill: var(--color-muted); }
+
+/* Lines and markers */
+.chart__line { stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart__series.is-selected .chart__line { stroke-width: 3.5; }
+.chart__series.is-muted,
+.chart__marker.is-muted { opacity: 0.35; }
+.chart__marker { stroke-width: 1.5; pointer-events: none; }   /* pointer uses .chart__hit */
+.chart__marker.is-active { stroke-width: 3; }
+.chart__marker:focus { outline: none; }                       /* the ring below replaces it */
+.chart__hit { fill: transparent; cursor: default; }
+
+/* Direct labels sit over lines, so give them a white halo */
+.chart__label {
+  fill: var(--color-text);
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* A11Y: dual-tone focus ring, white halo + blue ring, drawn around the focused mark */
+.chart__ring-halo { fill: none; stroke: #FFFFFF; stroke-width: 7; }
+.chart__ring { fill: none; stroke: var(--color-focus); stroke-width: 3; }
+
+/* ---------- C9 tile map ---------- */
+.chart--tilemap { margin-inline: auto; }
+.chart__tile:focus { outline: none; }                         /* the ring replaces it */
+.chart__tile-code { font-size: 0.9375rem; font-weight: 750; pointer-events: none; }
+.chart__tile-value { font-size: var(--text-chart); font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+.chart__tile-plate { pointer-events: none; }
+.chart__badge { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: 1.5; }
+.chart__badge-text { fill: var(--color-ink); font-size: 0.75rem; font-weight: 700; pointer-events: none; }
+.chart__legend-title,
+.chart__legend-tick { fill: var(--color-muted); }
+.chart__legend-title { font-weight: 600; }
+.chart__swatch { stroke: var(--color-border-strong); stroke-width: 0.5; }
+
+/* ---------- C10 dot plots ---------- */
+.dot-pair { display: grid; gap: var(--space-5); }
+.dot-pair__panel { min-width: 0; }
+@media (min-width: 48em) {                                    /* side by side from 768px */
+  .dot-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.chart__row:focus { outline: none; }
+.chart__hit-row { fill: transparent; }
+.chart__row:hover .chart__hit-row { fill: var(--color-callout); }
+.chart__leader { stroke-width: 2; }
+.chart__dot { stroke-width: 1.5; pointer-events: none; }
+.chart__ref-dot { stroke-width: 2; pointer-events: none; }
+.chart__row-label { fill: var(--color-text); pointer-events: none; }
+.chart__value-label { fill: var(--color-text); font-weight: 650; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+@media (forced-colors: active) {
+  .chart__ring { stroke: Highlight; }
+  .chart__line { stroke: CanvasText; }
+}
