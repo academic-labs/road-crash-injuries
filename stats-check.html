@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Statistics check (team QA): road crash injuries in Australia</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/pages/stats-check.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="index.html">Road crash injuries in Australia</a>
+      <nav aria-label="Main">
+        <ul class="site-nav__plain">
+          <li><a href="index.html">Introduction</a></li>
+          <li><a href="about-data.html">About the data</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <h1>Statistics check</h1>
+      <p class="prose">For the team, not part of the story. This page reads every data file, recalculates each
+        key statistic, and checks the data against the numbers we expect. Run it after every data export
+        and before every milestone.</p>
+
+      <p id="summary" class="check-summary" role="status">Checking the data…</p>
+
+      <h2>Key statistics</h2>
+      <p class="prose">Every number in the page text comes from this list. The expected values are the ones
+        recorded in the coding plan; a value matches if it is equal after rounding to the same decimal places.</p>
+      <div id="stats-table"></div>
+
+      <h2>Data checks</h2>
+      <p class="prose">The 480 (2011) and 470 (2021) gap between the state totals and the national total is
+        expected: those people had no recorded state of residence. It is checked as a fixed difference.</p>
+      <div id="checks-table"></div>
+
+      <noscript><p>This page needs JavaScript.</p></noscript>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p><a href="about-data.html">About the data</a></p></div>
+  </footer>
+</body>
+</html>
