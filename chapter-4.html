@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4. Where you live: road crash injuries in Australia</title>
+  <meta name="description" content="Do hospitalisation rates after road crashes differ between Australian states and territories?">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/charts.css">
+  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/pages/chapter-4.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="index.html">Road crash injuries in Australia</a>
+      <nav aria-label="Main">
+        <details class="site-nav" open>
+          <summary>Menu</summary>
+          <ul>
+            <li><a href="index.html">Introduction</a></li>
+            <li><a href="chapter-1.html">1. The hidden toll</a></li>
+            <li><a href="chapter-2.html">2. Who is getting hurt?</a></li>
+            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
+            <li><a href="chapter-4.html" aria-current="page">4. Where you live</a></li>
+            <li><a href="about-data.html">About the data</a></li>
+          </ul>
+        </details>
+      </nav>
+      <p class="site-header__progress">Chapter 4 of 4</p>
+    </div>
+  </header>
+
+  <!-- Filled by pages/chapter-4.js: year slider, sort toggle, status line, Reset -->
+  <section class="chapter-controls" id="controls" aria-label="Chart controls"></section>
+
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-intro">
+        <h1>Where you live</h1>
+        <p class="takeaway" id="chapter-takeaway">Loading the numbers…</p>
+      </div>
+
+      <div class="chart-row" id="charts"></div>
+
+      <section aria-labelledby="takeaway-heading">
+        <h2 id="takeaway-heading">What to take away</h2>
+        <ul class="prose">
+          <li>States and territories rank differently by rate than by count, because places differ in size.</li>
+          <li>These are crude rates for where people live. They are not adjusted for age or for how much people travel, so they do not show which place is safer.</li>
+        </ul>
+      </section>
+
+      <nav class="chapter-nav" aria-label="Chapter navigation">
+        <a class="button button--quiet" href="chapter-3.html">Back: How do people get hurt?</a>
+        <a class="button button--primary" href="about-data.html">Next: About the data</a>
+      </nav>
+
+      <noscript>
+        <p>These charts need JavaScript. You can still download the data:
+          <a href="assets/data/processed/state_by_year_rates.csv">hospitalisations and rates by state and territory (CSV)</a>.</p>
+      </noscript>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Data: Bureau of Infrastructure and Transport Research Economics, <em>Hospitalised Injury</em> (September 2023);
+        Australian Bureau of Statistics, <em>National, state and territory population</em>.
+        <a href="about-data.html">About the data</a></p>
+    </div>
+  </footer>
+</body>
+</html>
