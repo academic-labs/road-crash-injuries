@@ -527,7 +527,7 @@ change every control, status/charts/table agree; keyboard only; **resize 320/360
 |---|---|
 | Page names | chapter-1…4.html; descriptive titles/headings |
 | Controls | per chapter; no shared state; no storage |
-| Libraries | D3 7.x + d3-sankey local; layout from module, drawing ours; **tutor-approved** |
+| Libraries | D3 7.x + d3-sankey local; layout from module, drawing ours |
 | Key statistics | browser stats.js; All = sum five; canonical registry §11.1 |
 | Supporting charts | dot plots C7/C10; C8 reuses dot plot |
 | Tile map | tile grid, not choropleth |
