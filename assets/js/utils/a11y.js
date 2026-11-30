@@ -92,7 +92,8 @@ export function describeChart(svg, { title, desc, interactive = false }) {
  * @param {HTMLElement|SVGElement} container  element that receives keydown events
  * @param {() => Element[]} getItems          returns the current focusable marks, in visual order
  * @param {object} [options]
- * @param {number} [options.columns]          grid width; Up/Down then move by this many items
+ * @param {number|(() => number)} [options.columns]  grid width (or a function returning it, for charts
+ *                                            whose width changes); Up/Down then move by this many items
  * @param {boolean} [options.wrap]            wrap around at the ends
  * @param {(el, index) => void} [options.onFocusItem]   called after focus moves (open tooltip, announce)
  * @param {(event, el, index) => boolean} [options.onKey]  return true to stop the default handling
@@ -101,7 +102,8 @@ export function describeChart(svg, { title, desc, interactive = false }) {
  * @returns {{refresh: Function, focusItem: Function, destroy: Function}}
  */
 export function makeRovingFocus(container, getItems, options = {}) {
-  const { columns = null, wrap = false, onFocusItem, onKey, onActivate } = options;
+  const { wrap = false, onFocusItem, onKey, onActivate } = options;
+  const columnsNow = () => (typeof options.columns === 'function' ? options.columns() : options.columns) || null;
   let current = 0;
 
   function setCurrent(index) {
@@ -127,7 +129,7 @@ export function makeRovingFocus(container, getItems, options = {}) {
     if (index === -1) return;                       // keystrokes from buttons etc. are not ours
     if (onKey && onKey(event, items[index], index) === true) return;
 
-    const vertical = columns || 1;
+    const vertical = columnsNow() || 1;
     const moves = {
       ArrowRight: index + 1,
       ArrowLeft: index - 1,

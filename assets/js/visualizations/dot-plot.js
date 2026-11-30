@@ -12,12 +12,17 @@
  *   Rows are drawn in the order given (the page sorts). Rows are keyed by `key`, so a re-sort
  *   moves each row smoothly to its new place instead of redrawing it.
  *
+ *   data.xMax (optional) sets the end of the scale for this draw, e.g. 100 for shares.
+ *
  * options: title, describe(data, viewState), xLabel, xFormat, xMax (fixed end of the scale, or
- *   null for automatic), rowHeight, colorVar, tooltip({ row }) -> { title, rows, note },
+ *   null for automatic), rowHeight, labelWidth, colorVar, tooltip({ row }) -> { title, rows, note },
  *   ariaLabel(row) -> string
  *
+ * Labels wrap onto several lines. On narrow plots they switch to row.shortLabel; rows without a
+ * short label (long names such as counterparties) put the label on its own line above the dot.
+ *
  * Keyboard: one Tab stop per plot; Up/Down (and Left/Right) move between rows in visual order;
- * Home/End first/last; Escape closes the tooltip. Labels switch to short labels on narrow plots.
+ * Home/End first/last; Escape closes the tooltip.
  *
  * AI-ASSISTED [Claude Sonnet 5.5, 2026-11-28]: drafted from coding-plan §7 (C7, C8, C10), §8, §9;
  * reviewed by K
@@ -27,11 +32,14 @@ import { cssVar, getDuration } from '../utils/constants.js';
 import { formatInteger } from '../utils/format.js';
 import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
+import { wrapLines } from '../utils/text.js';
 
 const MIN_WIDTH_PX = 200;
 const NARROW_BELOW_PX = 420;      // below this, use short labels
 const LABEL_WIDE_PX = 150;
 const LABEL_NARROW_PX = 44;
+const LINE_HEIGHT_PX = 15;
+const CHAR_WIDTH_PX = 6.8;      // approximate, for wrapping labels at 13px
 const MARGIN = { top: 30, right: 60, bottom: 30 };
 const DOT_RADIUS = 6;
 
@@ -43,6 +51,8 @@ export function createDotPlot(container, options = {}) {
     xFormat: formatInteger,
     xMax: null,
     rowHeight: 40,
+    stackedRowHeight: 64,
+    labelWidth: LABEL_WIDE_PX,
     colorVar: '--color-all-road-users',
     tooltip: null,
     ariaLabel: null,
@@ -81,20 +91,23 @@ export function createDotPlot(container, options = {}) {
 
     const w = Math.max(MIN_WIDTH_PX, width);
     const narrow = w < NARROW_BELOW_PX;
-    const labelWidth = narrow ? LABEL_NARROW_PX : LABEL_WIDE_PX;
     const rows = data.rows.map((row, index) => ({ ...row, index }));
-    const innerW = w - labelWidth - MARGIN.right;
-    const innerH = rows.length * opts.rowHeight;
+    const stacked = narrow && rows.some((r) => !r.shortLabel);      // label above the dot
+    const labelWidth = stacked ? 0 : narrow ? LABEL_NARROW_PX : opts.labelWidth;
+    const rowHeight = stacked ? opts.stackedRowHeight : opts.rowHeight;
+    const innerW = w - labelWidth - MARGIN.right - (stacked ? 8 : 0);
+    const innerH = rows.length * rowHeight;
     const h = MARGIN.top + innerH + MARGIN.bottom;
     svg.attr('width', w).attr('height', h);
 
     const top = d3.max(rows, (r) => Math.max(r.value ?? 0, r.refValue ?? 0)) || 1;
-    const x = d3.scaleLinear().domain([0, opts.xMax ?? top * 1.05]).nice().range([0, innerW]);
-    if (opts.xMax !== null) x.domain([0, opts.xMax]);
+    const fixedMax = data.xMax ?? opts.xMax;
+    const x = d3.scaleLinear().domain([0, fixedMax ?? top * 1.05]).nice().range([0, innerW]);
+    if (fixedMax !== null && fixedMax !== undefined) x.domain([0, fixedMax]);
 
-    const place = (g) => g.attr('transform', `translate(${labelWidth},${MARGIN.top})`);
+    const place = (g) => g.attr('transform', `translate(${labelWidth + (stacked ? 8 : 0)},${MARGIN.top})`);
     [gGrid, gRows, gRing].forEach(place);
-    gAxis.attr('transform', `translate(${labelWidth},${MARGIN.top + innerH})`);
+    gAxis.attr('transform', `translate(${labelWidth + (stacked ? 8 : 0)},${MARGIN.top + innerH})`);
 
     const ticks = Math.max(3, Math.min(5, Math.round(innerW / 80)));
     gAxis.call(d3.axisBottom(x).ticks(ticks).tickFormat(opts.xFormat).tickSizeOuter(0).tickPadding(6));
@@ -107,7 +120,7 @@ export function createDotPlot(container, options = {}) {
     const color = cssVar(opts.colorVar);
     const muted = cssVar('--color-muted');
     const surface = cssVar('--color-surface');
-    const rowY = (d) => d.index * opts.rowHeight;
+    const rowY = (d) => d.index * rowHeight;
     const dotX = (d) => x(d.value ?? 0);
     const valueText = (d) => (d.value === null ? '\u2013' : d.valueText ?? opts.xFormat(d.value));
     const labelOf = (d) => (narrow && d.shortLabel ? d.shortLabel : d.label);
@@ -134,11 +147,19 @@ export function createDotPlot(container, options = {}) {
     groups.attr('aria-label', ariaLabel);                  // A11Y: every focusable row is named
     t(groups).attr('transform', (d) => `translate(0,${rowY(d)})`);
 
-    groups.select('rect.chart__hit-row').attr('x', -labelWidth).attr('y', 0)
-      .attr('width', w).attr('height', opts.rowHeight);
-    const mid = opts.rowHeight / 2;
-    groups.select('text.chart__row-label').attr('x', -10).attr('y', mid).attr('dy', '0.32em')
-      .attr('text-anchor', 'end').text(labelOf);
+    groups.select('rect.chart__hit-row').attr('x', -labelWidth - (stacked ? 8 : 0)).attr('y', 0)
+      .attr('width', w).attr('height', rowHeight);
+    // Dot line: the middle of the row, or the lower part when the label sits above it
+    const mid = stacked ? rowHeight - 20 : rowHeight / 2;
+    const maxChars = stacked ? Math.floor(w / CHAR_WIDTH_PX) : Math.max(8, Math.floor((labelWidth - 14) / CHAR_WIDTH_PX));
+    const linesOf = (d) => wrapLines(labelOf(d), maxChars);
+    groups.select('text.chart__row-label')
+      .attr('x', stacked ? 0 : -10).attr('text-anchor', stacked ? 'start' : 'end')
+      .attr('y', (d) => (stacked ? 14 : rowHeight / 2 + 4.5 - ((linesOf(d).length - 1) * LINE_HEIGHT_PX) / 2))
+      .each(function (d) {
+        d3.select(this).selectAll('tspan').data(linesOf(d)).join('tspan')
+          .attr('x', stacked ? 0 : -10).attr('dy', (line, i) => (i === 0 ? 0 : LINE_HEIGHT_PX)).text((line) => line);
+      });
     const leaders = groups.select('line.chart__leader').attr('y1', mid).attr('y2', mid).attr('x1', 0).attr('stroke', color)
       .attr('display', (d) => (d.value === null ? 'none' : null));
     t(leaders).attr('x2', dotX);
@@ -155,9 +176,9 @@ export function createDotPlot(container, options = {}) {
 
     attachTooltip(groups, tooltipContent);
     groups.on('focus.ring', (event, d) => {
-      gRing.attr('display', null).attr('transform', `translate(${labelWidth},${MARGIN.top + rowY(d)})`);
-      gRing.selectAll('rect').attr('x', -labelWidth + 2).attr('y', 2).attr('width', w - 4)
-        .attr('height', opts.rowHeight - 4).attr('rx', 4);
+      gRing.attr('display', null).attr('transform', `translate(${labelWidth + (stacked ? 8 : 0)},${MARGIN.top + rowY(d)})`);
+      gRing.selectAll('rect').attr('x', -labelWidth - (stacked ? 8 : 0) + 2).attr('y', 2).attr('width', w - 4)
+        .attr('height', rowHeight - 4).attr('rx', 4);
     }).on('blur.ring', () => gRing.attr('display', 'none'));
 
     describeChart(svg, {

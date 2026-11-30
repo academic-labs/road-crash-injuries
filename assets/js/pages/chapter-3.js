@@ -1,198 +1,291 @@
-// Chapter 3: How do people get hurt?  Sankey (main), sorted bars and a trend line (supporting).
-import * as d3 from "../d3.js";
-import { sankey as makeSankey, sankeyLinkHorizontal } from "https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/+esm";
-import { attachTooltip } from "../tooltip.js";
-import * as M from "./chapter3-data.js";
-import * as S from "../shared.js";
+/**
+ * pages/chapter-3.js
+ * Chapter 3, "How do people get hurt?": C6 (Sankey of road user -> what they were hurt with),
+ * C7 (the same data as exact shares, for the selected group) and C8 (car occupants only: share
+ * with no other vehicle, person or object, by where they live). One selector, "How do you travel?",
+ * drives C6 and C7; C8 never changes with it. State belongs to this chapter only.
+ * Below 640 px the Sankey card is hidden and C7 is shown with a one-line notice instead
+ * (coding-plan §7, C6): there is a single C7 card, so no duplicate ids or downloads.
+ *
+ */
+import {
+  COUNTERPARTY_GROUPS, FILES, REMOTENESS, ROAD_USER_GROUPS, ROAD_USER_OPTIONS, SANKEY_MIN_WIDTH_PX,
+  getRoadUserOption
+} from '../utils/constants.js';
+import { formatDecimal, formatInteger, formatPercent } from '../utils/format.js';
+import { loadAll } from '../utils/load-data.js';
+import { createState } from '../utils/state.js';
+import { createControlsBar, createRadioGroup } from '../utils/chapter-controls.js';
+import { createChartCard } from '../utils/chart-card.js';
+import { createSankey } from '../visualizations/sankey.js';
+import { createDotPlot } from '../visualizations/dot-plot.js';
 
-const DATA_URL = "data/national_by_road_user_counterparty_year.csv";
-const state = { year: 2021, travel: S.loadTravel() };
-let rows = [];
+const SOURCE = 'Bureau of Infrastructure and Transport Research Economics, Hospitalised Injury (September 2023)';
+const NO_OTHER = 'No other vehicle, person or object';
+const SHOWN_REMOTENESS = REMOTENESS.slice(0, 3);          // Major Cities, Regional, Remote
+const DATA_KEYS = ['counterparty', 'carRemoteness'];
+const MEANING = 'The other vehicle, person or object describes the crash. It does not say who was at fault. “No other vehicle, person or object” means no collision with another vehicle, person or object, for example a fall or loss of control.';
 
-const $ = (sel) => document.querySelector(sel);
-const selectedUsers = () => M.TRAVEL[state.travel].users;
+const sum = (rows) => rows.reduce((t, r) => t + (r.hospitalisations || 0), 0);
+const percent = (a, b) => (b ? (a / b) * 100 : null);
+
+/* ---------- pure data shaping (rows in, rows out; no DOM) ---------- */
+
+/** C6: five road user nodes, six counterparty nodes, and a link for every non-zero flow. */
+export function buildFlows(rows, year) {
+  const nodes = [
+    ...ROAD_USER_GROUPS.map((g, i) => ({
+      id: `ru:${g.label}`, label: g.label, side: 'left', order: i, colorVar: g.colorVar, edgeVar: g.edgeVar
+    })),
+    ...COUNTERPARTY_GROUPS.map((c, i) => ({
+      id: `cp:${c}`, label: c, side: 'right', order: i, colorVar: '--color-muted'
+    }))
+  ];
+  const links = rows.filter((r) => r.calendar_year === year && r.hospitalisations > 0).map((r) => ({
+    source: `ru:${r.road_user_group}`, target: `cp:${r.counterparty_group}`, value: r.hospitalisations
+  }));
+  return { nodes, links };
+}
+
+/**
+ * C7: all six counterparty groups (zeros included) for one road user group, or for everyone (the
+ * sum of the five groups). Shares are calculated from counts, never from the rounded _pct column.
+ */
+export function buildCounterpartyRows(rows, year, groupLabel) {
+  const yearRows = rows.filter((r) => r.calendar_year === year);
+  const mine = groupLabel ? yearRows.filter((r) => r.road_user_group === groupLabel) : yearRows;
+  const total = sum(mine);
+  const everyoneTotal = sum(yearRows);
+  const items = COUNTERPARTY_GROUPS.map((cp, order) => {
+    const count = sum(mine.filter((r) => r.counterparty_group === cp));
+    const everyoneCount = sum(yearRows.filter((r) => r.counterparty_group === cp));
+    return {
+      counterparty: cp, order, count, total, share: percent(count, total),
+      everyoneShare: percent(everyoneCount, everyoneTotal), groupLabel: groupLabel || 'Everyone'
+    };
+  }).sort((a, b) => b.share - a.share || a.order - b.order);
+  const top = Math.max(...items.map((i) => Math.max(i.share ?? 0, groupLabel ? i.everyoneShare ?? 0 : 0)));
+  return {
+    xMax: Math.max(10, Math.ceil(top / 10) * 10),
+    rows: items.map((i) => ({
+      key: i.counterparty, label: i.counterparty, value: i.share,
+      valueText: formatPercent(i.share), refValue: groupLabel ? i.everyoneShare : undefined, raw: i
+    }))
+  };
+}
+
+/** C8: car occupants only. Share hurt with no other vehicle, person or object, by remoteness. */
+export function buildRemotenessRows(rows, year) {
+  const yearRows = rows.filter((r) => r.calendar_year === year);
+  const shown = SHOWN_REMOTENESS.map((remoteness) => {
+    const mine = yearRows.filter((r) => r.remoteness === remoteness);
+    const count = sum(mine.filter((r) => r.counterparty_group === NO_OTHER));
+    const total = sum(mine);
+    return { remoteness, count, total, share: percent(count, total) };
+  });
+  return {
+    xMax: 100,
+    unknownTotal: sum(yearRows.filter((r) => r.remoteness === 'Other or unknown')),
+    rows: shown.map((s) => ({
+      key: s.remoteness, label: `${s.remoteness} (${formatInteger(s.total)} cases)`, value: s.share,
+      valueText: formatPercent(s.share), raw: s
+    }))
+  };
+}
+
+/* ---------- cards ---------- */
+
+function buildSankeyCard(year) {
+  return createChartCard({
+    id: 'c6',
+    title: `Who was hurt, and in what kind of crash, ${year}`,
+    takeaway: '',
+    howToRead: 'Each box on the left is a way of travelling. Each box on the right is the other vehicle, person or object in the crash. The width of a band is the number of people hospitalised. Select a box, or move to it with the arrow keys, to light up its bands and see exact numbers. Choose how you travel to emphasise one group.',
+    source: SOURCE,
+    caveat: MEANING,
+    csvFile: FILES.counterparty,
+    tableColumns: [
+      { key: 'group', label: 'How people travelled' },
+      { key: 'counterparty', label: 'Other vehicle, person or object' },
+      { key: 'count', label: 'Hospitalisations', format: formatInteger, numeric: true },
+      { key: 'share', label: 'Share of that group (%)', format: (v) => formatDecimal(v, 1), numeric: true }
+    ],
+    getTableRows: (data) => {
+      const totals = new Map();
+      data.links.forEach((l) => totals.set(l.source, (totals.get(l.source) || 0) + l.value));
+      const label = new Map(data.nodes.map((n) => [n.id, n.label]));
+      return data.links.map((l) => ({
+        group: label.get(l.source), counterparty: label.get(l.target), count: l.value,
+        share: percent(l.value, totals.get(l.source))
+      }));
+    },
+    render: (body) => createSankey(body, {
+      title: `Flows from road user group to the other vehicle, person or object, ${year}`,
+      describe: (data) => {
+        const widest = data.links.reduce((a, b) => (b.value > a.value ? b : a));
+        const name = (id) => data.nodes.find((n) => n.id === id).label;
+        return `Sankey diagram with ${data.nodes.filter((n) => n.side === 'left').length} road user groups on the left and ${data.nodes.filter((n) => n.side === 'right').length} kinds of crash on the right. The widest flow is ${name(widest.source)} to ${name(widest.target)}, ${formatInteger(widest.value)} people.`;
+      }
+    })
+  });
+}
+
+function buildCounterpartyCard(year) {
+  return createChartCard({
+    id: 'c7',
+    title: `What people were hurt with, share of the group, ${year}`,
+    takeaway: '',
+    adds: 'a Sankey cannot show exact values. This does.',
+    howToRead: 'Each row is the other vehicle, person or object in the crash. The dot shows what share of the selected group was hurt that way. When you choose one group, the hollow dot shows the share for everyone, so you can compare.',
+    source: SOURCE,
+    caveat: MEANING,
+    csvFile: FILES.counterparty,
+    tableColumns: [
+      { key: 'counterparty', label: 'Other vehicle, person or object' },
+      { key: 'groupLabel', label: 'How people travelled' },
+      { key: 'count', label: 'Hospitalisations', format: formatInteger, numeric: true },
+      { key: 'share', label: 'Share of group (%)', format: (v) => formatDecimal(v, 1), numeric: true },
+      { key: 'everyoneShare', label: 'Share for everyone (%)', format: (v) => formatDecimal(v, 1), numeric: true }
+    ],
+    getTableRows: (data) => data.rows.map((r) => r.raw),
+    render: (body) => createDotPlot(body, {
+      title: `Share of people hurt with each kind of other vehicle, person or object, ${year}`,
+      xLabel: 'Share of the group hospitalised (%)',
+      xFormat: (v) => `${v}%`,
+      labelWidth: 200,
+      describe: (data, viewState) => `Dot plot for ${viewState.groupLabel}, six rows. The most common is ${data.rows[0].label} at ${data.rows[0].valueText}.`,
+      ariaLabel: (row) => `${row.label}: ${row.valueText} of ${row.raw.groupLabel.toLowerCase()}, ${formatInteger(row.raw.count)} people`,
+      tooltip: ({ row }) => {
+        const r = row.raw;
+        const rows = [
+          ['People hospitalised', formatInteger(r.count)],
+          [`Share of ${r.groupLabel.toLowerCase()}`, formatPercent(r.share)],
+          [`All ${r.groupLabel.toLowerCase()}`, formatInteger(r.total)]
+        ];
+        if (r.groupLabel !== 'Everyone') rows.push(['Share for everyone', formatPercent(r.everyoneShare)]);
+        return { title: r.counterparty, rows };
+      }
+    })
+  });
+}
+
+function buildRemotenessCard(year) {
+  return createChartCard({
+    id: 'c8',
+    title: `Car occupants hurt with no other vehicle, person or object, by where they live, ${year}`,
+    takeaway: '',
+    adds: 'a Sankey cannot show place.',
+    howToRead: 'Each row is a type of area where the person usually lives. The dot shows what share of hospitalised car occupants there were hurt with no other vehicle, person or object, for example in a fall or loss of control. The number of cases is in each label.',
+    source: SOURCE,
+    caveat: '',
+    csvFile: FILES.carRemoteness,
+    tableColumns: [
+      { key: 'remoteness', label: 'Where the person lives' },
+      { key: 'total', label: 'Car occupants hospitalised', format: formatInteger, numeric: true },
+      { key: 'count', label: 'With no other vehicle, person or object', format: formatInteger, numeric: true },
+      { key: 'share', label: 'Share (%)', format: (v) => formatDecimal(v, 1), numeric: true }
+    ],
+    getTableRows: (data) => data.rows.map((r) => r.raw),
+    render: (body) => createDotPlot(body, {
+      title: `Share of hospitalised car occupants hurt with no other vehicle, person or object, by remoteness, ${year}`,
+      xLabel: 'Share of car occupants hospitalised (%)',
+      xFormat: (v) => `${v}%`,
+      labelWidth: 170,
+      describe: (data) => `Dot plot, three rows. ${data.rows.map((r) => `${r.raw.remoteness}: ${r.valueText}`).join('. ')}.`,
+      ariaLabel: (row) => `${row.raw.remoteness}: ${row.valueText} of ${formatInteger(row.raw.total)} car occupants`,
+      tooltip: ({ row }) => ({
+        title: row.raw.remoteness,
+        rows: [
+          ['Car occupants hospitalised', formatInteger(row.raw.total)],
+          ['With no other vehicle, person or object', formatInteger(row.raw.count)],
+          ['Share', formatPercent(row.raw.share)]
+        ],
+        note: 'Where people live, not where the crash happened.'
+      })
+    })
+  });
+}
+
+/* ---------- page ---------- */
 
 async function init() {
-  rows = await d3.csv(DATA_URL, d3.autoType);
+  const container = document.getElementById('charts');
+  let data;
+  try {
+    data = await loadAll(DATA_KEYS);
+  } catch (error) {
+    const card = buildSankeyCard('');
+    container.append(card.element);
+    card.setError(error);
+    return;
+  }
+  const { counterparty, carRemoteness } = data;
+  const year = Math.max(...counterparty.map((r) => r.calendar_year));
 
-  const years = [...new Set(rows.map((r) => r.calendar_year))].sort(d3.ascending);
-  d3.select("#year").selectAll("option").data(years).join("option").attr("value", (d) => d).text((d) => d);
-  $("#year").value = state.year;
-  $("#year").addEventListener("change", (e) => { state.year = +e.target.value; draw(); });
-
-  S.initTravelBar(state, draw);
-
-  $("#table-toggle").addEventListener("click", (e) => {
-    const table = $("#flow-table");
-    const open = table.hidden;
-    table.hidden = !open;
-    e.currentTarget.setAttribute("aria-expanded", String(open));
-    e.currentTarget.textContent = open ? "Hide table" : "View as table";
+  const state = createState({ roadUser: 'all' }, {
+    roadUser: (v) => ROAD_USER_OPTIONS.some((o) => o.key === v)
   });
 
-  // Redraw the charts when their width changes so text never shrinks below 12px
-  let lastWidth = 0;
-  new ResizeObserver(() => {
-    const w = Math.round($("#sankey").clientWidth);
-    if (w !== lastWidth) { lastWidth = w; draw(); }
-  }).observe($("#sankey"));
+  const sankeyCard = buildSankeyCard(year);
+  const notice = document.createElement('p');
+  notice.className = 'chart-notice';
+  notice.id = 'sankey-notice';
+  notice.textContent = 'Flows are hard to read on small screens, so this page shows exact shares instead.';
+  notice.hidden = true;
+  const shareCard = buildCounterpartyCard(year);
+  const remoteCard = buildRemotenessCard(year);
+  container.append(sankeyCard.element, notice, shareCard.element, remoteCard.element);   // attach first
 
-  draw();
-}
+  /* small screens: hide the Sankey, keep one C7 (no duplicates) */
+  const small = window.matchMedia(`(max-width: ${SANKEY_MIN_WIDTH_PX - 1}px)`);
+  const applySize = () => { sankeyCard.element.hidden = small.matches; notice.hidden = !small.matches; };
+  small.addEventListener('change', applySize);
+  applySize();
 
-function draw() {
-  const flows = M.withShares(M.groupFlows(rows, state.year));
-  const users = selectedUsers();
-  const label = M.TRAVEL[state.travel].label;
-
-  S.markTravel(state.travel);
-  $("#travel-showing").textContent = `Showing: ${label} in ${state.year}`;
-  $("#main-title").textContent = `How people were hurt in ${state.year}`;
-  $("#bars-title").textContent = `What ${M.TRAVEL[state.travel].who} hit in ${state.year}`;
-  $("#trend-title").textContent = `Hospitalisations each year: ${label}`;
-
-  drawSankey(flows, users);
-  drawBars(flows, users);
-  drawTrend();
-  drawTable(flows, users);
-}
-
-// ---------- Sankey ----------
-function drawSankey(flows, users) {
-  const host = d3.select("#sankey");
-  host.selectAll("*").remove();
-  const width = Math.max(320, host.node().clientWidth);
-  const narrow = width < 640;
-  const height = narrow ? 460 : 420;
-  const m = { top: 8, bottom: 8, left: narrow ? 100 : 150, right: narrow ? 140 : 190 };
-
-  const svg = host.append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("role", "img")
-    .attr("aria-labelledby", "sankey-svg-title sankey-svg-desc");
-  svg.append("title").attr("id", "sankey-svg-title").text(`How people were hurt in ${state.year}`);
-  svg.append("desc").attr("id", "sankey-svg-desc").text(
-    "Sankey chart. Left: how people were travelling. Right: what they were hit by or crashed into. Band width shows hospitalisations. The same numbers are in the table below."
-  );
-
-  const order = [...M.USER_GROUPS.map((n) => "u:" + n), ...M.HIT_GROUPS.map((n) => "h:" + n)];
-  const links = flows.filter((f) => f.value > 0).map((f) => ({ ...f, source: "u:" + f.user, target: "h:" + f.hit }));
-  const used = new Set(links.flatMap((l) => [l.source, l.target]));
-  const nodes = order.filter((id) => used.has(id)).map((id) => ({ id, name: id.slice(2), side: id[0], order: order.indexOf(id) }));
-
-  const layout = makeSankey()
-    .nodeId((d) => d.id)
-    .nodeWidth(16)
-    .nodePadding(14)
-    .nodeSort((a, b) => a.order - b.order)
-    .extent([[m.left, m.top], [width - m.right, height - m.bottom]]);
-  const graph = layout({ nodes, links });
-
-  const isSelected = (d) => !users || users.includes(d.user);
-  const linkColour = (d) => (!users ? "var(--blue)" : isSelected(d) ? "var(--accent)" : "var(--rule)");
-  const linkOpacity = (d) => (!users ? 0.45 : isSelected(d) ? 0.85 : 0.25);
-
-  const link = svg.append("g").attr("fill", "none").selectAll("path").data(graph.links).join("path")
-    .attr("d", sankeyLinkHorizontal())
-    .attr("stroke", linkColour)
-    .attr("stroke-opacity", linkOpacity)
-    .attr("stroke-width", (d) => Math.max(1, d.width));
-  attachTooltip(link, (d) => ({
-    title: `${d.user} → ${d.hit}`,
-    rows: [["Hospitalisations", M.fmt(d.value)], [`Share of ${d.user.toLowerCase()} cases`, M.pct(d.share)]],
-  }));
-
-  const node = svg.append("g").selectAll("rect").data(graph.nodes).join("rect")
-    .attr("x", (d) => d.x0).attr("y", (d) => d.y0)
-    .attr("width", (d) => d.x1 - d.x0).attr("height", (d) => Math.max(1, d.y1 - d.y0))
-    .attr("fill", "var(--ink)");
-  attachTooltip(node, (d) => ({ title: d.name, rows: [["Hospitalisations", M.fmt(d.value)]] }));
-
-  // Labels: name on the first line, count on the second. Text is never below 12px.
-  const label = svg.append("g").selectAll("text").data(graph.nodes).join("text")
-    .attr("x", (d) => (d.side === "u" ? d.x0 - 8 : d.x1 + 8))
-    .attr("y", (d) => (d.y0 + d.y1) / 2)
-    .attr("text-anchor", (d) => (d.side === "u" ? "end" : "start"))
-    .attr("dominant-baseline", "middle");
-  label.append("tspan").attr("x", (d) => (d.side === "u" ? d.x0 - 8 : d.x1 + 8)).attr("dy", "-0.55em").style("font-weight", 600).text((d) => d.name);
-  label.append("tspan").attr("x", (d) => (d.side === "u" ? d.x0 - 8 : d.x1 + 8)).attr("dy", "1.2em").text((d) => M.fmt(d.value));
-}
-
-// ---------- Supporting chart A: sorted bars ----------
-function drawBars(flows, users) {
-  const host = d3.select("#bars");
-  host.selectAll("*").remove();
-  const data = M.hitTotals(flows, users);
-  const width = Math.max(280, host.node().clientWidth);
-  const barH = 34, m = { top: 6, right: 120, bottom: 6, left: 140 };
-  const height = m.top + m.bottom + barH * data.length;
-
-  const svg = host.append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("role", "img")
-    .attr("aria-label", `Bar chart of what ${M.TRAVEL[state.travel].who} hit in ${state.year}, largest first. Values are in the table.`);
-  const x = d3.scaleLinear([0, d3.max(data, (d) => d.value) || 1], [m.left, width - m.right]);
-  const y = d3.scaleBand(data.map((d) => d.hit), [m.top, height - m.bottom]).padding(0.25);
-
-  const bar = svg.append("g").selectAll("rect").data(data).join("rect")
-    .attr("x", m.left).attr("y", (d) => y(d.hit)).attr("height", y.bandwidth())
-    .attr("width", (d) => Math.max(0, x(d.value) - m.left)).attr("fill", "var(--accent)");
-  attachTooltip(bar, (d) => ({ title: d.hit, rows: [["Hospitalisations", M.fmt(d.value)], ["Share", M.pct(d.share)]] }));
-
-  svg.append("g").selectAll("text.name").data(data).join("text")
-    .attr("x", m.left - 8).attr("y", (d) => y(d.hit) + y.bandwidth() / 2).attr("text-anchor", "end").attr("dominant-baseline", "middle")
-    .text((d) => d.hit);
-  svg.append("g").selectAll("text.value").data(data).join("text")
-    .attr("x", (d) => x(d.value) + 6).attr("y", (d) => y(d.hit) + y.bandwidth() / 2).attr("dominant-baseline", "middle")
-    .text((d) => `${M.fmt(d.value)} (${M.pct(d.share)})`);
-}
-
-// ---------- Supporting chart B: trend for the selected group ----------
-function drawTrend() {
-  const host = d3.select("#trend");
-  host.selectAll("*").remove();
-  const data = M.yearTotals(rows, selectedUsers());
-  const width = Math.max(280, host.node().clientWidth), height = 240;
-  const m = { top: 14, right: 16, bottom: 28, left: 56 };
-
-  const svg = host.append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("role", "img")
-    .attr("aria-label", `Line chart of hospitalisations each year, 2011 to 2021, for ${M.TRAVEL[state.travel].label.toLowerCase()}.`);
-  const x = d3.scaleLinear(d3.extent(data, (d) => d.year), [m.left, width - m.right]);
-  const y = d3.scaleLinear([0, d3.max(data, (d) => d.value)], [height - m.bottom, m.top]).nice();
-
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`)
-    .call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(width < 420 ? 4 : 6));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`)
-    .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(",")));
-  svg.append("path").datum(data).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 3)
-    .attr("d", d3.line().x((d) => x(d.year)).y((d) => y(d.value)));
-
-  const dots = svg.append("g").selectAll("circle").data(data).join("circle")
-    .attr("cx", (d) => x(d.year)).attr("cy", (d) => y(d.value))
-    .attr("r", (d) => (d.year === state.year ? 7 : 4))
-    .attr("fill", (d) => (d.year === state.year ? "var(--accent)" : "var(--ink)"));
-  attachTooltip(dots, (d) => ({ title: String(d.year), rows: [["Hospitalisations", M.fmt(d.value)]] }));
-}
-
-// ---------- Table view (the accessible alternative to the charts) ----------
-function drawTable(flows, users) {
-  const chosen = flows.filter((f) => !users || users.includes(f.user));
-  const order = (f) => M.USER_GROUPS.indexOf(f.user) * 10 + M.HIT_GROUPS.indexOf(f.hit);
-  chosen.sort((a, b) => order(a) - order(b));
-  const table = d3.select("#flow-table");
-  table.selectAll("*").remove();
-  const t = table.append("table");
-  t.append("caption").text(`Hospitalisations in ${state.year}: ${M.TRAVEL[state.travel].label}`);
-  const head = t.append("thead").append("tr");
-  ["Travelling as", "What they hit", "Hospitalisations", "Share of group"].forEach((h, i) =>
-    head.append("th").attr("scope", "col").attr("class", i > 1 ? "num" : null).text(h));
-  const body = t.append("tbody");
-  chosen.forEach((f) => {
-    const tr = body.append("tr");
-    tr.append("td").text(f.user);
-    tr.append("td").text(f.hit);
-    tr.append("td").attr("class", "num").text(M.fmt(f.value));
-    tr.append("td").attr("class", "num").text(M.pct(f.share));
+  /* controls -> state */
+  const travel = createRadioGroup({
+    name: 'travel', legend: 'How do you travel?',
+    options: ROAD_USER_OPTIONS.map((o) => ({ value: o.key, label: o.label })),
+    value: state.get().roadUser, onChange: (roadUser) => state.set({ roadUser })
   });
+  const bar = createControlsBar(document.getElementById('controls'), {
+    controls: [travel.element], onReset: () => state.reset()
+  });
+
+  // C8 does not depend on the selection, so it is drawn once and its takeaway is fixed
+  const remote = buildRemotenessRows(carRemoteness, year);
+  const byName = Object.fromEntries(remote.rows.map((r) => [r.raw.remoteness, r.raw]));
+  remoteCard.setTakeaway(`Car occupants only: this chart does not change with your selection. Of car occupants who live in Remote areas, ${formatDecimal(byName.Remote.share, 1)}% were hurt with no other vehicle, person or object, compared with ${formatDecimal(byName['Major Cities'].share, 1)}% in Major Cities.`);
+  const remoteCaveat = remoteCard.element.querySelector('.chart-card__caveat');
+  remoteCaveat.textContent = `This is where people live, not where the crash happened. Remote areas have few cases (${formatInteger(byName.Remote.total)}), so read the share with care. A further ${formatInteger(remote.unknownTotal)} cases have an unknown area and are not shown. ${MEANING}`;
+  try { remoteCard.update(remote, {}); } catch (error) { remoteCard.setError(error); }
+
+  /* state -> charts */
+  function render({ roadUser }) {
+    travel.setValue(roadUser);
+    const option = getRoadUserOption(roadUser);
+    const label = option.group || 'Everyone';
+    bar.setStatus(`Showing: ${label}, ${year}`);
+
+    const flows = buildFlows(counterparty, year);
+    const total = flows.links.reduce((t, l) => t + l.value, 0);
+    sankeyCard.setTakeaway(`${formatInteger(total)} people were hospitalised in ${year}. Wider bands mean more people. ${option.group ? `${option.group} are emphasised.` : 'Choose how you travel to emphasise one group.'}`);
+
+    const shares = buildCounterpartyRows(counterparty, year, option.group);
+    const top = shares.rows[0];
+    shareCard.setTakeaway(`${label}: the most common is “${top.label}” (${top.valueText}).`);
+
+    const jobs = [
+      [sankeyCard, flows, { selectedId: option.group ? `ru:${option.group}` : null }],
+      [shareCard, shares, { groupLabel: label }]
+    ];
+    for (const [card, chartData, viewState] of jobs) {
+      try { card.update(chartData, viewState); } catch (error) { card.setError(error); }
+    }
+  }
+
+  state.subscribe(render);
+  render(state.get());
 }
 
-init().catch((err) => {
-  console.error(err);
-  $("#sankey").textContent = "Sorry, the chart data could not be loaded. Check that you are running a local server (not opening the file directly).";
-});
+init();

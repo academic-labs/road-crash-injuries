@@ -1,139 +1,333 @@
-// Chapter 2: Who is getting hurt?  Indexed lines (main), age heatmap and women/men split (supporting).
-import * as d3 from "../d3.js";
-import { attachTooltip } from "../tooltip.js";
-import * as S from "../shared.js";
+/**
+ * pages/chapter-2.js
+ * Chapter 2, "Who is getting hurt?": C3 (road user lines, index or counts), C4 (age by year
+ * heatmap) and C5 (2020 range band). One selector, "How do you travel?", and an Index | Counts
+ * toggle. State belongs to this chapter only and is not stored (coding-plan §8).
+ * Pages only wire: load data, shape it with pure functions, connect controls -> state -> charts.
+ *
+ */
+import {
+  AGE_GROUPS, ALL_ROAD_USERS, BREAK_EVENTS, FILES, ROAD_USER_OPTIONS, getBreakNote, getGroupStyle,
+  getRoadUserOption
+} from '../utils/constants.js';
+import { formatChange, formatDecimal, formatInteger, formatYear } from '../utils/format.js';
+import { loadAll } from '../utils/load-data.js';
+import { createState } from '../utils/state.js';
+import { createControlsBar, createRadioGroup, createToggle } from '../utils/chapter-controls.js';
+import { createChartCard } from '../utils/chart-card.js';
+import { renderLegend } from '../utils/legend.js';
+import { createLineChart } from '../visualizations/line.js';
+import { createHeatmap } from '../visualizations/heatmap.js';
+import { createBandLine } from '../visualizations/band-line.js';
 
-const $ = (sel) => document.querySelector(sel);
-const state = { travel: S.loadTravel(), mode: "index" };
-const AGES = ["0-7", "8-16", "17-25", "26-39", "40-64", "65-74", "75+"]; // "Unknown" (1 case) is left out of the heatmap
-const COLOURS = { "Car driver": "#C2571A", "Car passenger": "#8A3E10", "Motorcyclist": "#1B2A3A", "Cyclist": "#2F6F8F", "Pedestrian": "#5B7C5A", "Other road users": "#8A9BA8" };
-const DASH = { "Car driver": null, "Car passenger": "8 5", "Motorcyclist": null, "Cyclist": null, "Pedestrian": "2 5", "Other road users": "10 4 2 4" };
-let series = [], ageRows = [], sexRows = [];
-const users = () => S.TRAVEL[state.travel].users;
+const SOURCE = 'Bureau of Infrastructure and Transport Research Economics, Hospitalised Injury (September 2023)';
+const ALL_LABEL = ALL_ROAD_USERS.label;
+const DRAWN_GROUPS = ['Car occupants', 'Motorcyclists', 'Cyclists', 'Pedestrians'];   // Other road users: not drawn
+const OLDER_BANDS = ['65-74', '75+'];
+const DATA_KEYS = ['derived', 'roadUserGroup', 'age', 'ageRoadUser', 'baseline'];
+
+const percentChange = (now, then) => (then ? (now / then - 1) * 100 : null);
+
+/* ---------- pure data shaping (rows in, rows out; no DOM) ---------- */
+
+/** C3: one series per drawn group plus "All road users" (from the national file). */
+export function buildIndexData(derived, groupRows, measure) {
+  const byYear = (rows) => [...rows].sort((a, b) => a.calendar_year - b.calendar_year);
+  const make = (label, rows, style) => ({
+    key: label,
+    label,
+    style,
+    points: byYear(rows).map((r) => ({
+      x: r.calendar_year, y: measure === 'index' ? r.index_2011 : r.hospitalisations, raw: r
+    }))
+  });
+  const series = [
+    ...DRAWN_GROUPS.map((g) => make(g, groupRows.filter((r) => r.road_user_group === g), getGroupStyle(g))),
+    // "All" has no visible marker (dashed line only) but stays reachable by keyboard
+    make(ALL_LABEL, derived, { ...ALL_ROAD_USERS, marker: 'focus' })
+  ];
+  const annotations = series.map((s) => {
+    const first = s.points[0].raw;
+    const last = s.points[s.points.length - 1].raw;
+    const pct = percentChange(last.hospitalisations, first.hospitalisations);
+    return {
+      seriesKey: s.key, x: last.calendar_year, position: 'end',
+      text: `${s.label} ${formatChange(pct, 0)}`, shortText: formatChange(pct, 0)
+    };
+  });
+  return { series, annotations };
+}
+
+/** Lowest sensible bottom of the index axis: a little under the lowest index value. */
+export function indexFloor(series) {
+  const low = Math.min(...series.flatMap((s) => s.points.map((p) => p.raw.index_2011)));
+  return Math.floor((low - 5) / 10) * 10;
+}
+
+/**
+ * C4: shares for a complete age x year grid. Absent combinations are zero; the Unknown age row is
+ * skipped; the denominator is the seven known age groups, so each year adds up to 100%.
+ */
+export function buildAgeData(ageRows, ageRoadUserRows, groupLabel) {
+  const source = groupLabel ? ageRoadUserRows.filter((r) => r.road_user_group === groupLabel) : ageRows;
+  const years = [...new Set(ageRows.map((r) => r.calendar_year))].sort((a, b) => a - b);
+  const counts = new Map();
+  for (const r of source) {
+    if (!AGE_GROUPS.includes(r.age_group)) continue;
+    const key = `${r.age_group}|${r.calendar_year}`;
+    counts.set(key, (counts.get(key) || 0) + (r.hospitalisations || 0));
+  }
+  const countOf = (age, year) => counts.get(`${age}|${year}`) || 0;
+  const totals = new Map(years.map((y) => [y, AGE_GROUPS.reduce((t, a) => t + countOf(a, y), 0)]));
+  const cells = AGE_GROUPS.flatMap((age) => years.map((year) => ({
+    year, age, count: countOf(age, year), total: totals.get(year),
+    share: totals.get(year) ? (countOf(age, year) / totals.get(year)) * 100 : 0,
+    groupLabel: groupLabel || 'Everyone'
+  })));
+  const older = (year) => {
+    const count = OLDER_BANDS.reduce((t, a) => t + countOf(a, year), 0);
+    return { year, count, share: totals.get(year) ? (count / totals.get(year)) * 100 : null };
+  };
+  return { years, ages: AGE_GROUPS, cells, older: { first: older(years[0]), last: older(years[years.length - 1]) } };
+}
+
+/** C5: the usual range (2017 to 2019) and 2020 for one group, one entry per month. */
+export function buildBandData(baselineRows, groupLabel) {
+  const rows = baselineRows.filter((r) => r.road_user_group === groupLabel).sort((a, b) => a.month_num - b.month_num);
+  const months = rows.map((r) => ({
+    month: r.month_num, name: r.month_name,
+    min: r.baseline_min, max: r.baseline_max, mean: r.baseline_mean,
+    v2019: r.value_2019, v2020: r.value_2020,
+    change: percentChange(r.value_2020, r.value_2019),
+    outside: r.value_2020 !== null && (r.value_2020 < r.baseline_min || r.value_2020 > r.baseline_max)
+  }));
+  const april = months.find((m) => m.month === 4);
+  const style = { ...(getGroupStyle(groupLabel) || ALL_ROAD_USERS), dash: null, marker: getGroupStyle(groupLabel)?.marker || 'circle' };
+  return {
+    style,
+    months,
+    annotation: april ? {
+      month: 4,
+      text: `April 2020: ${formatChange(april.change)} compared with April 2019`,
+      shortText: `April: ${formatChange(april.change)}`
+    } : null
+  };
+}
+
+/* ---------- cards ---------- */
+
+function buildLineCard() {
+  const indexNote = (raw) => formatDecimal(raw.index_2011, 1);
+  return createChartCard({
+    id: 'c3',
+    title: 'Hospitalisations by how people travel',
+    takeaway: '',
+    howToRead: 'Each line is one way of travelling, plus a dashed line for everyone. In index mode every line starts at 100 in 2011, so a line at 150 means 50% more people than in 2011. Switch to counts to see how many people each line stands for. Choose how you travel to make that line bold.',
+    source: SOURCE,
+    caveat: 'Everyone includes Other road users (not drawn separately). These are counts of people, not risk: there are no data on how much each group travels. Victoria (2012) and New South Wales (2017) changed their admission rules.',
+    csvFile: FILES.roadUserGroup,
+    tableColumns: [
+      { key: 'year', label: 'Year', format: formatYear, numeric: true },
+      { key: 'group', label: 'How people travelled' },
+      { key: 'count', label: 'Hospitalisations', format: formatInteger, numeric: true },
+      { key: 'index', label: 'Index (2011 = 100)', format: (v) => formatDecimal(v, 1), numeric: true },
+      { key: 'note', label: 'Series break' }
+    ],
+    getTableRows: (data) => data.series.flatMap((s) => s.points.map((p) => ({
+      year: p.x, group: s.label, count: p.raw.hospitalisations, index: p.raw.index_2011, note: getBreakNote(p.x)
+    }))),
+    render: (body) => createLineChart(body, {
+      title: 'Hospitalisations by how people travel, 2011 to 2021',
+      breaks: BREAK_EVENTS,
+      pointLabel: (series, point) => `${point.x}: ${series.label}, ${formatInteger(point.raw.hospitalisations)} people, index ${indexNote(point.raw)}`,
+      describe: (data, viewState) => {
+        const lasts = data.series.map((s) => `${s.label} ${formatDecimal(s.points[s.points.length - 1].y, viewState.referenceLine ? 1 : 0)}`);
+        return `Line chart, ${viewState.yLabel}. Lines for ${data.series.length} groups from 2011 to 2021. Latest values: ${lasts.join(', ')}.`;
+      },
+      tooltip: ({ series, point }) => ({
+        title: `${series.label}, ${point.x}`,
+        rows: [
+          ['Hospitalisations', formatInteger(point.raw.hospitalisations)],
+          ['Index (2011 = 100)', indexNote(point.raw)],
+          ['Change since 2011', formatChange(point.raw.index_2011 - 100)]
+        ],
+        note: getBreakNote(point.x)
+      })
+    })
+  });
+}
+
+function buildHeatCard() {
+  return createChartCard({
+    id: 'c4',
+    title: 'Age of people hospitalised, by year (share of cases)',
+    takeaway: '',
+    adds: 'an index hides who is affected. This shows which ages make up the cases.',
+    howToRead: 'Each row is an age group and each column is a year. Darker cells mean that age group is a bigger share of that year’s cases. Each column adds up to 100%. Choose how you travel to see one group.',
+    source: SOURCE,
+    caveat: 'Shares of cases with a known age, not rates. Age groups have different widths, so compare each row over time, not rows with each other. The population is ageing too.',
+    csvFile: FILES.age,
+    tableColumns: [
+      { key: 'year', label: 'Year', format: formatYear, numeric: true },
+      { key: 'age', label: 'Age group' },
+      { key: 'groupLabel', label: 'How people travelled' },
+      { key: 'count', label: 'Hospitalisations', format: formatInteger, numeric: true },
+      { key: 'share', label: 'Share of cases (%)', format: (v) => formatDecimal(v, 1), numeric: true },
+      { key: 'total', label: 'All ages (known age)', format: formatInteger, numeric: true }
+    ],
+    getTableRows: (data) => data.cells,
+    render: (body) => createHeatmap(body, {
+      title: 'Age of people hospitalised, by year',
+      describe: (data) => `Heatmap of the share of cases in each of ${data.ages.length} age groups, ${data.years[0]} to ${data.years[data.years.length - 1]}. People aged 65 and over were ${formatDecimal(data.older.first.share, 1)}% of cases in ${data.older.first.year} and ${formatDecimal(data.older.last.share, 1)}% in ${data.older.last.year}.`,
+      ariaLabel: (c) => `${c.groupLabel}, aged ${c.age}, ${c.year}: ${formatDecimal(c.share, 1)}% of cases, ${formatInteger(c.count)} people`,
+      tooltip: ({ cell }) => ({
+        title: `${cell.groupLabel}: aged ${cell.age}, ${cell.year}`,
+        rows: [
+          ['Share of cases (known age)', `${formatDecimal(cell.share, 1)}%`],
+          ['Hospitalisations', formatInteger(cell.count)],
+          ['All ages, known age', formatInteger(cell.total)]
+        ]
+      })
+    })
+  });
+}
+
+function buildBandCard() {
+  return createChartCard({
+    id: 'c5',
+    title: 'Hospitalisations per month in 2020, against the usual range',
+    takeaway: '',
+    adds: 'yearly lines hide when in the year things changed.',
+    howToRead: 'The shaded band is the usual range for each month: the lowest to the highest of 2017, 2018 and 2019. The dashed line is their average. The bold line is 2020. A ring marks a month in 2020 outside the usual range.',
+    source: SOURCE,
+    caveat: 'The data show when 2020 was different from usual. They cannot show why. Counts are not adjusted for the number of days in each month.',
+    csvFile: FILES.baseline,
+    tableColumns: [
+      { key: 'name', label: 'Month' },
+      { key: 'min', label: 'Usual range: lowest', format: formatInteger, numeric: true },
+      { key: 'max', label: 'Usual range: highest', format: formatInteger, numeric: true },
+      { key: 'mean', label: 'Average 2017 to 2019', format: (v) => formatDecimal(v, 1), numeric: true },
+      { key: 'v2019', label: '2019', format: formatInteger, numeric: true },
+      { key: 'v2020', label: '2020', format: formatInteger, numeric: true },
+      { key: 'change', label: '2020 compared with 2019', format: formatChange, numeric: true }
+    ],
+    getTableRows: (data) => data.months,
+    render: (body) => createBandLine(body, {
+      title: 'Hospitalisations per month in 2020, against the usual range',
+      describe: (data) => {
+        const apr = data.months.find((m) => m.month === 4);
+        const outside = data.months.filter((m) => m.outside).length;
+        return `Range band chart for 12 months. In April 2020 there were ${formatInteger(apr.v2020)} hospitalisations, compared with a usual range of ${formatInteger(apr.min)} to ${formatInteger(apr.max)}. ${outside} of 12 months in 2020 were outside the usual range.`;
+      },
+      pointLabel: (m) => `${m.name} 2020: ${formatInteger(m.v2020)} hospitalisations, ${formatChange(m.change)} on 2019. Usual range ${formatInteger(m.min)} to ${formatInteger(m.max)}.${m.outside ? ' Outside the usual range.' : ''}`,
+      tooltip: ({ month: m }) => ({
+        title: `${m.name} 2020`,
+        rows: [
+          ['2020', formatInteger(m.v2020)],
+          ['Usual range, 2017 to 2019', `${formatInteger(m.min)} to ${formatInteger(m.max)}`],
+          ['2019', formatInteger(m.v2019)],
+          ['2020 compared with 2019', formatChange(m.change)]
+        ],
+        note: m.outside ? (m.v2020 > m.max ? 'Above the usual range' : 'Below the usual range') : ''
+      })
+    })
+  });
+}
+
+/* ---------- page ---------- */
 
 async function init() {
-  const [ru, age, sex] = await Promise.all([
-    d3.csv("data/national_by_year_road_user.csv", d3.autoType),
-    d3.csv("data/national_by_age_road_user_year.csv", d3.autoType),
-    d3.csv("data/national_by_road_user_sex.csv", d3.autoType),
-  ]);
-  // Group the 12 road users into 6, then index each group to 2011 = 100
-  const byGroup = d3.rollup(ru, (v) => d3.sum(v, (d) => d.hospitalisations), (d) => S.userGroup(d.road_user), (d) => d.calendar_year);
-  series = S.USER_GROUPS.map((name) => {
-    const m = byGroup.get(name);
-    const years = [...m.keys()].sort(d3.ascending);
-    return { name, values: years.map((year) => ({ year, value: m.get(year), index: (m.get(year) / m.get(years[0])) * 100 })) };
+  const container = document.getElementById('charts');
+  let data;
+  try {
+    data = await loadAll(DATA_KEYS);
+  } catch (error) {
+    const card = buildLineCard();
+    container.append(card.element);
+    card.setError(error);
+    return;
+  }
+  const { derived, roadUserGroup, age, ageRoadUser, baseline } = data;
+
+  const state = createState({ roadUser: 'all', measure: 'index' }, {
+    roadUser: (v) => ROAD_USER_OPTIONS.some((o) => o.key === v),
+    measure: (v) => v === 'index' || v === 'counts'
   });
-  ageRows = age.map((d) => ({ year: d.calendar_year, age: d.age_group, group: S.userGroup(d.road_user), value: d.hospitalisations }));
-  sexRows = sex.map((d) => ({ sex: d.sex, group: S.userGroup(d.road_user), value: d.hospitalisations }));
 
-  S.initTravelBar(state, draw);
-  S.initTableToggle();
-  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { state.mode = b.dataset.mode; draw(); }));
-  S.onWidthChange($("#main-chart"), draw);
-  draw();
-}
+  const lineCard = buildLineCard();
+  const heatCard = buildHeatCard();
+  const bandCard = buildBandCard();
+  container.append(lineCard.element, heatCard.element, bandCard.element);   // attach first: charts measure their width
 
-const isChosen = (name) => !users() || users().includes(name);
+  // The lines never change with the selection, so their legend is drawn once
+  renderLegend(lineCard.legendEl, [...DRAWN_GROUPS.map((g) => getGroupStyle(g)).map((s, i) => ({
+    label: DRAWN_GROUPS[i], type: 'line', colorVar: s.colorVar, edgeVar: s.edgeVar, marker: s.marker, dash: s.dash
+  })), { label: ALL_LABEL, type: 'line', colorVar: ALL_ROAD_USERS.colorVar, dash: ALL_ROAD_USERS.dash }]);
 
-function draw() {
-  const label = S.TRAVEL[state.travel].label, who = S.TRAVEL[state.travel].who;
-  S.markTravel(state.travel);
-  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
-  $("#travel-showing").textContent = `Showing: ${label}`;
-  $("#main-title").textContent = state.mode === "index" ? "How each group changed since 2011 (2011 = 100)" : "Hospital cases each year, by group";
-  $("#age-title").textContent = `Ages of ${who}, by year`;
-  $("#sex-title").textContent = `Women and men: ${who}, 2011 to 2021`;
-  drawMain();
-  drawAge();
-  drawSex();
-  drawTable();
-}
+  /* controls -> state */
+  const travel = createRadioGroup({
+    name: 'travel', legend: 'How do you travel?',
+    options: ROAD_USER_OPTIONS.map((o) => ({ value: o.key, label: o.label })),
+    value: state.get().roadUser, onChange: (roadUser) => state.set({ roadUser })
+  });
+  const measureToggle = createToggle({
+    name: 'measure', legend: 'Show',
+    options: [{ value: 'index', label: 'Index (2011 = 100)' }, { value: 'counts', label: 'Counts' }],
+    value: state.get().measure, onChange: (measure) => state.set({ measure })
+  });
+  const bar = createControlsBar(document.getElementById('controls'), {
+    controls: [travel.element, measureToggle.element], onReset: () => state.reset()
+  });
 
-function drawMain() {
-  const host = $("#main-chart"); host.replaceChildren();
-  const width = Math.max(320, host.clientWidth), narrow = width < 640, height = 380;
-  const m = { top: 14, right: narrow ? 128 : 160, bottom: 30, left: 54 };
-  const key = state.mode === "index" ? "index" : "value";
-  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("role", "img")
-    .attr("aria-label", "Line chart of hospital cases by road user group from 2011 to 2021. Cyclists rose by about 51 percent and pedestrians fell by about 15 percent. The numbers are in the table.");
-  const x = d3.scaleLinear([2011, 2021], [m.left, width - m.right]);
-  const all = series.flatMap((s) => s.values.map((v) => v[key]));
-  const y = d3.scaleLinear(state.mode === "index" ? [Math.min(70, d3.min(all)), d3.max(all)] : [0, d3.max(all)], [height - m.bottom, m.top]).nice();
+  /* state -> charts */
+  function render({ roadUser, measure }) {
+    travel.setValue(roadUser);
+    measureToggle.setValue(measure);
+    const option = getRoadUserOption(roadUser);
+    const label = option.group || ALL_LABEL;
+    const isIndex = measure === 'index';
+    bar.setStatus(`Showing: ${option.group || 'Everyone'}, ${isIndex ? 'index 2011 = 100' : 'counts'}`);
 
-  svg.append("g").attr("class", "gridline").selectAll("line").data(y.ticks(6)).join("line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y).attr("y2", y);
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(narrow ? 5 : 11));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format(",")));
-  if (state.mode === "index") {
-    svg.append("line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(100)).attr("y2", y(100)).attr("stroke", "var(--ink)").attr("stroke-dasharray", "2 4");
-    svg.append("text").attr("x", m.left + 6).attr("y", y(100) - 6).text("2011 = 100");
+    // C3
+    const lines = buildIndexData(derived, roadUserGroup, measure);
+    const own = lines.series.find((s) => s.key === label);
+    const [firstRow, lastRow] = [own.points[0].raw, own.points[own.points.length - 1].raw];
+    lineCard.setTakeaway(`${option.group || 'Everyone'}: ${formatInteger(lastRow.hospitalisations)} people hospitalised in ${lastRow.calendar_year}, ${formatChange(percentChange(lastRow.hospitalisations, firstRow.hospitalisations))} compared with ${firstRow.calendar_year}.`);
+
+    // C4
+    const heat = buildAgeData(age, ageRoadUser, option.group);
+    heatCard.setCsvFile(option.group ? FILES.ageRoadUser : FILES.age);
+    heatCard.setTakeaway(`${option.group || 'People'} aged 65 and over: ${formatDecimal(heat.older.first.share, 1)}% of cases in ${heat.older.first.year}, ${formatDecimal(heat.older.last.share, 1)}% in ${heat.older.last.year}.`);
+
+    // C5
+    const band = buildBandData(baseline, label);
+    const april = band.months.find((m) => m.month === 4);
+    bandCard.setTakeaway(`${option.group || 'Everyone'}, April 2020 compared with April 2019: ${formatChange(april.change)}. The data cannot show why.`);
+    renderLegend(bandCard.legendEl, [
+      { label: 'Usual range, 2017 to 2019', type: 'band', colorVar: '--color-band' },
+      { label: 'Average, 2017 to 2019', type: 'line', colorVar: '--color-muted', dash: '5 4' },
+      { label: '2020', type: 'line', colorVar: band.style.colorVar, edgeVar: band.style.edgeVar, marker: band.style.marker },
+      { label: 'Outside the usual range', type: 'ring', colorVar: '--color-text' }
+    ]);
+
+    const jobs = [
+      [lineCard, lines, {
+        selectedKey: option.group, boldKey: option.group ? null : ALL_LABEL,
+        yMin: isIndex ? indexFloor(lines.series) : 0,
+        yLabel: isIndex ? 'Index (2011 = 100)' : 'Hospitalisations per year',
+        referenceLine: isIndex ? { y: 100, label: '2011 = 100' } : null
+      }],
+      [heatCard, heat, { roadUser }],
+      [bandCard, band, { roadUser }]
+    ];
+    // A chart that throws shows its own error state; the others keep working
+    for (const [card, chartData, viewState] of jobs) {
+      try { card.update(chartData, viewState); } catch (error) { card.setError(error); }
+    }
   }
 
-  const line = d3.line().x((d) => x(d.year)).y((d) => y(d[key]));
-  // Selected groups are bold; the others fade back
-  [...series].sort((a, b) => isChosen(a.name) - isChosen(b.name)).forEach((s) => {
-    const on = isChosen(s.name);
-    svg.append("path").datum(s.values).attr("fill", "none").attr("stroke", COLOURS[s.name]).attr("stroke-dasharray", DASH[s.name])
-      .attr("stroke-width", on ? (users() ? 5 : 3.5) : 2).attr("stroke-opacity", on ? 1 : 0.3).attr("d", line);
-    const dots = svg.append("g").selectAll("circle").data(s.values).join("circle").attr("cx", (d) => x(d.year)).attr("cy", (d) => y(d[key]))
-      .attr("r", 4).attr("fill", COLOURS[s.name]).attr("opacity", on ? 1 : 0.3);
-    attachTooltip(dots, (d) => ({ title: `${s.name}, ${d.year}`, rows: [["Hospital cases", S.fmt(d.value)], ["Index (2011 = 100)", d.index.toFixed(0)]] }));
-  });
-
-  // Direct labels at the line ends, nudged apart so they do not overlap
-  const ends = series.map((s) => ({ s, y: y(s.values[s.values.length - 1][key]) })).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
-  svg.append("g").selectAll("text").data(ends).join("text").attr("x", width - m.right + 8).attr("y", (d) => d.y).attr("dominant-baseline", "middle")
-    .style("font-weight", (d) => (isChosen(d.s.name) ? 700 : 400)).attr("opacity", (d) => (isChosen(d.s.name) ? 1 : 0.6))
-    .text((d) => { const last = d.s.values[d.s.values.length - 1]; return `${d.s.name} ${state.mode === "index" ? last.index.toFixed(0) : S.fmt(last.value)}`; });
+  state.subscribe(render);
+  render(state.get());
 }
 
-function drawAge() {
-  const host = $("#age-chart"); host.replaceChildren();
-  const rows = ageRows.filter((r) => r.age !== "Unknown" && (!users() || users().includes(r.group)));
-  const years = d3.range(2011, 2022);
-  const cell = d3.rollup(rows, (v) => d3.sum(v, (d) => d.value), (d) => d.year, (d) => d.age);
-  const total = (yr) => d3.sum(AGES, (a) => cell.get(yr)?.get(a) || 0);
-  const width = Math.max(300, host.clientWidth), m = { top: 6, right: 6, bottom: 26, left: 50 }, rowH = 30;
-  const height = m.top + m.bottom + rowH * AGES.length;
-  const x = d3.scaleBand(years, [m.left, width - m.right]).padding(0.04), y = d3.scaleBand(AGES, [m.top, height - m.bottom]).padding(0.04);
-  const data = years.flatMap((yr) => AGES.map((age) => { const v = cell.get(yr)?.get(age) || 0; return { yr, age, v, share: total(yr) ? v / total(yr) : 0 }; }));
-  const max = d3.max(data, (d) => d.share) || 1;
-  const colour = d3.scaleLinear([0, max], ["#F4F1EA", "#1B2A3A"]);
-  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("role", "img")
-    .attr("aria-label", `Heatmap of the age mix of ${S.TRAVEL[state.travel].who} for each year. Darker means a bigger share. The numbers are in the table.`);
-  const rects = svg.append("g").selectAll("rect").data(data).join("rect").attr("x", (d) => x(d.yr)).attr("y", (d) => y(d.age))
-    .attr("width", x.bandwidth()).attr("height", y.bandwidth()).attr("fill", (d) => colour(d.share)).attr("stroke", "var(--rule)").attr("stroke-width", 0.5);
-  attachTooltip(rects, (d) => ({ title: `Ages ${d.age}, ${d.yr}`, rows: [["Share of cases", S.pct(d.share)], ["Hospital cases", S.fmt(d.v)]] }));
-  if (x.bandwidth() >= 34) svg.append("g").selectAll("text").data(data).join("text").attr("x", (d) => x(d.yr) + x.bandwidth() / 2).attr("y", (d) => y(d.age) + y.bandwidth() / 2)
-    .attr("text-anchor", "middle").attr("dominant-baseline", "middle").attr("fill", (d) => (d.share > max * 0.55 ? "#F4F1EA" : "#1B2A3A")).text((d) => Math.round(d.share * 100) + "%");
-  svg.append("g").selectAll("text").data(AGES).join("text").attr("x", m.left - 6).attr("y", (d) => y(d) + y.bandwidth() / 2).attr("text-anchor", "end").attr("dominant-baseline", "middle").text((d) => d);
-  svg.append("g").selectAll("text").data(years).join("text").attr("x", (d) => x(d) + x.bandwidth() / 2).attr("y", height - 8).attr("text-anchor", "middle")
-    .text((d, i) => (x.bandwidth() >= 30 || i % 2 === 0 ? (x.bandwidth() >= 30 ? d : String(d).slice(2)) : ""));
-}
-
-function drawSex() {
-  const host = $("#sex-chart"); host.replaceChildren();
-  const rows = sexRows.filter((r) => !users() || users().includes(r.group));
-  const totals = d3.rollup(rows, (v) => d3.sum(v, (d) => d.value), (d) => d.sex);
-  const all = d3.sum(totals.values());
-  const data = ["Female", "Male"].map((sex) => ({ sex: sex === "Female" ? "Women" : "Men", value: totals.get(sex) || 0, share: (totals.get(sex) || 0) / all }));
-  const width = Math.max(280, host.clientWidth), m = { top: 6, right: 110, bottom: 6, left: 64 }, barH = 44, height = m.top + m.bottom + barH * 2;
-  const x = d3.scaleLinear([0, 1], [m.left, width - m.right]), y = d3.scaleBand(data.map((d) => d.sex), [m.top, height - m.bottom]).padding(0.25);
-  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("role", "img")
-    .attr("aria-label", `Bar chart of the share of cases that were women and men. Men ${S.pct(data[1].share)}, women ${S.pct(data[0].share)}.`);
-  const bars = svg.append("g").selectAll("rect").data(data).join("rect").attr("x", m.left).attr("y", (d) => y(d.sex)).attr("height", y.bandwidth())
-    .attr("width", (d) => x(d.share) - m.left).attr("fill", (d) => (d.sex === "Men" ? "var(--ink)" : "var(--accent)"));
-  attachTooltip(bars, (d) => ({ title: d.sex, rows: [["Hospital cases", S.fmt(d.value)], ["Share", S.pct(d.share)]] }));
-  svg.append("g").selectAll("text.n").data(data).join("text").attr("x", m.left - 8).attr("y", (d) => y(d.sex) + y.bandwidth() / 2).attr("text-anchor", "end").attr("dominant-baseline", "middle").text((d) => d.sex);
-  svg.append("g").selectAll("text.v").data(data).join("text").attr("x", (d) => x(d.share) + 6).attr("y", (d) => y(d.sex) + y.bandwidth() / 2).attr("dominant-baseline", "middle").text((d) => `${S.pct(d.share)}`);
-}
-
-function drawTable() {
-  const rows = series.flatMap((s) => s.values.map((v) => ({ s: s.name, ...v }))).filter((r) => isChosen(r.s));
-  S.fillTable($("#flow-table"), `Hospital cases by group: ${S.TRAVEL[state.travel].label}`,
-    [{ h: "Group" }, { h: "Year" }, { h: "Hospital cases", num: true }, { h: "Index (2011 = 100)", num: true }],
-    rows.map((r) => [r.s, String(r.year), S.fmt(r.value), r.index.toFixed(0)]));
-}
-
-init().catch((err) => { console.error(err); $("#main-chart").textContent = "Sorry, the chart data could not be loaded. Run the site from a local server."; });
+init();

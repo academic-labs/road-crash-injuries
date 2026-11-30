@@ -66,6 +66,11 @@ export const ROAD_USER_OPTIONS = [
   { key: 'foot', label: 'On foot', group: 'Pedestrians' }
 ];
 
+/** The selector option for a key ('all', 'car', ...); falls back to Everyone. */
+export function getRoadUserOption(key) {
+  return ROAD_USER_OPTIONS.find((o) => o.key === key) || ROAD_USER_OPTIONS[0];
+}
+
 /** Look up a road user group's styling by its data label. */
 export function getGroupStyle(label) {
   if (label === ALL_ROAD_USERS.label) return ALL_ROAD_USERS;

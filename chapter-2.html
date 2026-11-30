@@ -1,71 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chapter 2: Who is getting hurt? | Road crash injuries</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2. Who is getting hurt? Road crash injuries in Australia</title>
+  <meta name="description" content="Who is hospitalised after road crashes in Australia, and how has that changed since 2011?">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/charts.css">
+  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/pages/chapter-2.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <header class="site-header">
-    <nav class="site-nav" aria-label="Story">
-      <a href="index.html">Intro</a>
-      <a href="chapter-1.html">1</a>
-      <a href="chapter-2.html" aria-current="page">2</a>
-      <a href="chapter-3.html">3</a>
-      <a href="chapter-4.html">4</a>
-      <a href="about-data.html">About the data</a>
-    </nav>
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="index.html">Road crash injuries in Australia</a>
+      <nav aria-label="Main">
+        <details class="site-nav" open>
+          <summary>Menu</summary>
+          <ul>
+            <li><a href="index.html">Introduction</a></li>
+            <li><a href="chapter-1.html">1. The hidden toll</a></li>
+            <li><a href="chapter-2.html" aria-current="page">2. Who is getting hurt?</a></li>
+            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
+            <li><a href="chapter-4.html">4. Where you live</a></li>
+            <li><a href="about-data.html">About the data</a></li>
+          </ul>
+        </details>
+      </nav>
+      <p class="site-header__progress">Chapter 2 of 4</p>
+    </div>
   </header>
 
-  <main id="main" class="page">
-    <h1 class="chapter-title">Chapter 2: Who is getting hurt?</h1>
-    <p class="chapter-takeaway">Since 2011, hospital cases among cyclists rose by about 51%, while cases among pedestrians fell by about 15%.</p>
+  <!-- Filled by pages/chapter-2.js: "How do you travel?", Index | Counts, status line, Reset -->
+  <section class="chapter-controls" id="controls" aria-label="Chart controls"></section>
 
-    <div class="travel-bar" role="group" aria-labelledby="travel-label">
-      <span id="travel-label" class="travel-label">How do you travel?</span>
-      <span id="travel-options" style="display: contents"></span>
-      <span id="travel-showing" class="travel-showing" aria-live="polite">Showing: Everyone</span>
-      <button id="travel-reset" class="travel-reset" type="button">Reset</button>
-    </div>
-
-    <section class="chart-card chart-card--main" aria-labelledby="main-title">
-      <h2 id="main-title" class="chart-title">How each group changed since 2011 (2011 = 100)</h2>
-      <details class="chart-how">
-        <summary>How to read this chart</summary>
-        <p>Each line is a group of road users. In "Change since 2011" every line starts at 100. A line at 150 means 50% more cases than in 2011. This lets us compare small and large groups. Switch to "Cases each year" to see real numbers.</p>
-      </details>
-      <div class="chart-tools">
-        <button class="tool-button" type="button" data-mode="index" aria-pressed="true">Change since 2011</button>
-        <button class="tool-button" type="button" data-mode="counts" aria-pressed="false">Cases each year</button>
-        <button class="tool-button" type="button" aria-expanded="false" data-table-toggle="flow-table">View as table</button>
-        <a class="tool-button" href="data/national_by_year_road_user.csv" download>Download CSV</a>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-intro">
+        <h1>Who is getting hurt?</h1>
+        <p class="takeaway">Of the people hospitalised after a road crash,
+          <span data-stat="vulnerable_hosp_share_2021" data-format="decimal0">n/a</span>% were on foot, on a
+          motorbike or on a bike. Of the people who died, <span data-stat="vulnerable_deaths_share_2021" data-format="decimal0">n/a</span>%
+          were. Since 2011, hospitalisations of cyclists rose
+          <span data-stat="cyclists_change_pct" data-format="decimal0">n/a</span>% and of pedestrians fell
+          <span data-stat="pedestrians_change_pct" data-format="abs0">n/a</span>%.</p>
       </div>
-      <div id="main-chart" class="chart"></div>
-      <div id="flow-table" class="chart-table" hidden></div>
-      <p class="chart-note">These are counts of hospital cases, not rates. Groups differ in size, so use the change since 2011 to compare them.</p>
-    </section>
 
-    <div class="chart-row">
-      <section class="chart-card" aria-labelledby="age-title">
-        <h2 id="age-title" class="chart-title">Ages of everyone, by year</h2>
-        <p class="chart-note">Darker boxes mean a bigger share of the group's cases that year.</p>
-        <div id="age-chart" class="chart"></div>
+      <div class="chart-row" id="charts"></div>
+
+      <section aria-labelledby="takeaway-heading">
+        <h2 id="takeaway-heading">What to take away</h2>
+        <ul class="prose">
+          <li>An index (2011 = 100) shows change, not size. Switch to counts to see how many people each line stands for.</li>
+          <li>The age pattern shows shares of cases, and the population is ageing too, so it does not show who is more at risk.</li>
+          <li>The data show when 2020 was different. They cannot show why.</li>
+        </ul>
       </section>
-      <section class="chart-card" aria-labelledby="sex-title">
-        <h2 id="sex-title" class="chart-title">Women and men: everyone, 2011 to 2021</h2>
-        <div id="sex-chart" class="chart"></div>
-        <p class="chart-note">A very small number of cases have no sex recorded.</p>
-      </section>
+
+      <nav class="chapter-nav" aria-label="Chapter navigation">
+        <a class="button button--quiet" href="chapter-1.html">Back: The hidden toll</a>
+        <a class="button button--primary" href="chapter-3.html">Next: How do people get hurt?</a>
+      </nav>
+
+      <noscript>
+        <p>These charts need JavaScript. You can still download the data:
+          <a href="assets/data/processed/national_by_year_road_user_group.csv">hospitalisations by road user group (CSV)</a>.</p>
+      </noscript>
     </div>
-
-    <nav class="chapter-nav" aria-label="Chapters">
-      <a class="prev" href="chapter-1.html">Previous</a>
-      <a class="next" href="chapter-3.html">Next</a>
-    </nav>
   </main>
 
-  <script type="module" src="assets/js/pages/chapter-2.js"></script>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Data: Bureau of Infrastructure and Transport Research Economics, <em>Hospitalised Injury</em> (September 2023);
+        Bureau of Infrastructure and Transport Research Economics, <em>Road trauma Australia 2021</em>.
+        <a href="about-data.html">About the data</a></p>
+    </div>
+  </footer>
 </body>
 </html>

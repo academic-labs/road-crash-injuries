@@ -187,6 +187,12 @@ export function createChartCard(config) {
 
   function setTakeaway(content) { setContent(takeawayEl, content); }
 
+  /** Point the Download CSV link at another file (when the chart reads a different file). */
+  function setCsvFile(file) {
+    csvLink.href = DATA_DIR + file;
+    csvLink.setAttribute('download', file);
+  }
+
   // Redraw to the container's pixel width (debounced). A hidden body has width 0: skip it.
   const observer = new ResizeObserver(() => {
     clearTimeout(resizeTimer);
@@ -216,6 +222,7 @@ export function createChartCard(config) {
     setError,
     setEmpty,
     setTakeaway,
+    setCsvFile,
     destroy
   };
 }

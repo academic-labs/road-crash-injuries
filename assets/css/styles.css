@@ -423,6 +423,13 @@ main > .container > .intro-actions { justify-content: center; }
 .data-table td.is-numeric,
 .data-table th.is-numeric { text-align: end; }
 
+/* A short notice between charts (for example: the Sankey is replaced on small screens) */
+.chart-notice {
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 4px solid var(--color-ink);
+  background: var(--color-callout);
+}
+
 /* Statistics check page: failures carry a cross in the text as well as this tint */
 .data-table tr.is-fail td { background: #FDECEA; font-weight: 650; }
 .check-summary {
