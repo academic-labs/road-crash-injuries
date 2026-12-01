@@ -1,53 +1,244 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About the data | Road crash injuries</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About the data: road crash injuries in Australia</title>
+  <meta name="description" content="Where the numbers come from, what counts as a road crash injury, what the data cannot say, a glossary, and every data file to download.">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/pages/about-data.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <header class="site-header">
-    <nav class="site-nav" aria-label="Story">
-      <a href="index.html">Intro</a>
-      <a href="chapter-1.html">1</a>
-      <a href="chapter-2.html">2</a>
-      <a href="chapter-3.html">3</a>
-      <a href="chapter-4.html">4</a>
-      <a href="about-data.html" aria-current="page">About the data</a>
-    </nav>
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="index.html">Road crash injuries in Australia</a>
+      <nav aria-label="Main">
+        <details class="site-nav" open>
+          <summary>Menu</summary>
+          <ul>
+            <li><a href="index.html">Introduction</a></li>
+            <li><a href="chapter-1.html">1. The hidden toll</a></li>
+            <li><a href="chapter-2.html">2. Who is getting hurt?</a></li>
+            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
+            <li><a href="chapter-4.html">4. Where you live</a></li>
+            <li><a href="about-data.html" aria-current="page">About the data</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
   </header>
 
-  <main id="main" class="page">
-    <h1 class="chapter-title">About the data</h1>
-    <div class="prose">
-      <h2>Where the numbers come from</h2>
-      <p>The cases come from the Bureau of Infrastructure and Transport Research Economics (BITRE) <a href="https://www.bitre.gov.au/publications/ongoing/hospitalised-injury">hospitalised injury data</a>. It covers 2011 to 2021 and is based on hospital records collected by the Australian Institute of Health and Welfare (AIHW). We use the national table and keep only cases caused by traffic accidents.</p>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-intro">
+        <h1>About the data</h1>
+        <p class="takeaway">Where the numbers come from, what they count, and what they cannot tell you.
+          Journalists, researchers and students: start with “Using these numbers” and the downloads.</p>
+      </div>
 
-      <h2>What a "hospital case" is</h2>
-      <p>Each number is a count of hospital cases, not a count of different people. Counts are not rates. Places and groups with more people will have more cases.</p>
+      <nav class="about-nav" aria-label="On this page">
+        <h2 class="about-nav__title">On this page</h2>
+        <ul>
+          <li><a href="#sources">Sources</a></li>
+          <li><a href="#what-counts">What counts as a road crash injury</a></li>
+          <li><a href="#prepared">How we prepared the data</a></li>
+          <li><a href="#limits">What the numbers cannot say</a></li>
+          <li><a href="#using">Using these numbers</a></li>
+          <li><a href="#privacy">Privacy and ethics</a></li>
+          <li><a href="#glossary">Glossary</a></li>
+          <li><a href="#downloads">Downloads</a></li>
+        </ul>
+      </nav>
 
-      <h2>What to keep in mind</h2>
-      <ul>
-        <li><strong>Rates:</strong> the "cases per 100,000 people" in chapter 1 divides the cases in each year by Australia's population in June of that year, from the Australian Bureau of Statistics. It is a simple rate and does not adjust for age.</li>
-        <li><strong>Groups:</strong> to keep charts readable we combined some small groups. The 12 road user types become 6, and the 10 things people hit become 5.</li>
-        <li><strong>Non-collision:</strong> this group is the data's own category, "non-collision transport accident". See the BITRE data dictionary for its exact meaning.</li>
-        <li><strong>Changes in recording:</strong> hospitals and states can change how they record data over time. This can cause breaks in a series. The BITRE data dictionary lists them.</li>
-        <li><strong>Small numbers:</strong> the source data is already grouped to protect privacy, so we cannot see single people.</li>
-      </ul>
+      <section class="about-section" id="sources" aria-labelledby="sources-heading">
+        <h2 id="sources-heading">Sources</h2>
+        <div class="data-table-wrap" tabindex="0" role="region" aria-label="Data sources">
+          <table class="data-table">
+            <caption>Where each set of numbers comes from</caption>
+            <thead>
+              <tr><th scope="col">Source</th><th scope="col">What we use it for</th><th scope="col">Licence and terms</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Bureau of Infrastructure and Transport Research Economics,
+                  <a href="https://www.bitre.gov.au/resource/road-safety/hospitalised-injury"><em>Hospitalised Injury</em></a>
+                  (released 22 September 2023; accessed 8 October 2026)</th>
+                <td>The main data: counts of people hospitalised after road crashes, 2011 to 2021. It comes in national, state and territory, and First Nations workbooks. We use the national and state and territory workbooks and our own totals from their raw data.</td>
+                <td>The page states no licence. The department’s <a href="https://www.infrastructure.gov.au/disclaimers">disclaimer</a> applies, so we credit the Bureau and use the data for this educational project only.</td>
+              </tr>
+              <tr>
+                <th scope="row">Bureau of Infrastructure and Transport Research Economics,
+                  <a href="https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf"><em>Hospitalised Injury Data Dictionary</em></a>
+                  (September 2023)</th>
+                <td>The meaning of every category: what is included, how age, road user and remoteness are defined, and the known breaks in the series.</td>
+                <td>As above.</td>
+              </tr>
+              <tr>
+                <th scope="row">Australian Institute of Health and Welfare,
+                  <a href="https://www.aihw.gov.au/about-our-data/our-data-collections/national-hospitals-data-collection">National Hospital Morbidity Database</a></th>
+                <td>The original source of the hospital records. The Bureau’s files are built from it.</td>
+                <td>We do not use this database directly.</td>
+              </tr>
+              <tr>
+                <th scope="row">Australian Bureau of Statistics,
+                  <a href="https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/mar-2026"><em>National, state and territory population</em></a>,
+                  Table 4 (reference period March 2026; released 17 September 2026; accessed 20 November 2026)</th>
+                <td>Population figures for the rates per 100,000 people. We use the estimate for 30 June of each year.</td>
+                <td>The Bureau’s website material is provided under a
+                  <a href="https://www.abs.gov.au/website-privacy-copyright-and-disclaimer">Creative Commons Attribution 4.0 International licence</a>.
+                  Our rates are based on Australian Bureau of Statistics data.</td>
+              </tr>
+              <tr>
+                <th scope="row">Bureau of Infrastructure and Transport Research Economics,
+                  <a href="https://www.bitre.gov.au/sites/default/files/documents/road_trauma_2021.pdf"><em>Road trauma Australia 2021 statistical summary</em></a>
+                  (2022), Table 1.2</th>
+                <td>Road deaths in 2021 (<span data-stat="deaths_2021" data-format="integer">n/a</span> in total, and by road user), for context only.</td>
+                <td>Creative Commons Attribution 3.0 Australia. Attribution: Commonwealth of Australia.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose">There is a newer series. The National Road Safety Data Hub published
+          <a href="https://datahub.roadsafety.gov.au/reporting/hospitalised-injuries-road-crashes">hospitalised injuries for 2017 to 2023</a>
+          on 30 September 2026. We use the September 2023 files because they cover all of 2011 to 2021 with a
+          matching dictionary. Hospitalisation numbers for later years may not match ours.</p>
+        <p class="prose">The Commonwealth does not guarantee the accuracy of this information. Read the
+          department’s <a href="https://www.infrastructure.gov.au/disclaimers">disclaimer</a> before relying on a number.</p>
+      </section>
 
-      <h2>How we prepared it</h2>
-      <p>We used KNIME to read the raw sheet of each file, keep traffic cases, turn counts into numbers, group the categories and export one CSV for each chart. You can view each chart as a table and download its CSV from the chart.</p>
+      <section class="about-section prose" id="what-counts" aria-labelledby="counts-heading">
+        <h2 id="counts-heading">What counts as a road crash injury</h2>
+        <ul>
+          <li><strong>One count is one hospital stay. It is not one crash, and not one person.</strong> Each count is a “separation”: a person leaving hospital after being admitted. A person admitted twice counts twice.</li>
+          <li><strong>Road crashes in traffic only.</strong> We count injuries where the cause is recorded as a road vehicle crash in traffic. Crashes off the road, and a separate group where the traffic status is unknown, are not counted. We do not know how many of those unknown cases were road crashes, so the true number could be higher.</li>
+          <li><strong>People who died in hospital soon after admission are not counted as hospitalised.</strong> A person who died within 30 days of admission is left out. Deaths are counted in a different data source.</li>
+          <li><strong>Transfers and some admissions are left out</strong> so that one injury is not counted twice. This follows the Bureau’s data dictionary.</li>
+          <li><strong>Coding changed over time.</strong> Hospitals describe injuries with ICD-10-AM, the Australian version of the World Health Organization’s International Classification of Diseases. The edition changed from the 6th to the 11th between 2011 and 2021, which is a small caveat for comparing years.</li>
+        </ul>
+      </section>
 
-      <h2>Privacy and rules</h2>
-      <p>AIHW collections are approved by an ethics committee and checked for privacy. Results are grouped and small numbers are hidden before release. Read the <a href="https://www.aihw.gov.au/about-our-data/data-governance">AIHW data governance page</a> and the <a href="https://www.infrastructure.gov.au/disclaimers">department disclaimer</a>. The department does not guarantee the accuracy of the information.</p>
+      <section class="about-section prose" id="prepared" aria-labelledby="prepared-heading">
+        <h2 id="prepared-heading">How we prepared the data</h2>
+        <p>We used KNIME, a tool that records every processing step, to turn the Bureau’s files into the charts you see.</p>
+        <ul>
+          <li><strong>Raw data first.</strong> We read the raw sheet of the national and the state and territory workbooks. We used the summary tabs only to check our own totals. Our national totals match the Bureau’s published yearly totals in all 11 years.</li>
+          <li><strong>Road crashes only.</strong> We kept traffic cases and counted hospitalisations as cases minus people who died in hospital within 30 days.</li>
+          <li><strong>Hidden counts stay hidden.</strong> Where the source hides a small number, we never fill it in or treat it as zero.</li>
+          <li><strong>Grouped to stay readable.</strong> We combined small groups: 12 road user types became five groups, and 10 types of other vehicle, person or object became six. “All road users” is the sum of the five groups. The lookup files in the downloads show every grouping. Combining small groups also means no chart points to one person’s case.</li>
+          <li><strong>Rates.</strong> We joined the Australian Bureau of Statistics population estimates for 30 June of each year to calculate rates per 100,000 people.</li>
+          <li><strong>One file for each chart.</strong> Every chart has a table view and a CSV download. The <a href="stats-check.html">statistics check page</a> recalculates every key number in the text and checks the totals across files.</li>
+        </ul>
+      </section>
+
+      <section class="about-section prose" id="limits" aria-labelledby="limits-heading">
+        <h2 id="limits-heading">What the numbers cannot say</h2>
+        <ul>
+          <li><strong>The year is when the person left hospital, not when the crash happened.</strong></li>
+          <li><strong>Place is where the person lives, not where the crash happened.</strong> The remoteness area (Major Cities, Regional, Remote) is where the person usually lives. The National Road Safety Data Hub notes that location in hospital data refers to the hospital, not the crash. State and territory figures are grouped by where people usually live. The state and territory totals add up to slightly fewer than the national total, because some people have no recorded state of residence. <span id="gap-text"></span></li>
+          <li><strong>Counts are not risk.</strong> More people hurt in a group does not mean that group is less safe. We have no data on how much people travel.</li>
+          <li><strong>Rates are crude.</strong> A rate per 100,000 people is hospitalisations divided by population, times 100,000. We use the 30 June population estimate. In 2021 the national crude rate was <span data-stat="rate_2021" data-format="rate1">n/a</span>. These rates are not adjusted for age. They will differ slightly from rates published by the Bureau, which use a different, fixed population snapshot and stop at 2018.</li>
+          <li><strong>Series breaks.</strong> Victoria changed its hospital admission rules in 2012, and New South Wales in June 2017. Both changes reduced the number of admissions counted, so comparisons across those years need care. Charts mark both years. We do not say the changes explain any trend.</li>
+          <li><strong>Age is age when admitted</strong>, in groups of different widths. Compare each age group over time, not groups with each other.</li>
+          <li><strong>Small numbers.</strong> The source hides some very small counts in its state and territory tables, and we never fill those in. Some groups have few cases (for example car occupants in Remote areas), so shares there can move a lot.</li>
+          <li><strong>Data quality.</strong> The most recent Australian Institute of Health and Welfare
+            <a href="https://meteor.aihw.gov.au/content/724188">data quality statement</a> for admitted patient care covers 2017–18. Problems in later years are not documented there.</li>
+          <li><strong>Bed days are not shown.</strong> How bed days are counted changed in 2015–16, so they cannot be compared across that year.</li>
+          <li><strong>“Vulnerable road users” in this project means pedestrians, motorcyclists and cyclists.</strong> The National Road Safety Data Hub uses a broader definition.</li>
+          <li><strong>The other vehicle, person or object is not a statement about fault.</strong> “No other vehicle, person or object” means the crash was recorded as having no collision with another vehicle, person or object, for example a fall or loss of control. See the <a href="https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf">data dictionary</a> for the exact definition.</li>
+          <li><strong>Deaths and hospitalisations come from different sources and definitions.</strong> “About 35 hospitalised for every person killed” is a guide, not an exact ratio.</li>
+        </ul>
+        <!-- VERIFY-TEAM: confirm the "no collision" plain wording against the WHO ICD-10 text (Vx8 non-collision transport accident) and the dictionary before publishing. -->
+      </section>
+
+      <section class="about-section prose" id="using" aria-labelledby="using-heading">
+        <h2 id="using-heading">Using these numbers</h2>
+        <ul>
+          <li>Say whether you are quoting a <strong>count</strong>, a <strong>share</strong> or a <strong>rate</strong>.</li>
+          <li>Say that the year is the year the person left hospital, and that “hospitalised” excludes people who died in hospital within 30 days.</li>
+          <li>Avoid words like “safer” or “more dangerous” for a place or a group. These data cannot show that.</li>
+          <li>Every chart has a table view and a CSV download. Cite the Bureau of Infrastructure and Transport Research Economics for the hospital data, and say our rates are based on Australian Bureau of Statistics data.</li>
+        </ul>
+      </section>
+
+      <section class="about-section prose" id="privacy" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">Privacy and ethics</h2>
+        <p>The hospital data are built from records held by the Australian Institute of Health and Welfare, which says its collections follow the Privacy Act 1988 (Cth) and the Australian Institute of Health and Welfare Act 1987 (Cth). It says its Ethics Committee approved the setting up of each collection, and it shares data using the
+          <a href="https://www.aihw.gov.au/about-our-data/data-governance">Five Safes</a> approach. The files we use are totals for groups of people, not records of individuals, and we make no attempt to identify anyone.</p>
+        <p>The Bureau’s data also include a First Nations workbook. We looked at it but chose not to use it here. Using it responsibly needs engagement with First Nations people and organisations, and we did not do that, so this site draws no conclusions about First Nations people.</p>
+      </section>
+
+      <section class="about-section" id="glossary" aria-labelledby="glossary-heading">
+        <h2 id="glossary-heading">Glossary</h2>
+        <dl class="glossary">
+          <dt>Hospitalisation</dt>
+          <dd>A person admitted to hospital after a road crash. People who died in hospital within 30 days of admission are not counted.</dd>
+          <dt>Road crash (traffic)</dt>
+          <dd>A crash in traffic. Crashes off the road, or at unknown locations, are not included.</dd>
+          <dt>Road user group</dt>
+          <dd>How a person was travelling: in a car (driver or passenger), on a motorbike, on a bike, on foot, or “other” (vans and utes, heavy vehicles, buses, unknown).</dd>
+          <dt>Vulnerable road users (this project)</dt>
+          <dd>Pedestrians, motorcyclists and cyclists.</dd>
+          <dt>Counterparty</dt>
+          <dd>The other vehicle, person or object involved. It is not a statement about fault.</dd>
+          <dt>No other vehicle, person or object</dt>
+          <dd>The crash was recorded as having no collision with another vehicle, person or object, for example a fall or loss of control. The <a href="https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf">data dictionary</a> has the exact definition.</dd>
+          <dt>Rate per 100,000 people</dt>
+          <dd>Hospitalisations divided by population, times 100,000, using June population estimates. Crude: not adjusted for age or for how much people travel.</dd>
+          <dt>Index (2011 = 100)</dt>
+          <dd>A value divided by its 2011 value, times 100. An index of 150 means 50% more than in 2011.</dd>
+          <dt>Series break</dt>
+          <dd>A year when hospitals changed how they admit patients (Victoria 2012; New South Wales June 2017), so comparisons across that year need care.</dd>
+          <dt>Remoteness area</dt>
+          <dd>The type of area where the patient usually lives: Major Cities, Regional, Remote, or Other or unknown. It is not where the crash happened.</dd>
+          <dt>Year</dt>
+          <dd>The year the person left hospital (separation), not the year of the crash.</dd>
+        </dl>
+      </section>
+
+      <section class="about-section" id="downloads" aria-labelledby="downloads-heading">
+        <h2 id="downloads-heading">Downloads</h2>
+        <p class="prose">Every file is a CSV with one header row. An empty cell means “no value”. Combinations with no cases are left out of the grouped files, so treat a missing combination as zero. Row counts are checked against the files on the
+          <a href="stats-check.html">statistics check page</a>.</p>
+        <div id="downloads-table"></div>
+        <noscript>
+          <p>The table above needs JavaScript. The files are:</p>
+          <ul>
+          <li><a href="assets/data/processed/national_by_year_derived.csv">national_by_year_derived.csv</a></li>
+          <li><a href="assets/data/processed/national_by_year_road_user_group.csv">national_by_year_road_user_group.csv</a></li>
+          <li><a href="assets/data/processed/national_by_year_age.csv">national_by_year_age.csv</a></li>
+          <li><a href="assets/data/processed/national_by_age_road_user_group_year.csv">national_by_age_road_user_group_year.csv</a></li>
+          <li><a href="assets/data/processed/national_monthly_2020_baseline.csv">national_monthly_2020_baseline.csv</a></li>
+          <li><a href="assets/data/processed/national_by_road_user_counterparty_year.csv">national_by_road_user_counterparty_year.csv</a></li>
+          <li><a href="assets/data/processed/national_car_occupants_counterparty_remoteness.csv">national_car_occupants_counterparty_remoteness.csv</a></li>
+          <li><a href="assets/data/processed/state_by_year_rates.csv">state_by_year_rates.csv</a></li>
+          <li><a href="assets/data/processed/external_deaths_2021.csv">external_deaths_2021.csv</a></li>
+          <li><a href="assets/data/processed/national_by_road_user_counterparty_year_detail.csv">national_by_road_user_counterparty_year_detail.csv</a></li>
+          <li><a href="assets/data/processed/national_monthly_road_user.csv">national_monthly_road_user.csv</a></li>
+          <li><a href="assets/data/processed/national_by_year_remoteness.csv">national_by_year_remoteness.csv</a></li>
+          <li><a href="assets/data/processed/national_by_road_user_sex.csv">national_by_road_user_sex.csv</a></li>
+          <li><a href="assets/data/processed/national_age_65_plus.csv">national_age_65_plus.csv</a></li>
+          <li><a href="assets/data/processed/road_user_groups.csv">road_user_groups.csv</a></li>
+          <li><a href="assets/data/processed/counterparty_groups.csv">counterparty_groups.csv</a></li>
+          </ul>
+        </noscript>
+      </section>
+
+      <nav class="chapter-nav" aria-label="Chapter navigation">
+        <a class="button button--quiet" href="chapter-4.html">Back: Where you live</a>
+        <a class="button button--primary" href="index.html">Back to the introduction</a>
+      </nav>
     </div>
-
-    <nav class="chapter-nav" aria-label="Chapters">
-      <a class="prev" href="chapter-4.html">Previous</a>
-      <a class="next" href="index.html">Back to the start</a>
-    </nav>
   </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Data: Bureau of Infrastructure and Transport Research Economics, <em>Hospitalised Injury</em> (September 2023);
+        Bureau of Infrastructure and Transport Research Economics, <em>Road trauma Australia 2021</em>;
+        Australian Bureau of Statistics, <em>National, state and territory population</em>.</p>
+    </div>
+  </footer>
 </body>
 </html>
