@@ -10,11 +10,16 @@
  *     series: [{ key, label, style: { colorVar, edgeVar?, marker, dash }, points: [{ x, y, raw }] }],
  *     annotations: [{ seriesKey, x, text }]          // direct labels, drawn above the point
  *   }
- *   viewState = { selectedKey, yMin, yLabel, yFormat, referenceLine: { y, label } }   (all optional)
+ *   annotations may set position: 'end' to label the right end of a line instead of the point's top
+ *   (text, shortText for narrow screens); end labels are kept at least 14 px apart.
+ *   viewState = { selectedKey, boldKey, yMin, yLabel, yFormat, referenceLine: { y, label } }   (optional)
+ *     selectedKey: draw that series bold and mute the others; boldKey: bold only, nothing muted
+ *
+ * A series style with marker: 'focus' draws no visible marker but is still a keyboard target.
  *
  * options: title, describe(data, viewState) -> string, yAxisLabel, yFormat, xFormat, yMin,
  *   breaks (see BREAK_EVENTS), tooltip({ series, point }) -> { title, rows, note },
- *   pointLabel(series, point) -> string, heightRatio, minHeight, maxHeight.
+ *   pointLabel(series, point) -> string, heightRatio, minHeight, maxHeight, endLabelWidth.
  *
  * Keyboard: one Tab stop. Left/Right move between years, Home/End jump, Up/Down change series
  * (only when there is more than one), Escape closes the tooltip. Pointer and touch use larger
@@ -28,19 +33,10 @@ import { BREAKPOINTS, CHART_MARGIN, cssVar, getDuration } from '../utils/constan
 import { formatInteger, formatYear } from '../utils/format.js';
 import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
+import { symbolPath } from '../utils/legend.js';
 
 const MARKER_AREA = 64;
 const MIN_WIDTH_PX = 200;       // the container may be narrower than 320 once padding is removed
-const SYMBOLS = {
-  circle: d3.symbolCircle,
-  square: d3.symbolSquare,
-  triangle: d3.symbolTriangle,
-  diamond: d3.symbolDiamond
-};
-
-function symbolPath(name) {
-  return d3.symbol().type(SYMBOLS[name] || d3.symbolCircle).size(MARKER_AREA)();
-}
 
 /**
  * @param {HTMLElement} container  the chart card body
@@ -60,6 +56,7 @@ export function createLineChart(container, options = {}) {
     heightRatio: 0.5,
     minHeight: 260,
     maxHeight: 420,
+    endLabelWidth: 150,      // right margin when there are end labels (56 px on narrow screens)
     ...options
   };
 
@@ -129,7 +126,9 @@ export function createLineChart(container, options = {}) {
     const selectedKey = viewState.selectedKey || null;
     const w = Math.max(MIN_WIDTH_PX, width);
     const h = Math.max(opts.minHeight, Math.min(opts.maxHeight, Math.round(w * opts.heightRatio)));
-    const m = CHART_MARGIN;
+    const endNotes = (data.annotations || []).filter((a) => a.position === 'end');
+    const narrow = w < BREAKPOINTS.small;
+    const m = { ...CHART_MARGIN, right: endNotes.length ? (narrow ? 56 : opts.endLabelWidth) : CHART_MARGIN.right };
     const innerW = w - m.left - m.right;
     const innerH = h - m.top - m.bottom;
     svg.attr('width', w).attr('height', h);
@@ -196,7 +195,7 @@ export function createLineChart(container, options = {}) {
       return g;
     });
     lineGroups.classed('is-muted', (s) => !!selectedKey && s.key !== selectedKey)
-      .classed('is-selected', (s) => !!selectedKey && s.key === selectedKey);
+      .classed('is-selected', (s) => s.key === (selectedKey || viewState.boldKey));
     const paths = lineGroups.select('path.chart__line')
       .attr('stroke', (s) => cssVar(s.style.colorVar))
       .attr('stroke-dasharray', (s) => s.style.dash || null);
@@ -215,8 +214,8 @@ export function createLineChart(container, options = {}) {
       .attr('role', 'img').attr('transform', place));
     markers
       .attr('d', (d) => symbolPath(d.series.style.marker))
-      .attr('fill', (d) => cssVar(d.series.style.colorVar))
-      .attr('stroke', (d) => cssVar(d.series.style.edgeVar || '--color-surface'))
+      .attr('fill', (d) => (d.series.style.marker === 'focus' ? 'none' : cssVar(d.series.style.colorVar)))
+      .attr('stroke', (d) => (d.series.style.marker === 'focus' ? 'none' : cssVar(d.series.style.edgeVar || '--color-surface')))
       .attr('aria-label', label)       // A11Y: every focusable mark is named
       .classed('is-muted', (d) => !!selectedKey && d.series.key !== selectedKey);
     t(markers).attr('transform', place);
@@ -241,17 +240,28 @@ export function createLineChart(container, options = {}) {
     }).on('blur.ring', () => gRing.attr('display', 'none'));
     gRing.attr('transform', null);
 
-    /* direct labels (e.g. first year, peak, latest) */
-    const notes = (data.annotations || []).map((a) => {
-      const s = seriesList.find((item) => item.key === a.seriesKey);
-      const p = s && s.points.find((q) => q.x === a.x);
-      return p && p.y != null ? { ...a, px: x(p.x), py: y(p.y) } : null;
-    }).filter(Boolean);
-    gNotes.selectAll('text').data(notes, (d) => `${d.seriesKey}|${d.x}`).join('text')
-      .attr('class', 'chart__label')
+    /* direct labels: above a point (first year, peak, latest) or at the right end of a line */
+    const find = (a) => {
+      const series = seriesList.find((item) => item.key === a.seriesKey);
+      const point = series && series.points.find((q) => q.x === a.x);
+      return point && point.y != null ? { ...a, px: x(point.x), py: y(point.y) } : null;
+    };
+    const notes = (data.annotations || []).filter((a) => a.position !== 'end').map(find).filter(Boolean);
+    gNotes.selectAll('text.chart__note').data(notes, (d) => `${d.seriesKey}|${d.x}`).join('text')
+      .attr('class', 'chart__label chart__note')
       .attr('x', (d) => d.px).attr('y', (d) => d.py - 12)
       .attr('text-anchor', (d) => (d.x === xDomain[0] ? 'start' : d.x === xDomain[1] ? 'end' : 'middle'))
       .text((d) => d.text);
+
+    const ends = endNotes.map(find).filter(Boolean).sort((a, b) => a.py - b.py);
+    let previous = -Infinity;
+    ends.forEach((d) => { d.ly = Math.max(d.py, previous + 14); previous = d.ly; });   // 14 px apart
+    const overflow = ends.length ? ends[ends.length - 1].ly - innerH : 0;
+    if (overflow > 0) ends.forEach((d) => { d.ly -= overflow; });
+    gNotes.selectAll('text.chart__end-label').data(ends, (d) => d.seriesKey).join('text')
+      .attr('class', 'chart__label chart__end-label')
+      .attr('x', (d) => d.px + 8).attr('y', (d) => d.ly).attr('dy', '0.32em').attr('text-anchor', 'start')
+      .text((d) => (narrow && d.shortText ? d.shortText : d.text));
 
     /* accessible name and description */
     const keys = seriesList.length > 1

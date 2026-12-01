@@ -71,6 +71,7 @@ export const FORMATTERS = {
   decimal0: (value) => formatDecimal(value, 0),
   decimal1: (value) => formatDecimal(value, 1),   // number only: the page text adds the "%"
   abs1: (value) => formatDecimal(isMissing(value) ? value : Math.abs(value), 1),  // "fell by 15.3%"
+  abs0: (value) => formatDecimal(isMissing(value) ? value : Math.abs(value), 0),   // "fell by 15%"
   change1: formatChange,                           // signed, with %: "+16.1%"
   year: formatYear,
   text: (value) => (isMissing(value) ? MISSING : String(value))
