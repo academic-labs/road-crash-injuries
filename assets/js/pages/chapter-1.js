@@ -9,13 +9,13 @@
  * reviewed by K
  */
 import * as d3 from '../utils/d3.js';
-import { BREAK_EVENTS, FILES, getBreakNote } from '../utils/constants.js';
+import { BREAK_EVENTS, FILES, SRC_HI, SRC_RATE, getBreakNote } from '../utils/constants.js';
 import { formatChange, formatInteger, formatRate, formatYear } from '../utils/format.js';
 import { loadCsv } from '../utils/load-data.js';
 import { createChartCard } from '../utils/chart-card.js';
 import { createLineChart } from '../visualizations/line.js';
 
-const SOURCE = 'Bureau of Infrastructure and Transport Research Economics, Hospitalised Injury (September 2023)';
+const SOURCE = SRC_HI;
 const LINE_STYLE = { colorVar: '--color-all-road-users', marker: 'circle', dash: null };
 
 /** Pure: derived rows -> chart data for one measure. */
@@ -93,7 +93,7 @@ function buildCards(rows) {
     takeaway: `${formatRate(first.rate_per_100k)} per 100,000 in ${first.calendar_year}, ${formatRate(last.rate_per_100k)} in ${last.calendar_year}. Population growth explains most of the rise in the count.`,
     adds: 'a count ignores that the population has grown. A rate does not.',
     howToRead: 'Each dot is one year. The line shows hospitalisations for every 100,000 people living in Australia. This rate is crude: it is not adjusted for age or for how much people travel.',
-    source: `${SOURCE}; Australian Bureau of Statistics population estimates (June each year)`,
+    source: SRC_RATE,
     caveat: 'A higher rate does not mean roads are less safe. It does not account for how much people travel.',
     csvFile: FILES.derived,
     tableColumns: [

@@ -92,7 +92,7 @@ export const SCHEMAS = {
     alias: { cases: 'hospitalisations' },
     columns: {
       state_code: STR, state_name: STR, calendar_year: NUM, cases: NUM, bed_days: NUM,
-      population: NUM, series_break_flag: NUM, is_break_year: NUM, series_break_note: STR,
+      population: NUM, is_break_year: NUM, series_break_note: STR,
       rate_per_100k: NUM
     }
   },

@@ -7,10 +7,10 @@
  *
  */
 import {
-  AGE_GROUPS, ALL_ROAD_USERS, BREAK_EVENTS, FILES, ROAD_USER_OPTIONS, getBreakNote, getGroupStyle,
-  getRoadUserOption
+  AGE_GROUPS, ALL_ROAD_USERS, BREAK_EVENTS, FILES, OLDER_BANDS, ROAD_USER_OPTIONS, SRC_HI,
+  getBreakNote, getGroupStyle, getRoadUserOption
 } from '../utils/constants.js';
-import { formatChange, formatDecimal, formatInteger, formatYear } from '../utils/format.js';
+import { formatChange, formatDecimal, formatInteger, formatYear, percentChange } from '../utils/format.js';
 import { loadAll } from '../utils/load-data.js';
 import { createState } from '../utils/state.js';
 import { createControlsBar, createRadioGroup, createToggle } from '../utils/chapter-controls.js';
@@ -20,13 +20,10 @@ import { createLineChart } from '../visualizations/line.js';
 import { createHeatmap } from '../visualizations/heatmap.js';
 import { createBandLine } from '../visualizations/band-line.js';
 
-const SOURCE = 'Bureau of Infrastructure and Transport Research Economics, Hospitalised Injury (September 2023)';
+const SOURCE = SRC_HI;
 const ALL_LABEL = ALL_ROAD_USERS.label;
 const DRAWN_GROUPS = ['Car occupants', 'Motorcyclists', 'Cyclists', 'Pedestrians'];   // Other road users: not drawn
-const OLDER_BANDS = ['65-74', '75+'];
 const DATA_KEYS = ['derived', 'roadUserGroup', 'age', 'ageRoadUser', 'baseline'];
-
-const percentChange = (now, then) => (then ? (now / then - 1) * 100 : null);
 
 /* ---------- pure data shaping (rows in, rows out; no DOM) ---------- */
 
@@ -302,7 +299,9 @@ async function init() {
     // C5
     const band = buildBandData(baseline, label);
     const april = band.months.find((m) => m.month === 4);
-    bandCard.setTakeaway(`${option.group || 'Everyone'}, April 2020 compared with April 2019: ${formatChange(april.change)}. The data cannot show why.`);
+    // The baseline file always has April, but a missing month must not break the whole render
+    const aprilText = april ? formatChange(april.change) : 'no April row in the data';
+    bandCard.setTakeaway(`${option.group || 'Everyone'}, April 2020 compared with April 2019: ${aprilText}. The data cannot show why.`);
     renderLegend(bandCard.legendEl, [
       { label: 'Usual range, 2017 to 2019', type: 'band', colorVar: '--color-band' },
       { label: 'Average, 2017 to 2019', type: 'line', colorVar: '--color-muted', dash: '5 4' },

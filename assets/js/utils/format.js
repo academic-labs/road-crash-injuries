@@ -53,9 +53,10 @@ export function formatYear(value) {
   return isMissing(value) ? MISSING : String(Math.round(value));
 }
 
-/** Apply any formatter, but show a dash for missing values. */
-export function formatNullable(value, formatter = String) {
-  return isMissing(value) ? MISSING : formatter(value);
+/** Percentage change, the one implementation (stats.js and the chapter pages share it). */
+export function percentChange(now, then) {
+  if (now == null || then == null || then === 0) return null;
+  return (now / then - 1) * 100;
 }
 
 /**
@@ -64,15 +65,12 @@ export function formatNullable(value, formatter = String) {
  */
 export const FORMATTERS = {
   integer: formatInteger,
-  percent0: (value) => formatPercent(value, 0),
-  percent1: (value) => formatPercent(value, 1),
   ratio0: (value) => (isMissing(value) ? MISSING : integerFormat.format(Math.round(value))),
   rate1: formatRate,
   decimal0: (value) => formatDecimal(value, 0),
   decimal1: (value) => formatDecimal(value, 1),   // number only: the page text adds the "%"
   abs1: (value) => formatDecimal(isMissing(value) ? value : Math.abs(value), 1),  // "fell by 15.3%"
   abs0: (value) => formatDecimal(isMissing(value) ? value : Math.abs(value), 0),   // "fell by 15%"
-  change1: formatChange,                           // signed, with %: "+16.1%"
   year: formatYear,
   text: (value) => (isMissing(value) ? MISSING : String(value))
 };

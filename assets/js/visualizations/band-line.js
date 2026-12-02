@@ -30,7 +30,7 @@ import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { symbolPath } from '../utils/legend.js';
 
-const MIN_WIDTH_PX = 200;
+const MIN_DRAW_WIDTH_PX = 200;
 
 export function createBandLine(container, options = {}) {
   const opts = {
@@ -88,7 +88,7 @@ export function createBandLine(container, options = {}) {
     const wasFocused = svgNode.contains(document.activeElement);
     const focusedMonth = wasFocused ? d3.select(document.activeElement).datum()?.month : null;
 
-    const w = Math.max(MIN_WIDTH_PX, width);
+    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
     const narrow = w < BREAKPOINTS.small;
     const h = Math.max(opts.minHeight, Math.min(opts.maxHeight, Math.round(w * opts.heightRatio)));
     const m = CHART_MARGIN;

@@ -36,7 +36,7 @@ import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { symbolPath } from '../utils/legend.js';
 
 const MARKER_AREA = 64;
-const MIN_WIDTH_PX = 200;       // the container may be narrower than 320 once padding is removed
+const MIN_DRAW_WIDTH_PX = 200;  // the container may be narrower than 320 once padding is removed
 
 /**
  * @param {HTMLElement} container  the chart card body
@@ -124,7 +124,7 @@ export function createLineChart(container, options = {}) {
 
     const yFormat = viewState.yFormat || opts.yFormat;
     const selectedKey = viewState.selectedKey || null;
-    const w = Math.max(MIN_WIDTH_PX, width);
+    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
     const h = Math.max(opts.minHeight, Math.min(opts.maxHeight, Math.round(w * opts.heightRatio)));
     const endNotes = (data.annotations || []).filter((a) => a.position === 'end');
     const narrow = w < BREAKPOINTS.small;

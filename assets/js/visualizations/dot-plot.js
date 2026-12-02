@@ -34,7 +34,7 @@ import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { wrapLines } from '../utils/text.js';
 
-const MIN_WIDTH_PX = 200;
+const MIN_DRAW_WIDTH_PX = 200;
 const NARROW_BELOW_PX = 420;      // below this, use short labels
 const LABEL_WIDE_PX = 150;
 const LABEL_NARROW_PX = 44;
@@ -89,7 +89,7 @@ export function createDotPlot(container, options = {}) {
     const duration = animate ? getDuration() : 0;
     const t = (selection) => (duration ? selection.transition().duration(duration) : selection);
 
-    const w = Math.max(MIN_WIDTH_PX, width);
+    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
     const narrow = w < NARROW_BELOW_PX;
     const rows = data.rows.map((row, index) => ({ ...row, index }));
     const stacked = narrow && rows.some((r) => !r.shortLabel);      // label above the dot
@@ -102,8 +102,10 @@ export function createDotPlot(container, options = {}) {
 
     const top = d3.max(rows, (r) => Math.max(r.value ?? 0, r.refValue ?? 0)) || 1;
     const fixedMax = data.xMax ?? opts.xMax;
-    const x = d3.scaleLinear().domain([0, fixedMax ?? top * 1.05]).nice().range([0, innerW]);
-    if (fixedMax !== null && fixedMax !== undefined) x.domain([0, fixedMax]);
+    // With a fixed max (always set for C7, C8 and C10) .nice() would be discarded, so skip it
+    const x = (fixedMax === null || fixedMax === undefined)
+      ? d3.scaleLinear().domain([0, top * 1.05]).nice().range([0, innerW])
+      : d3.scaleLinear().domain([0, fixedMax]).range([0, innerW]);
 
     const place = (g) => g.attr('transform', `translate(${labelWidth + (stacked ? 8 : 0)},${MARGIN.top})`);
     [gGrid, gRows, gRing].forEach(place);

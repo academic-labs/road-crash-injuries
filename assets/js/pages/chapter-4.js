@@ -9,7 +9,7 @@
  * reviewed by K
  */
 import * as d3 from '../utils/d3.js';
-import { FILES, STATES } from '../utils/constants.js';
+import { FILES, SRC_RATE, STATES } from '../utils/constants.js';
 import { formatInteger, formatRate, formatYear } from '../utils/format.js';
 import { loadCsv } from '../utils/load-data.js';
 import { createState } from '../utils/state.js';
@@ -19,7 +19,7 @@ import { computeStats, formatStat } from '../utils/stats.js';
 import { createTileMap } from '../visualizations/tile-map.js';
 import { createDotPlot } from '../visualizations/dot-plot.js';
 
-const SOURCE = 'Bureau of Infrastructure and Transport Research Economics, Hospitalised Injury (September 2023); Australian Bureau of Statistics population (June)';
+const SOURCE = SRC_RATE;
 const CAVEAT = 'Crude rates: not adjusted for age or for how much people travel, so a higher rate does not mean a place is less safe. State is where people usually live, not where the crash happened. Victoria (2012) and New South Wales (2017) changed their admission rules, so be careful comparing across those years.';
 const SORT_LABEL = { rate: 'rate per 100,000 people', count: 'number of people' };
 const TILE_STEPS = 5;
@@ -101,6 +101,7 @@ function buildMapCard() {
       title: 'Tile map of hospitalisation rates by state and territory',
       describe: (data, viewState) => {
         const rated = data.tiles.filter((t) => t.value !== null);
+        if (!rated.length) return `Tile map for ${viewState.year}. No rates in the data for this year.`;
         const high = d3.greatest(rated, (t) => t.value);
         const low = d3.least(rated, (t) => t.value);
         return `Tile map for ${viewState.year}. Darker tiles mean a higher rate per 100,000 people. The highest is ${high.name} at ${formatRate(high.value)} and the lowest is ${low.name} at ${formatRate(low.value)}.`;
@@ -206,7 +207,9 @@ async function init() {
 
   /* state -> charts */
   let statsReady = false;
-  computeStats().then(() => { statsReady = true; render(state.get()); }).catch(() => {});
+  // If the stats cannot be computed the page still works (generic takeaway); log why it fell back
+  computeStats().then(() => { statsReady = true; render(state.get()); })
+    .catch((error) => console.error('Chapter 4 key statistics could not be loaded.', error));
 
   function highLowSentence(year) {
     if (!statsReady) return `In ${year}, rates differ between states and territories.`;

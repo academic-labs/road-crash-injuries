@@ -9,52 +9,23 @@
  *
  * status is 'pass', 'fail' or 'skip' (the file the check needs was not loaded).
  * The state-to-national gap (480 in 2011, 470 in 2021) is EXPECTED: those people had no recorded
- * state of residence. It is checked as a fixed difference, not treated as an error.
+ * state of residence. It is checked as a fixed difference, not treated as an error. Expected
+ * values (matrix, totals, gaps, deaths) live in expected.js, next to the stat expectations.
  *
  * AI-ASSISTED [Claude Sonnet 5.5, 2026-11-28]: drafted from coding-plan §5.6 and Appendix D;
  * reviewed by K
  */
 import {
-  AGE_GROUPS, ALL_ROAD_USERS, COUNTERPARTY_GROUPS, REMOTENESS, ROAD_USER_GROUPS, STATES
+  AGE_GROUPS, ALL_ROAD_USERS, BASE_YEAR, COUNTERPARTY_GROUPS, FOCUS_YEAR,
+  REMOTENESS, ROAD_USER_GROUPS, STATES
 } from './constants.js';
+import { DEATHS_EXPECTED, MATRIX_2021, STATE_GAP, TOTAL_2021 } from './expected.js';
 import { SCHEMAS } from './load-data.js';
 
 const FIVE_GROUPS = ROAD_USER_GROUPS.map((g) => g.label);
-const FOCUS_YEAR = 2021;
 const RATE_TOLERANCE = 0.05;      // rates are stored to many decimals; allow for rounding only
 const SHARE_TOLERANCE = 0.01;
 const UNKNOWN_AGE = 'Unknown';
-
-/** 2021 counterparty matrix, from coding-plan Appendix D (absent combinations are 0). */
-const MATRIX_2021 = {
-  'Car occupants': {
-    'Car, pick-up truck or van': 10009, 'Cyclist, motorbike, pedestrian or animal': 185,
-    'Fixed or stationary object': 4059, 'Heavy vehicle or bus': 711,
-    'No other vehicle, person or object': 2810, 'Other or unspecified': 765
-  },
-  Motorcyclists: {
-    'Car, pick-up truck or van': 2317, 'Cyclist, motorbike, pedestrian or animal': 426,
-    'Fixed or stationary object': 920, 'Heavy vehicle or bus': 66,
-    'No other vehicle, person or object': 3759, 'Other or unspecified': 1395
-  },
-  Cyclists: {
-    'Car, pick-up truck or van': 1575, 'Cyclist, motorbike, pedestrian or animal': 505,
-    'Fixed or stationary object': 466, 'Heavy vehicle or bus': 49,
-    'No other vehicle, person or object': 3705, 'Other or unspecified': 1863
-  },
-  Pedestrians: {
-    'Car, pick-up truck or van': 2063, 'Cyclist, motorbike, pedestrian or animal': 106,
-    'Fixed or stationary object': 0, 'Heavy vehicle or bus': 83,
-    'No other vehicle, person or object': 0, 'Other or unspecified': 82
-  },
-  'Other road users': {
-    'Car, pick-up truck or van': 228, 'Cyclist, motorbike, pedestrian or animal': 10,
-    'Fixed or stationary object': 151, 'Heavy vehicle or bus': 111,
-    'No other vehicle, person or object': 454, 'Other or unspecified': 632
-  }
-};
-const TOTAL_2021 = 39505;
-const STATE_GAP = { 2011: 480, 2021: 470 };
 
 /* ---------- helpers ---------- */
 function make(id, group, description, status, expected = '', actual = '', detail = '') {
@@ -72,7 +43,7 @@ function sumByYear(rows, field = 'hospitalisations', keep = () => true) {
 
 /** Years where two Map(year -> total) disagree, as readable strings. Empty means they agree. */
 function yearMismatches(actual, expected) {
-  return [...expected.keys()].sort()
+  return [...expected.keys()].sort((a, b) => a - b)
     .filter((year) => (actual.get(year) || 0) !== expected.get(year))
     .map((year) => `${year}: ${actual.get(year) || 0} instead of ${expected.get(year)}`);
 }
@@ -241,12 +212,35 @@ export function validateData(rowsByFile) {
   });
 
   /* 8. Road deaths (context only) */
-  check('deaths_vulnerable', 'Deaths', 'Pedestrians, motorcyclists and cyclists killed add up to 407 of 1,123', ['deaths'], () => {
+  check('deaths_vulnerable', 'Deaths', `Pedestrians, motorcyclists and cyclists killed add up to ${DEATHS_EXPECTED.vulnerable} of ${DEATHS_EXPECTED.total}`, ['deaths'], () => {
     const by = (g) => rows.deaths.find((r) => r.road_user_group === g)?.deaths ?? null;
     const vulnerable = ['Pedestrians', 'Motorcyclists', 'Cyclists'].reduce((t, g) => t + (by(g) ?? 0), 0);
     const all = by(ALL_ROAD_USERS.label);
-    return { pass: vulnerable === 407 && all === 1123, expected: '407 of 1123', actual: `${vulnerable} of ${all}` };
+    return {
+      pass: vulnerable === DEATHS_EXPECTED.vulnerable && all === DEATHS_EXPECTED.total,
+      expected: `${DEATHS_EXPECTED.vulnerable} of ${DEATHS_EXPECTED.total}`,
+      actual: `${vulnerable} of ${all}`
+    };
   });
+
+  /* 9. The story's claims must still hold (Chapter 1: "Population growth explains most of the
+     rise in the count"). True while the rate rose far less than the count did; the QA page
+     flags the sentence if a future export changes that. */
+  check('story_population_growth', 'Story claims',
+    'Population growth explains most of the rise in hospitalisations: the rate change is less than half the count change', ['derived'], () => {
+      const first = rows.derived.find((r) => r.calendar_year === BASE_YEAR);
+      const last = rows.derived.find((r) => r.calendar_year === FOCUS_YEAR);
+      if (!first || !last) {
+        return { pass: false, expected: `rows for ${BASE_YEAR} and ${FOCUS_YEAR}`, actual: 'missing year rows' };
+      }
+      const countChange = (last.hospitalisations / first.hospitalisations - 1) * 100;
+      const rateChange = (last.rate_per_100k / first.rate_per_100k - 1) * 100;
+      return {
+        pass: rateChange < countChange / 2,
+        expected: `rate change < half of count change (${countChange.toFixed(1)}%)`,
+        actual: `count ${countChange.toFixed(1)}%, rate ${rateChange.toFixed(1)}%`
+      };
+    });
 
   return out;
 }

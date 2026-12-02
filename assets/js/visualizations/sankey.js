@@ -30,7 +30,7 @@ const NODE_WIDTH = 14;
 const NODE_PADDING = 18;
 const LINE_HEIGHT_PX = 15;
 const CHAR_WIDTH_PX = 6.8;
-const MIN_WIDTH_PX = 360;
+const MIN_DRAW_WIDTH_PX = 360;
 
 export function createSankey(container, options = {}) {
   const opts = {
@@ -77,7 +77,7 @@ export function createSankey(container, options = {}) {
     const wasFocused = svgNode.contains(document.activeElement);
     const focusedId = wasFocused ? d3.select(document.activeElement).datum()?.id : null;
 
-    const w = Math.max(MIN_WIDTH_PX, width);
+    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
     const wide = w >= 760;
     const marginLeft = wide ? 124 : 104;
     const marginRight = wide ? 190 : 150;
@@ -150,7 +150,7 @@ export function createSankey(container, options = {}) {
 
     /* emphasis: a selected road user group, or the links of the focused/hovered node */
     function applyEmphasis(activeId) {
-      svg.classed('has-active', !!activeId).classed('has-selection', !!selectedId && !activeId);
+      svg.classed('has-active', !!activeId);
       links.classed('is-active', (l) => !!activeId && (l.source.id === activeId || l.target.id === activeId))
         .classed('is-selected', (l) => !activeId && !!selectedId && l.source.id === selectedId)
         .classed('is-muted', (l) => !activeId && !!selectedId && l.source.id !== selectedId);

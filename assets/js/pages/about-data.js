@@ -6,7 +6,7 @@
  * the state-to-national gap sentence. Numbers in the text use data-stat tokens (main.js).
  *
  * AI-ASSISTED [Claude Sonnet 5.5, 2026-11-28]: drafted from coding-plan §4.4, §5.3 and Appendix C;
- * reviewed by <initials>
+ * reviewed by K
  */
 import { DATA_DIR, FILES } from '../utils/constants.js';
 import { formatInteger } from '../utils/format.js';

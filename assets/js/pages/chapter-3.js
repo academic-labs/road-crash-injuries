@@ -9,8 +9,8 @@
  *
  */
 import {
-  COUNTERPARTY_GROUPS, FILES, REMOTENESS, ROAD_USER_GROUPS, ROAD_USER_OPTIONS, SANKEY_MIN_WIDTH_PX,
-  getRoadUserOption
+  COUNTERPARTY_GROUPS, FILES, NO_OTHER, REMOTENESS, ROAD_USER_GROUPS, ROAD_USER_OPTIONS, SANKEY_MIN_WIDTH_PX,
+  SRC_HI, getRoadUserOption
 } from '../utils/constants.js';
 import { formatDecimal, formatInteger, formatPercent } from '../utils/format.js';
 import { loadAll } from '../utils/load-data.js';
@@ -20,8 +20,7 @@ import { createChartCard } from '../utils/chart-card.js';
 import { createSankey } from '../visualizations/sankey.js';
 import { createDotPlot } from '../visualizations/dot-plot.js';
 
-const SOURCE = 'Bureau of Infrastructure and Transport Research Economics, Hospitalised Injury (September 2023)';
-const NO_OTHER = 'No other vehicle, person or object';
+const SOURCE = SRC_HI;
 const SHOWN_REMOTENESS = REMOTENESS.slice(0, 3);          // Major Cities, Regional, Remote
 const DATA_KEYS = ['counterparty', 'carRemoteness'];
 const MEANING = 'The other vehicle, person or object describes the crash. It does not say who was at fault. “No other vehicle, person or object” means no collision with another vehicle, person or object, for example a fall or loss of control.';

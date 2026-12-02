@@ -50,11 +50,9 @@ export function createRadioGroup({ name = uid('radio'), legend, options, value, 
   };
 }
 
-/** A two-choice switch (for example Index | Counts). Same behaviour as a radio group. */
+/** A two-choice switch (for example Index | Counts). Same behaviour and look as a radio group. */
 export function createToggle(config) {
-  const group = createRadioGroup(config);
-  group.element.classList.add('control-group--toggle');
-  return group;
+  return createRadioGroup(config);
 }
 
 /**

@@ -10,6 +10,7 @@
 import { SCHEMAS, loadCsv } from '../utils/load-data.js';
 import { checkStats, computeStatsFromRows } from '../utils/stats.js';
 import { logReport, summariseReport, validateData } from '../utils/validate.js';
+import { EXPECTED_STATS, STATE_GAP } from '../utils/expected.js';
 import { FORMATTERS } from '../utils/format.js';
 import { buildTable } from '../utils/a11y.js';
 
@@ -51,13 +52,20 @@ async function init() {
   const summary = document.getElementById('summary');
   const statsHost = document.getElementById('stats-table');
   const checksHost = document.getElementById('checks-table');
+
+  // The gap figures in the intro prose come from the registry, not the page text
+  for (const [year, gap] of Object.entries(STATE_GAP)) {
+    const target = document.getElementById(`gap-${year}`);
+    if (target) target.textContent = String(gap);
+  }
+
   const { rows, failures } = await loadEverything();
 
   /* statistics */
   let statResults = [];
   try {
     const stats = computeStatsFromRows(rows);
-    statResults = checkStats(stats).map((result) => {
+    statResults = checkStats(stats, EXPECTED_STATS).map((result) => {
       const stat = stats.get(result.id);
       return {
         id: result.id,

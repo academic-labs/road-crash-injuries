@@ -9,6 +9,11 @@
 
 export const DATA_DIR = 'assets/data/processed/';   // relative on purpose: GitHub Pages project path
 
+/** Shared source citations: one wording for stats.js and every chapter page. */
+export const SRC_HI = 'Bureau of Infrastructure and Transport Research Economics, Hospitalised Injury (September 2023)';
+export const SRC_RATE = `${SRC_HI}; Australian Bureau of Statistics, National, state and territory population (June estimates, March 2026 release)`;
+export const SRC_DEATHS = 'Bureau of Infrastructure and Transport Research Economics, Road trauma Australia 2021, Table 1.2';
+
 /** Logical key -> file name. load-data.js holds the schema for each key. */
 export const FILES = {
   derived: 'national_by_year_derived.csv',
@@ -77,6 +82,10 @@ export function getGroupStyle(label) {
   return ROAD_USER_GROUPS.find((g) => g.label === label) || null;
 }
 
+/** Long category strings that more than one module matches against. Must match the CSVs exactly. */
+export const NO_OTHER = 'No other vehicle, person or object';
+export const CAR_VS_PED = 'Car, pick-up truck or van';
+
 export const COUNTERPARTY_GROUPS = [
   'Car, pick-up truck or van',
   'Heavy vehicle or bus',
@@ -90,6 +99,11 @@ export const REMOTENESS = ['Major Cities', 'Regional', 'Remote', 'Other or unkno
 
 /** Hyphens, not en dashes: matches the exported CSVs (coding-plan §5.4). 0-7 is drawn at the top. */
 export const AGE_GROUPS = ['0-7', '8-16', '17-25', '26-39', '40-64', '65-74', '75+'];
+
+/** The two years the page text compares, and the age bands that make up "65 and over". */
+export const BASE_YEAR = 2011;
+export const FOCUS_YEAR = 2021;
+export const OLDER_BANDS = ['65-74', '75+'];
 
 /** State tile grid: row/col on a 4 x 4 grid (coding-plan §5.4). */
 export const STATES = [
@@ -128,8 +142,6 @@ export const CHART_MARGIN = { top: 40, right: 24, bottom: 36, left: 56 };
 
 export const BREAKPOINTS = { small: 480, medium: 768, wide: 1024 };
 export const SANKEY_MIN_WIDTH_PX = 640;   // below this the Sankey card is replaced by C7
-export const MIN_WIDTH_PX = 320;          // WCAG 1.4.10 reflow target
-export const MIN_FONT_PX = { chart: 12, other: 16 };
 export const DURATION_MS = 300;
 
 /** 0 under prefers-reduced-motion, otherwise DURATION_MS. Use for every transition. */

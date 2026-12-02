@@ -28,7 +28,7 @@ import { describeChart, makeRovingFocus, readableTextColor } from '../utils/a11y
 const MARGIN = { top: 28, right: 8, bottom: 30, left: 52 };
 const LEGEND_HEIGHT = 56;
 const MIN_PRINT_WIDTH_PX = 30;           // print the value in a cell only at this width or wider
-const MIN_WIDTH_PX = 200;
+const MIN_DRAW_WIDTH_PX = 200;
 let gradientCounter = 0;
 
 export function createHeatmap(container, options = {}) {
@@ -69,7 +69,7 @@ export function createHeatmap(container, options = {}) {
     const { data, viewState } = current;
     const duration = animate ? getDuration() : 0;
 
-    const w = Math.max(MIN_WIDTH_PX, width);
+    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
     columns = data.years.length;
     const innerW = w - MARGIN.left - MARGIN.right;
     const cellW = innerW / columns;
