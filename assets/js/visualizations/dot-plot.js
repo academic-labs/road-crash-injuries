@@ -34,7 +34,7 @@ import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { wrapLines } from '../utils/text.js';
 
-const MIN_DRAW_WIDTH_PX = 200;
+const MIN_DRAW_WIDTH_PX = 240;
 const NARROW_BELOW_PX = 420;      // below this, use short labels
 const LABEL_WIDE_PX = 150;
 const LABEL_NARROW_PX = 44;

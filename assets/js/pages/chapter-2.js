@@ -119,9 +119,10 @@ function buildLineCard() {
     id: 'c3',
     title: 'Hospitalisations by how people travel',
     takeaway: '',
-    howToRead: 'Each line is one way of travelling, plus a dashed line for everyone. In index mode every line starts at 100 in 2011, so a line at 150 means 50% more people than in 2011. Switch to counts to see how many people each line stands for. Choose how you travel to make that line bold.',
+    wide: true,
+    howToRead: 'Each line tracks one travel group, with a dashed line for everyone combined. In Index mode, every group starts at 100 in 2011 so growth rates are easy to compare. Switch to Counts to see the true size of each group, or highlight one group from the filter panel.',
     source: SOURCE,
-    caveat: 'Everyone includes Other road users (not drawn separately). These are counts of people, not risk: there are no data on how much each group travels. Victoria (2012) and New South Wales (2017) changed their admission rules.',
+    caveat: '“Everyone” includes Other road users (not drawn separately). Dashed vertical rules mark admission rule changes in Victoria (2012) and New South Wales (2017).',
     csvFile: FILES.roadUserGroup,
     tableColumns: [
       { key: 'year', label: 'Year', format: formatYear, numeric: true },
@@ -136,6 +137,7 @@ function buildLineCard() {
     render: (body) => createLineChart(body, {
       title: 'Hospitalisations by how people travel, 2011 to 2021',
       breaks: BREAK_EVENTS,
+      maxHeight: 300,
       pointLabel: (series, point) => `${point.x}: ${series.label}, ${formatInteger(point.raw.hospitalisations)} people, index ${indexNote(point.raw)}`,
       describe: (data, viewState) => {
         const lasts = data.series.map((s) => `${s.label} ${formatDecimal(s.points[s.points.length - 1].y, viewState.referenceLine ? 1 : 0)}`);
@@ -159,10 +161,9 @@ function buildHeatCard() {
     id: 'c4',
     title: 'Age of people hospitalised, by year (share of cases)',
     takeaway: '',
-    adds: 'an index hides who is affected. This shows which ages make up the cases.',
-    howToRead: 'Each row is an age group and each column is a year. Darker cells mean that age group is a bigger share of that year’s cases. Each column adds up to 100%. Choose how you travel to see one group.',
+    howToRead: 'Each row is an age group and each column is a year. Darker cells mark a larger share of that year’s cases, and each column sums to 100%. Select a travel mode in the filter panel to inspect one group.',
     source: SOURCE,
-    caveat: 'Shares of cases with a known age, not rates. Age groups have different widths, so compare each row over time, not rows with each other. The population is ageing too.',
+    caveat: 'Shares of cases with a known age. Age bands vary in width, so read trends across years within each row rather than comparing rows directly.',
     csvFile: FILES.age,
     tableColumns: [
       { key: 'year', label: 'Year', format: formatYear, numeric: true },
@@ -194,10 +195,9 @@ function buildBandCard() {
     id: 'c5',
     title: 'Hospitalisations per month in 2020, against the usual range',
     takeaway: '',
-    adds: 'yearly lines hide when in the year things changed.',
-    howToRead: 'The shaded band is the usual range for each month: the lowest to the highest of 2017, 2018 and 2019. The dashed line is their average. The bold line is 2020. A ring marks a month in 2020 outside the usual range.',
+    howToRead: 'The shaded band shows the usual pre-pandemic range for each month (lowest to highest across 2017–2019), with the dashed line as the 3-year average. The solid line traces 2020, and rings mark months outside the usual range.',
     source: SOURCE,
-    caveat: 'The data show when 2020 was different from usual. They cannot show why. Counts are not adjusted for the number of days in each month.',
+    caveat: 'Monthly hospital separations in 2020 compared with 2017–2019 (not adjusted for month length).',
     csvFile: FILES.baseline,
     tableColumns: [
       { key: 'name', label: 'Month' },
@@ -289,19 +289,30 @@ async function init() {
     const lines = buildIndexData(derived, roadUserGroup, measure);
     const own = lines.series.find((s) => s.key === label);
     const [firstRow, lastRow] = [own.points[0].raw, own.points[own.points.length - 1].raw];
-    lineCard.setTakeaway(`${option.group || 'Everyone'}: ${formatInteger(lastRow.hospitalisations)} people hospitalised in ${lastRow.calendar_year}, ${formatChange(percentChange(lastRow.hospitalisations, firstRow.hospitalisations))} compared with ${firstRow.calendar_year}.`);
+    const groupChange = formatChange(percentChange(lastRow.hospitalisations, firstRow.hospitalisations));
+    lineCard.setTakeaway(
+      option.group
+        ? `${option.group} hospitalisations changed ${groupChange} over the decade—from ${formatInteger(firstRow.hospitalisations)} in ${firstRow.calendar_year} to ${formatInteger(lastRow.hospitalisations)} in ${lastRow.calendar_year}.`
+        : `Across all ${formatInteger(lastRow.hospitalisations)} cases in ${lastRow.calendar_year} (${groupChange} since ${firstRow.calendar_year}), cyclists climbed fastest while pedestrians fell.`
+    );
 
     // C4
     const heat = buildAgeData(age, ageRoadUser, option.group);
     heatCard.setCsvFile(option.group ? FILES.ageRoadUser : FILES.age);
-    heatCard.setTakeaway(`${option.group || 'People'} aged 65 and over: ${formatDecimal(heat.older.first.share, 1)}% of cases in ${heat.older.first.year}, ${formatDecimal(heat.older.last.share, 1)}% in ${heat.older.last.year}.`);
+    heatCard.setTakeaway(
+      `For ${option.group ? option.group.toLowerCase() : 'all road users'}, patients aged 65+ grew from ${formatDecimal(heat.older.first.share, 1)}% of cases in ${heat.older.first.year} to ${formatDecimal(heat.older.last.share, 1)}% in ${heat.older.last.year}.`
+    );
 
     // C5
     const band = buildBandData(baseline, label);
     const april = band.months.find((m) => m.month === 4);
-    // The baseline file always has April, but a missing month must not break the whole render
-    const aprilText = april ? formatChange(april.change) : 'no April row in the data';
-    bandCard.setTakeaway(`${option.group || 'Everyone'}, April 2020 compared with April 2019: ${aprilText}. The data cannot show why.`);
+    const outsideCount = band.months.filter((m) => m.outside).length;
+    const aprilText = april
+      ? (april.outside
+        ? `April 2020 moved ${april.v2020 > april.max ? 'above' : 'below'} the 2017–2019 range (${formatChange(april.change)} vs April 2019)`
+        : `April 2020 stayed inside the 2017–2019 range (${formatChange(april.change)} vs April 2019)`)
+      : 'April 2020 figures were unavailable';
+    bandCard.setTakeaway(`${option.group || 'Everyone'}: ${aprilText}, with ${outsideCount} of 12 months outside usual levels.`);
     renderLegend(bandCard.legendEl, [
       { label: 'Usual range, 2017 to 2019', type: 'band', colorVar: '--color-band' },
       { label: 'Average, 2017 to 2019', type: 'line', colorVar: '--color-muted', dash: '5 4' },

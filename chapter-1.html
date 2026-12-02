@@ -37,24 +37,30 @@
     <div class="container">
       <div class="page-intro">
         <h1>The hidden toll</h1>
-        <p class="takeaway">Hospitalisations were higher in 2021 than in 2011:
-          <span data-stat="hosp_2011" data-format="integer">n/a</span> then,
-          <span data-stat="hosp_2021" data-format="integer">n/a</span> in 2021.
-          But the country has grown too: the rate was
-          <span data-stat="rate_2011" data-format="rate1">n/a</span> in 2011 and
-          <span data-stat="rate_2021" data-format="rate1">n/a</span> in 2021,
-          so most of the rise is accounted for by population growth.</p>
+        <p class="takeaway">Annual hospitalisations climbed <span data-stat="hosp_change_pct_2011_2021" data-format="decimal1">n/a</span>%
+          between 2011 and 2021—from <span data-stat="hosp_2011" data-format="integer">n/a</span> to
+          <span data-stat="hosp_2021" data-format="integer">n/a</span>—making road trauma look worse at first glance.
+          Yet Australia’s population grew <span data-stat="population_change_pct" data-format="decimal1">n/a</span>%
+          over the same decade, leaving the rate per 100,000 people virtually flat
+          (<span data-stat="rate_2011" data-format="rate1">n/a</span> to
+          <span data-stat="rate_2021" data-format="rate1">n/a</span>).</p>
       </div>
 
       <div class="chart-row" id="charts"></div>
 
-      <section aria-labelledby="takeaway-heading">
-        <h2 id="takeaway-heading">What to take away</h2>
+      <section class="story-takeaways" aria-labelledby="takeaway-heading">
+        <h2 id="takeaway-heading">Key takeaways</h2>
         <ul class="prose">
-          <li>Counts and rates tell different stories. The count rose, but the country has grown too.</li>
-          <li>Be careful comparing years across a series break. Hospitals changed their admission rules in Victoria (2012) and New South Wales (2017).</li>
+          <li><strong>A vast non-fatal burden:</strong> Almost <span data-stat="hosp_2021" data-format="integer">n/a</span> Australians were hospitalised after a road crash in 2021—about <span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span> times the number killed.</li>
+          <li><strong>Population growth drives the rising count:</strong> Hospitalisations peaked at <span data-stat="hosp_peak_value" data-format="integer">n/a</span> in <span data-stat="hosp_peak_year" data-format="year">n/a</span>, up <span data-stat="hosp_change_pct_2011_2021" data-format="decimal1">n/a</span>% across the decade, while the crude rate changed by just +<span data-stat="rate_change_pct" data-format="decimal1">n/a</span>%.</li>
         </ul>
+        <p class="data-note"><strong>Reading the numbers carefully:</strong> Two dashed lines mark hospital admission rule changes in Victoria (2012) and New South Wales (June 2017), which lowered recorded counts in those years. Rates here are crude (not adjusted for age or distance travelled).</p>
       </section>
+
+      <aside class="chapter-bridge" aria-label="Next chapter preview">
+        <p class="chapter-bridge__eyebrow">Next in the story</p>
+        <p>On the surface, a flat national rate makes Australian roads look steady. But averages hide big shifts underneath—are the same kinds of road users ending up in hospital in 2021 as in 2011?</p>
+      </aside>
 
       <nav class="chapter-nav" aria-label="Chapter navigation">
         <a class="button button--quiet" href="index.html">Back to the introduction</a>

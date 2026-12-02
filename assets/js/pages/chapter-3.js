@@ -9,7 +9,7 @@
  *
  */
 import {
-  COUNTERPARTY_GROUPS, FILES, NO_OTHER, REMOTENESS, ROAD_USER_GROUPS, ROAD_USER_OPTIONS, SANKEY_MIN_WIDTH_PX,
+  COUNTERPARTY_GROUPS, FILES, NO_OTHER, REMOTENESS, ROAD_USER_GROUPS, ROAD_USER_OPTIONS,
   SRC_HI, getRoadUserOption
 } from '../utils/constants.js';
 import { formatDecimal, formatInteger, formatPercent } from '../utils/format.js';
@@ -23,7 +23,7 @@ import { createDotPlot } from '../visualizations/dot-plot.js';
 const SOURCE = SRC_HI;
 const SHOWN_REMOTENESS = REMOTENESS.slice(0, 3);          // Major Cities, Regional, Remote
 const DATA_KEYS = ['counterparty', 'carRemoteness'];
-const MEANING = 'The other vehicle, person or object describes the crash. It does not say who was at fault. “No other vehicle, person or object” means no collision with another vehicle, person or object, for example a fall or loss of control.';
+const MEANING = 'Crash partner records describe what else was involved in the crash—not who was at fault. “No other vehicle, person or object” covers single-vehicle events such as falls or loss of control.';
 
 const sum = (rows) => rows.reduce((t, r) => t + (r.hospitalisations || 0), 0);
 const percent = (a, b) => (b ? (a / b) * 100 : null);
@@ -99,7 +99,8 @@ function buildSankeyCard(year) {
     id: 'c6',
     title: `Who was hurt, and in what kind of crash, ${year}`,
     takeaway: '',
-    howToRead: 'Each box on the left is a way of travelling. Each box on the right is the other vehicle, person or object in the crash. The width of a band is the number of people hospitalised. Select a box, or move to it with the arrow keys, to light up its bands and see exact numbers. Choose how you travel to emphasise one group.',
+    wide: true,
+    howToRead: 'Left boxes show how people were travelling; right boxes show what they collided with (or if nothing else was involved). Band width reflects patient numbers. Select any box—or navigate with the arrow keys—to trace its flows.',
     source: SOURCE,
     caveat: MEANING,
     csvFile: FILES.counterparty,
@@ -134,8 +135,7 @@ function buildCounterpartyCard(year) {
     id: 'c7',
     title: `What people were hurt with, share of the group, ${year}`,
     takeaway: '',
-    adds: 'a Sankey cannot show exact values. This does.',
-    howToRead: 'Each row is the other vehicle, person or object in the crash. The dot shows what share of the selected group was hurt that way. When you choose one group, the hollow dot shows the share for everyone, so you can compare.',
+    howToRead: 'Each row shows a crash partner type. The solid dot shows its share for your selected travel group; when one group is selected, the hollow dot shows the overall average for comparison.',
     source: SOURCE,
     caveat: MEANING,
     csvFile: FILES.counterparty,
@@ -171,10 +171,9 @@ function buildCounterpartyCard(year) {
 function buildRemotenessCard(year) {
   return createChartCard({
     id: 'c8',
-    title: `Car occupants hurt with no other vehicle, person or object, by where they live, ${year}`,
+    title: `Single-vehicle car occupant injuries by remoteness, ${year}`,
     takeaway: '',
-    adds: 'a Sankey cannot show place.',
-    howToRead: 'Each row is a type of area where the person usually lives. The dot shows what share of hospitalised car occupants there were hurt with no other vehicle, person or object, for example in a fall or loss of control. The number of cases is in each label.',
+    howToRead: 'Each row shows where hospitalised car occupants usually live. The dot plots the share injured with no other vehicle, person or object involved (for example, running off the road or overturning).',
     source: SOURCE,
     caveat: '',
     csvFile: FILES.carRemoteness,
@@ -226,20 +225,9 @@ async function init() {
   });
 
   const sankeyCard = buildSankeyCard(year);
-  const notice = document.createElement('p');
-  notice.className = 'chart-notice';
-  notice.id = 'sankey-notice';
-  notice.textContent = 'Flows are hard to read on small screens, so this page shows exact shares instead.';
-  notice.hidden = true;
   const shareCard = buildCounterpartyCard(year);
   const remoteCard = buildRemotenessCard(year);
-  container.append(sankeyCard.element, notice, shareCard.element, remoteCard.element);   // attach first
-
-  /* small screens: hide the Sankey, keep one C7 (no duplicates) */
-  const small = window.matchMedia(`(max-width: ${SANKEY_MIN_WIDTH_PX - 1}px)`);
-  const applySize = () => { sankeyCard.element.hidden = small.matches; notice.hidden = !small.matches; };
-  small.addEventListener('change', applySize);
-  applySize();
+  container.append(sankeyCard.element, shareCard.element, remoteCard.element);   // attach first
 
   /* controls -> state */
   const travel = createRadioGroup({
@@ -251,12 +239,12 @@ async function init() {
     controls: [travel.element], onReset: () => state.reset()
   });
 
-  // C8 does not depend on the selection, so it is drawn once and its takeaway is fixed
+  // C8 covers car occupants specifically (independent of the road-user filter)
   const remote = buildRemotenessRows(carRemoteness, year);
   const byName = Object.fromEntries(remote.rows.map((r) => [r.raw.remoteness, r.raw]));
-  remoteCard.setTakeaway(`Car occupants only: this chart does not change with your selection. Of car occupants who live in Remote areas, ${formatDecimal(byName.Remote.share, 1)}% were hurt with no other vehicle, person or object, compared with ${formatDecimal(byName['Major Cities'].share, 1)}% in Major Cities.`);
+  remoteCard.setTakeaway(`Outside major cities, single-vehicle car injuries climb steeply—rising from ${formatDecimal(byName['Major Cities'].share, 1)}% in Major Cities to ${formatDecimal(byName.Remote.share, 1)}% among Remote residents.`);
   const remoteCaveat = remoteCard.element.querySelector('.chart-card__caveat');
-  remoteCaveat.textContent = `This is where people live, not where the crash happened. Remote areas have few cases (${formatInteger(byName.Remote.total)}), so read the share with care. A further ${formatInteger(remote.unknownTotal)} cases have an unknown area and are not shown. ${MEANING}`;
+  remoteCaveat.textContent = `Car occupants only (fixed across travel selections). Remoteness is based on home address rather than crash location; Remote totals are small (${formatInteger(byName.Remote.total)} cases, plus ${formatInteger(remote.unknownTotal)} with unrecorded area). ${MEANING}`;
   try { remoteCard.update(remote, {}); } catch (error) { remoteCard.setError(error); }
 
   /* state -> charts */
@@ -268,11 +256,20 @@ async function init() {
 
     const flows = buildFlows(counterparty, year);
     const total = flows.links.reduce((t, l) => t + l.value, 0);
-    sankeyCard.setTakeaway(`${formatInteger(total)} people were hospitalised in ${year}. Wider bands mean more people. ${option.group ? `${option.group} are emphasised.` : 'Choose how you travel to emphasise one group.'}`);
+    sankeyCard.setTakeaway(
+      option.group
+        ? `${formatInteger(total)} hospitalisations in ${year}, highlighting ${option.group.toLowerCase()} across each crash type.`
+        : `All ${formatInteger(total)} hospitalisations in ${year}: car collisions dominate overall, while single-vehicle crashes form huge bands for riders.`
+    );
 
     const shares = buildCounterpartyRows(counterparty, year, option.group);
     const top = shares.rows[0];
-    shareCard.setTakeaway(`${label}: the most common is “${top.label}” (${top.valueText}).`);
+    const second = shares.rows[1];
+    shareCard.setTakeaway(
+      option.group
+        ? `For ${option.group.toLowerCase()}, “${top.label}” leads at ${top.valueText} (compared with ${formatPercent(top.raw.everyoneShare)} across all road users).`
+        : `Across everyone, “${top.label}” accounts for ${top.valueText} of hospitalisations, followed by “${second.label}” (${second.valueText}).`
+    );
 
     const jobs = [
       [sankeyCard, flows, { selectedId: option.group ? `ru:${option.group}` : null }],

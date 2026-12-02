@@ -17,9 +17,84 @@
  * reviewed by K
  */
 import { DATA_DIR } from './constants.js';
+import { hideTooltip, setTooltipHost } from './tooltip.js';
 import { createDataTable } from '../visualizations/data-table.js';
 
 const RESIZE_DEBOUNCE_MS = 120;
+let modalState = null;
+
+function getZoomModal() {
+  if (modalState) return modalState;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'chart-modal';
+  dialog.setAttribute('aria-labelledby', 'chart-modal-title');
+
+  const inner = document.createElement('div');
+  inner.className = 'chart-modal__inner';
+
+  const head = document.createElement('div');
+  head.className = 'chart-modal__head';
+  const titleWrap = document.createElement('div');
+  const title = document.createElement('h2');
+  title.id = 'chart-modal-title';
+  title.className = 'chart-modal__title';
+  const takeaway = document.createElement('p');
+  takeaway.className = 'chart-modal__takeaway';
+  titleWrap.append(title, takeaway);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'button chart-modal__close';
+  closeBtn.textContent = 'Close';
+  head.append(titleWrap, closeBtn);
+
+  const bodySlot = document.createElement('div');
+  bodySlot.className = 'chart-modal__body';
+  inner.append(head, bodySlot);
+  dialog.append(inner);
+  document.body.append(dialog);
+
+  let restore = null;
+  const close = () => {
+    if (dialog.open) dialog.close();
+  };
+  closeBtn.addEventListener('click', close);
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+  dialog.addEventListener('close', () => {
+    hideTooltip();
+    setTooltipHost(document.body);
+    if (restore) {
+      const fn = restore;
+      restore = null;
+      fn();
+    }
+  });
+
+  modalState = {
+    open({ headingText, takeawayText, elements, onClose }) {
+      if (dialog.open) dialog.close();
+      title.textContent = headingText;
+      takeaway.textContent = takeawayText || '';
+      takeaway.hidden = !takeawayText;
+      bodySlot.replaceChildren(...elements);
+      restore = onClose;
+      dialog.showModal();
+      setTooltipHost(dialog);
+      closeBtn.focus();
+    },
+    updateCopy({ takeawayText }) {
+      if (!dialog.open) return;
+      takeaway.textContent = takeawayText || '';
+      takeaway.hidden = !takeawayText;
+    },
+    isOpenFor(fn) {
+      return dialog.open && restore === fn;
+    }
+  };
+  return modalState;
+}
 
 /** Create an element with a class and optional text or node content. */
 function el(tag, className, content) {
@@ -42,7 +117,7 @@ function setContent(node, content) {
  * @param {string|Node} config.howToRead
  * @param {string} config.source
  * @param {string} config.caveat
- * @param {string} [config.adds]        supporting charts: what this chart adds
+ * @param {string} [config.wide]        span full grid width on desktop
  * @param {string} config.csvFile       file name inside assets/data/processed/
  * @param {{key: string, label: string, format?: Function, numeric?: boolean}[]} config.tableColumns
  * @param {(data: any, viewState: any) => object[]} config.getTableRows
@@ -50,7 +125,7 @@ function setContent(node, content) {
  */
 export function createChartCard(config) {
   const {
-    id, title, takeaway, howToRead, source, caveat, adds,
+    id, title, takeaway, howToRead, source, caveat, wide = false,
     csvFile, tableColumns, getTableRows, render
   } = config;
 
@@ -61,14 +136,20 @@ export function createChartCard(config) {
   let lastWidth = 0;
 
   /* ----- structure ----- */
-  const root = el('figure', 'chart-card');
+  const root = el('figure', wide ? 'chart-card chart-card--wide' : 'chart-card');
   root.id = `${id}-card`;
   root.setAttribute('aria-labelledby', `${id}-title`);
 
+  const head = el('div', 'chart-card__head');
   const heading = el('h3', 'chart-card__title', title);
   heading.id = `${id}-title`;
+  const zoomButton = el('button', 'button button--quiet chart-card__zoom', 'Expand');
+  zoomButton.type = 'button';
+  zoomButton.setAttribute('aria-haspopup', 'dialog');
+  zoomButton.setAttribute('aria-label', `Expand ${title}`);
+  head.append(heading, zoomButton);
+
   const takeawayEl = el('p', 'chart-card__takeaway', takeaway);
-  const addsEl = adds ? el('p', 'chart-card__adds', `What this adds: ${adds}`) : null;
 
   const help = el('details', 'chart-card__help');
   help.append(el('summary', '', 'How to read this chart'), el('p', '', howToRead));
@@ -76,9 +157,14 @@ export function createChartCard(config) {
   const messageEl = el('div', 'chart-card__message');
   messageEl.hidden = true;
 
+  const scrollHint = el('p', 'chart-card__scroll-hint', 'Scroll sideways to see the full chart \u2192');
+  scrollHint.hidden = true;
+
+  const bodyAnchor = document.createComment(`${id}-body-anchor`);
   const bodyEl = el('div', 'chart-card__body');
   bodyEl.id = `${id}-body`;
 
+  const legendAnchor = document.createComment(`${id}-legend-anchor`);
   const legendEl = el('ul', 'chart-legend');
   legendEl.hidden = true;                 // charts that need a legend fill and show this
 
@@ -100,11 +186,41 @@ export function createChartCard(config) {
   const sourceEl = el('p', 'chart-card__source', `Source: ${source}`);
   const caveatEl = el('p', 'chart-card__caveat', caveat);
 
-  root.append(heading, takeawayEl);
-  if (addsEl) root.append(addsEl);
-  root.append(help, messageEl, legendEl, bodyEl, tableEl, actions, sourceEl, caveatEl);
+  root.append(head, takeawayEl, help, messageEl, scrollHint, legendAnchor, legendEl, bodyAnchor, bodyEl, tableEl, actions, sourceEl, caveatEl);
 
   chart = render(bodyEl);
+
+  function syncScrollHint() {
+    const overflowing = !bodyEl.hidden && bodyEl.clientWidth > 0 && bodyEl.scrollWidth > bodyEl.clientWidth + 2;
+    scrollHint.hidden = !overflowing;
+    if (overflowing) bodyEl.tabIndex = 0;
+    else bodyEl.removeAttribute('tabindex');
+  }
+
+  /* ----- zoom modal ----- */
+  const restoreFromModal = () => {
+    legendAnchor.after(legendEl);
+    bodyAnchor.after(bodyEl);
+    zoomButton.focus();
+    requestAnimationFrame(() => {
+      chart?.resize?.();
+      syncScrollHint();
+    });
+  };
+
+  zoomButton.addEventListener('click', () => {
+    if (tableOpen) setTableOpen(false);
+    getZoomModal().open({
+      headingText: title,
+      takeawayText: takeawayEl.textContent,
+      elements: [legendEl, bodyEl],
+      onClose: restoreFromModal
+    });
+    requestAnimationFrame(() => {
+      chart?.resize?.();
+      syncScrollHint();
+    });
+  });
 
   /* ----- table view ----- */
   function renderTable() {
@@ -124,8 +240,12 @@ export function createChartCard(config) {
       tableEl.querySelector('.data-table-wrap')?.focus();
     } else {
       tableButton.focus();
-      requestAnimationFrame(() => chart?.resize?.());
+      requestAnimationFrame(() => {
+        chart?.resize?.();
+        syncScrollHint();
+      });
     }
+    if (open) scrollHint.hidden = true;
   }
 
   tableButton.addEventListener('click', () => setTableOpen(!tableOpen));
@@ -147,7 +267,9 @@ export function createChartCard(config) {
     messageEl.hidden = false;
     if (tableOpen) setTableOpen(false);   // before disabling, so focus can return to the button
     bodyEl.hidden = true;
+    scrollHint.hidden = true;
     tableButton.disabled = true;
+    zoomButton.disabled = true;
   }
 
   function clearMessage() {
@@ -155,6 +277,7 @@ export function createChartCard(config) {
     messageEl.removeAttribute('role');
     bodyEl.hidden = tableOpen;
     tableButton.disabled = false;
+    zoomButton.disabled = false;
   }
 
   /** Show or hide the loading state (aria-busy on the chart body). */
@@ -182,10 +305,16 @@ export function createChartCard(config) {
     clearMessage();
     setLoading(false);
     chart.update(data, viewState);
+    syncScrollHint();
     if (tableOpen) renderTable();
   }
 
-  function setTakeaway(content) { setContent(takeawayEl, content); }
+  function setTakeaway(content) {
+    setContent(takeawayEl, content);
+    if (modalState?.isOpenFor(restoreFromModal)) {
+      modalState.updateCopy({ takeawayText: takeawayEl.textContent });
+    }
+  }
 
   /** Point the Download CSV link at another file (when the chart reads a different file). */
   function setCsvFile(file) {
@@ -202,6 +331,7 @@ export function createChartCard(config) {
         lastWidth = width;
         chart?.resize?.();
       }
+      syncScrollHint();
     }, RESIZE_DEBOUNCE_MS);
   });
   observer.observe(bodyEl);

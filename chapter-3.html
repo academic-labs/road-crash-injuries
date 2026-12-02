@@ -33,34 +33,45 @@
     </div>
   </header>
 
-  <!-- Filled by pages/chapter-3.js: "How do you travel?", status line, Reset -->
-  <section class="chapter-controls" id="controls" aria-label="Chart controls"></section>
-
   <main id="main" tabindex="-1">
     <div class="container">
       <div class="page-intro">
         <h1>How do people get hurt?</h1>
-        <p class="takeaway">In 2021, many people were hurt with no other vehicle, person or object involved:
-          <span data-stat="noother_share_cyclists_2021" data-format="decimal0">n/a</span>% of hospitalised cyclists and
-          <span data-stat="noother_share_motorcyclists_2021" data-format="decimal0">n/a</span>% of hospitalised motorcyclists.
-          Pedestrians are different: <span data-stat="car_share_pedestrians_2021" data-format="decimal0">n/a</span>% were hurt
-          in a crash with a car, pick-up truck or van.</p>
+        <p class="takeaway">Who is travelling shapes how crashes happen. In 2021, nearly half of hospitalised cyclists
+          (<span data-stat="noother_share_cyclists_2021" data-format="decimal0">n/a</span>%) and motorcyclists
+          (<span data-stat="noother_share_motorcyclists_2021" data-format="decimal0">n/a</span>%) were hurt with no other vehicle,
+          person or object involved—such as a fall or loss of control. Pedestrians show the reverse:
+          <span data-stat="car_share_pedestrians_2021" data-format="decimal0">n/a</span>% were hit by a car, pick-up truck or van.</p>
       </div>
 
-      <div class="chart-row" id="charts"></div>
+      <div class="chapter-workspace">
+        <!-- Filled by pages/chapter-3.js: "How do you travel?", status line, Reset -->
+        <aside class="chapter-controls" id="controls" aria-label="Chart controls"></aside>
 
-      <section aria-labelledby="takeaway-heading">
-        <h2 id="takeaway-heading">What to take away</h2>
-        <ul class="prose">
-          <li>The other vehicle, person or object is a description of the crash. It does not say who was at fault.</li>
-          <li>For people in cars, the share hurt with no other vehicle, person or object is much higher in remote areas. Those figures are for where people live, not where the crash happened.</li>
-        </ul>
-      </section>
+        <div class="chapter-content">
+          <div class="chart-row" id="charts"></div>
 
-      <nav class="chapter-nav" aria-label="Chapter navigation">
-        <a class="button button--quiet" href="chapter-2.html">Back: Who is getting hurt?</a>
-        <a class="button button--primary" href="chapter-4.html">Next: Where you live</a>
-      </nav>
+          <section class="story-takeaways" aria-labelledby="takeaway-heading">
+            <h2 id="takeaway-heading">Key takeaways</h2>
+            <ul class="prose">
+              <li><strong>Single-vehicle trauma dominates for riders:</strong> <span data-stat="noother_share_cyclists_2021" data-format="decimal1">n/a</span>% of cyclists and <span data-stat="noother_share_motorcyclists_2021" data-format="decimal1">n/a</span>% of motorcyclists were admitted without colliding with another vehicle, person or object—showing why road safety for two wheels goes beyond vehicle-to-vehicle collisions.</li>
+              <li><strong>Pedestrians rely on vehicle separation:</strong> <span data-stat="car_share_pedestrians_2021" data-format="decimal1">n/a</span>% of hospitalised pedestrians were struck by a car, pick-up truck or van.</li>
+              <li><strong>Outside cities, car crashes look like rider crashes:</strong> Single-vehicle car injuries climb from <span data-stat="majorcities_noother_share_car_2021" data-format="decimal1">n/a</span>% in Major Cities and <span data-stat="regional_noother_share_car_2021" data-format="decimal1">n/a</span>% in Regional areas to <span data-stat="remote_noother_share_car_2021" data-format="decimal1">n/a</span>% in Remote communities.</li>
+            </ul>
+            <p class="data-note"><strong>Reading the numbers carefully:</strong> Crash partner records describe what was involved, not who was at fault. Remoteness reflects where the injured person lives rather than where the crash occurred, and Remote car totals are small (<span data-stat="remote_car_cases_2021" data-format="integer">n/a</span> cases in 2021).</p>
+          </section>
+
+          <aside class="chapter-bridge" aria-label="Next chapter preview">
+            <p class="chapter-bridge__eyebrow">Next in the story</p>
+            <p>If living in a remote area dramatically changes how car crashes happen, how much does where you live across Australia’s states and territories change the overall hospitalisation rate?</p>
+          </aside>
+
+          <nav class="chapter-nav" aria-label="Chapter navigation">
+            <a class="button button--quiet" href="chapter-2.html">Back: Who is getting hurt?</a>
+            <a class="button button--primary" href="chapter-4.html">Next: Where you live</a>
+          </nav>
+        </div>
+      </div>
 
       <noscript>
         <p>These charts need JavaScript. You can still download the data:

@@ -12,18 +12,16 @@ import { BREAKPOINTS } from './utils/constants.js';
 // A11Y: dynamic sticky height, so anchors and focused elements are never covered
 function watchStickyHeight() {
   const header = document.querySelector('.site-header');
-  const controls = document.querySelector('.chapter-controls');
   const root = document.documentElement;
 
   const update = () => {
     const headerHeight = header ? header.offsetHeight : 0;
-    const controlsHeight = controls ? controls.offsetHeight : 0;
     root.style.setProperty('--header-height', `${headerHeight}px`);
-    root.style.setProperty('--sticky-height', `${headerHeight + controlsHeight}px`);
+    root.style.setProperty('--sticky-height', `${headerHeight}px`);
   };
 
   const observer = new ResizeObserver(update);
-  [header, controls].filter(Boolean).forEach((el) => observer.observe(el));
+  if (header) observer.observe(header);
   update();
 }
 

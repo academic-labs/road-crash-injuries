@@ -141,6 +141,15 @@ export function hideTooltip() {
 }
 
 /**
+ * Move the shared tooltip container into a modal <dialog> (top layer) while open,
+ * or back into document.body when the dialog closes.
+ */
+export function setTooltipHost(host = document.body) {
+  const node = getTip().node();
+  if (host && node.parentNode !== host) host.append(node);
+}
+
+/**
  * Wire a selection of marks to the tooltip. getContent(d) returns { title, rows, note }.
  * Marks that should work by keyboard must also be focusable (tabindex set by the chart).
  */

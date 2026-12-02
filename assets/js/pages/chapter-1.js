@@ -46,14 +46,15 @@ function pickAnnotations(points, seriesKey, format, { peak = false } = {}) {
 function buildCards(rows) {
   const first = rows[0];
   const last = rows[rows.length - 1];
+  const peak = d3.greatest(rows, (r) => r.hospitalisations);
 
   const c1 = createChartCard({
     id: 'c1',
     title: 'Hospitalisations per year',
-    takeaway: `${formatInteger(first.hospitalisations)} people in ${first.calendar_year}, ${formatInteger(last.hospitalisations)} in ${last.calendar_year}. Counts only, not risk.`,
-    howToRead: 'Each dot is one year. The line shows how many people were admitted to hospital after a road crash. The dashed lines mark years when hospitals changed how they admit patients, so be careful comparing across them. Select a dot, or use the arrow keys, to see the exact number.',
+    takeaway: `Annual hospitalisations grew from ${formatInteger(first.hospitalisations)} in ${first.calendar_year} to a peak of ${formatInteger(peak.hospitalisations)} in ${peak.calendar_year}, reaching ${formatInteger(last.hospitalisations)} in ${last.calendar_year}.`,
+    howToRead: 'Each dot is one year. The line tracks how many people were admitted to hospital after a road crash. Dashed lines mark years when Victoria (2012) and New South Wales (2017) changed hospital admission rules. Select any dot, or use the arrow keys, for exact counts.',
     source: SOURCE,
-    caveat: 'Counts of people hospitalised, by the year people left hospital. They do not adjust for population growth.',
+    caveat: 'Counts by year the patient left hospital; does not adjust for Australia’s growing population.',
     csvFile: FILES.derived,
     tableColumns: [
       { key: 'year', label: 'Year', format: formatYear, numeric: true },
@@ -90,11 +91,10 @@ function buildCards(rows) {
   const c2 = createChartCard({
     id: 'c2',
     title: 'Hospitalisations per 100,000 people (crude rate)',
-    takeaway: `${formatRate(first.rate_per_100k)} per 100,000 in ${first.calendar_year}, ${formatRate(last.rate_per_100k)} in ${last.calendar_year}. Population growth explains most of the rise in the count.`,
-    adds: 'a count ignores that the population has grown. A rate does not.',
-    howToRead: 'Each dot is one year. The line shows hospitalisations for every 100,000 people living in Australia. This rate is crude: it is not adjusted for age or for how much people travel.',
+    takeaway: `Adjusted for population growth, the national rate stayed nearly flat: ${formatRate(first.rate_per_100k)} per 100,000 in ${first.calendar_year} versus ${formatRate(last.rate_per_100k)} in ${last.calendar_year}.`,
+    howToRead: 'Each dot shows hospitalisations per 100,000 Australians in that year. Unlike raw counts, this puts each year on an equal population footing.',
     source: SRC_RATE,
-    caveat: 'A higher rate does not mean roads are less safe. It does not account for how much people travel.',
+    caveat: 'Crude rate per 100,000 residents; not adjusted for age or kilometres travelled.',
     csvFile: FILES.derived,
     tableColumns: [
       { key: 'year', label: 'Year', format: formatYear, numeric: true },

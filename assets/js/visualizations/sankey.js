@@ -30,13 +30,13 @@ const NODE_WIDTH = 14;
 const NODE_PADDING = 18;
 const LINE_HEIGHT_PX = 15;
 const CHAR_WIDTH_PX = 6.8;
-const MIN_DRAW_WIDTH_PX = 360;
+const MIN_DRAW_WIDTH_PX = 560;
 
 export function createSankey(container, options = {}) {
   const opts = {
     title: 'Sankey diagram',
     describe: () => '',
-    height: 440,
+    height: 380,
     tooltipNode: null,
     tooltipLink: null,
     nodeLabel: null,

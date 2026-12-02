@@ -20,7 +20,7 @@ import { createTileMap } from '../visualizations/tile-map.js';
 import { createDotPlot } from '../visualizations/dot-plot.js';
 
 const SOURCE = SRC_RATE;
-const CAVEAT = 'Crude rates: not adjusted for age or for how much people travel, so a higher rate does not mean a place is less safe. State is where people usually live, not where the crash happened. Victoria (2012) and New South Wales (2017) changed their admission rules, so be careful comparing across those years.';
+const CAVEAT = 'Crude rates based on where patients usually live (not adjusted for age or distance travelled). Admission rule changes occurred in Victoria (2012) and New South Wales (June 2017).';
 const SORT_LABEL = { rate: 'rate per 100,000 people', count: 'number of people' };
 const TILE_STEPS = 5;
 
@@ -89,8 +89,8 @@ function buildMapCard() {
   return createChartCard({
     id: 'c9',
     title: 'Hospitalisations per 100,000 people, by state or territory',
-    takeaway: 'Darker tiles mean a higher rate. Each tile sits roughly where the state or territory is on the map.',
-    howToRead: 'Each square is one state or territory. The colour and the number show the crude rate of people hospitalised for every 100,000 people who live there. The colours stay the same for every year, so you can compare years. A “break” label means hospitals there changed how they admit patients that year. Move the year slider to change the year.',
+    takeaway: 'Darker tiles indicate higher rates per 100,000 residents on a fixed 2011–2021 scale.',
+    howToRead: 'Each square sits roughly where the state or territory lies geographically, so small jurisdictions remain as easy to read as large ones. Colours stay locked across all years as you drag the Year slider. A “break” badge flags admission rule changes.',
     source: SOURCE,
     caveat: CAVEAT,
     csvFile: FILES.state,
@@ -118,8 +118,7 @@ function buildPairCard() {
     id: 'c10',
     title: 'Counts and rates by state or territory',
     takeaway: '',
-    adds: 'a map cannot show exact values, or how the order changes between counts and rates.',
-    howToRead: 'Each row is one state or territory. The left chart shows how many people were hospitalised. The right chart shows the rate for every 100,000 people who live there. Both keep the same order, set by the Sort control at the top of the page.',
+    howToRead: 'Each row is a state or territory, keeping the same order on both sides. Comparing the left (counts) and right (rates) panels shows how population size separates raw volume from per-person burden. Change Sort by in the filter panel to reorder both plots.',
     source: SOURCE,
     caveat: CAVEAT,
     csvFile: FILES.state,
@@ -212,10 +211,10 @@ async function init() {
     .catch((error) => console.error('Chapter 4 key statistics could not be loaded.', error));
 
   function highLowSentence(year) {
-    if (!statsReady) return `In ${year}, rates differ between states and territories.`;
-    const high = `${formatStat(`state_highest_rate_${year}_name`)} had the highest rate (${formatStat(`state_highest_rate_${year}`)} per 100,000 people)`;
-    const low = `${formatStat(`state_lowest_rate_${year}_name`)} the lowest (${formatStat(`state_lowest_rate_${year}`)})`;
-    return `In ${year}, ${high} and ${low}. Counts rank the states differently, because places differ in size.`;
+    if (!statsReady) return `In ${year}, hospitalisation rates vary widely across Australian states and territories.`;
+    const high = `${formatStat(`state_highest_rate_${year}_name`)} recorded the highest crude rate (${formatStat(`state_highest_rate_${year}`)} per 100,000 residents)`;
+    const low = `${formatStat(`state_lowest_rate_${year}_name`)} recorded the lowest (${formatStat(`state_lowest_rate_${year}`)})`;
+    return `Populous states lead in raw case counts, yet per-person rates flip the picture: in ${year}, ${high}, while ${low}.`;
   }
 
   function render({ year, sortBy }) {
@@ -235,9 +234,10 @@ async function init() {
     const countRows = toDotRows(rows, year, 'count', sortBy);
     const rateRows = toDotRows(rows, year, 'rate', sortBy);
     const ordered = sortBy === 'rate' ? rateRows : countRows;
-    const measure = SORT_LABEL[sortBy];
     pair.setTakeaway(
-      `Sorted by ${measure}: ${ordered[0].label} is highest (${ordered[0].valueText}) and ${ordered[ordered.length - 1].label} is lowest (${ordered[ordered.length - 1].valueText}).`
+      sortBy === 'rate'
+        ? `Ranked by rate in ${year}: ${ordered[0].label} leads at ${ordered[0].valueText} per 100,000 while ${ordered[ordered.length - 1].label} is lowest (${ordered[ordered.length - 1].valueText})—a stark reversal from raw counts.`
+        : `Ranked by total cases in ${year}: ${ordered[0].label} has the largest count (${ordered[0].valueText}) and ${ordered[ordered.length - 1].label} the fewest (${ordered[ordered.length - 1].valueText}), reflecting population size.`
     );
     for (const [card, data] of [[map, tileData], [pair, { count: { rows: countRows }, rate: { rows: rateRows } }]]) {
       try { card.update(data, viewState); } catch (error) { card.setError(error); }

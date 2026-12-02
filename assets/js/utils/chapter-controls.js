@@ -93,14 +93,15 @@ export function createYearSlider({ id = uid('year'), label, min, max, value, onC
  * @returns {{setStatus: (text: string) => void}}
  */
 export function createControlsBar(host, { controls, onReset }) {
-  const inner = el('div', 'container chapter-controls__inner');
+  const inner = el('div', 'chapter-controls__inner');
+  const title = el('h2', 'chapter-controls__title', 'Filter & compare');
   const status = el('p', 'chapter-controls__status');
   status.setAttribute('aria-live', 'polite');
   status.setAttribute('aria-atomic', 'true');
-  const reset = el('button', 'button button--quiet', 'Reset');
+  const reset = el('button', 'button button--quiet chapter-controls__reset', 'Reset');
   reset.type = 'button';
   reset.addEventListener('click', onReset);
-  inner.append(...controls, status, reset);
+  inner.append(title, ...controls, status, reset);
   host.replaceChildren(inner);
 
   let timer = null;

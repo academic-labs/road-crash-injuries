@@ -36,7 +36,7 @@ import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { symbolPath } from '../utils/legend.js';
 
 const MARKER_AREA = 64;
-const MIN_DRAW_WIDTH_PX = 200;  // the container may be narrower than 320 once padding is removed
+const MIN_DRAW_WIDTH_PX = 420;  // keeps year labels legible on small screens via horizontal scroll
 
 /**
  * @param {HTMLElement} container  the chart card body

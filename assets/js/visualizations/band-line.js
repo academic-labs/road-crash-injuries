@@ -30,7 +30,7 @@ import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { symbolPath } from '../utils/legend.js';
 
-const MIN_DRAW_WIDTH_PX = 200;
+const MIN_DRAW_WIDTH_PX = 420;
 
 export function createBandLine(container, options = {}) {
   const opts = {
