@@ -3,9 +3,9 @@
 **COS30045 Data Visualisation — Design Book**
 
 > **Draft Status & Markers (remove this box before PDF export):**
-> Built from scratch around the **"Looking Past the Headlines"** narrative (`docs/storyboard.md`) and audited directly against the live site implementation (`index.html`, `chapter-1.html`–`chapter-4.html`, `about-data.html`, `stats-check.html`, `assets/css/`, and `assets/js/`), the finalised KNIME workflow (`knime/gicungdc_Hospitalised_Injuries.knwf`, 247 executed nodes), the verified domain literature in `docs/papers/`, and the Lighthouse/WAVE/readability audit reports in `docs/`.
+> Built from scratch around the **"Looking Past the Headlines"** narrative (`docs/storyboard.md`) and audited directly against the live site implementation (`index.html`, `chapter-1.html`–`chapter-4.html`, `about-data.html`, `stats-check.html`, `assets/css/`, and `assets/js/`), the finalised KNIME workflow (`knime/gicungdc_Hospitalised_Injuries.knwf`, 247 executed nodes), the verified domain literature in `docs/papers/`, and the Lighthouse/WAVE/readability audit reports in `docs/web-check/`.
 >
-> - `[FILL]` — Remaining title page metadata, TOC page numbers, and official Swinburne Gen AI declaration template to insert before PDF export.
+> - `[FILL]` — Remaining title page metadata and TOC page numbers to insert when converting to `.docx` / PDF.
 > - `[INSERT FIGURE]` — Screenshots, wireframes, storyboard visuals, and sketches to embed (`assets/img/workflow.svg` is already exported for Figure 2.1).
 
 ---
@@ -676,16 +676,18 @@ Development progressed iteratively across design planning, stand-up critiques (W
 | **2** | 23 November 2026 (Week 11) | Lecturer (Weekly Stand-up) | Interactive prototypes for Chapters 1–4 and development plan | Strengthen team organisation and task tracking using GitHub Projects. | Adopted GitHub Projects alongside feature branches and pull requests to coordinate Chapter 1–4 builds, QA checks, and integration cleanly. | `ppt/COS30045-stand-up-w11.pptx` |
 | **3** | 30 November 2026 (Week 12) | Lecturer (Weekly Stand-up) | Full working site, early layout, and chapter narrative | Unify the site around a more centralised theme/story and place charts side by side so readers do not have to scroll as far down each page. | Reframed the entire story around **"Looking Past the Headlines"** (`docs/storyboard.md`), restructured desktop chapters with a `15.5rem` sticky left control sidebar and side-by-side two-column chart grids (`≥ 56em`), added `.chapter-bridge` transitions and Chapter 4's practical takeaways, and added an **Expand** modal for full-width chart inspection. | `ppt/COS30045-stand-up-w12.pptx`, commits `1cf0975`, `6d0be41`, `7f6d255`, `d5b7bab` |
 
+*Context on narrative iteration:* A central challenge across Rounds 1–3 was working "data-first" rather than "vision-first". In practice, data stories usually start with a clear research question or communication goal before sourcing data; here, starting from a pre-assigned national dataset meant having to discover a unifying vision *from* the data itself. Choosing a general-public awareness audience in Week 10 gave the project direction, yet our early chapters still felt somewhat disconnected—explaining why Week 12's lecturer feedback was pivotal in tying all four chapters together under the single **"Looking Past the Headlines"** tension.
+
 #### Verification & Accessibility Testing Results
 
-The team executed the full verification and accessibility test suite against the live GitHub Pages deployment (`https://academic-labs.github.io/road-crash-injuries/`), preserving full Lighthouse HTML reports in `docs/`:
+The team executed the full verification and accessibility test suite against the live GitHub Pages deployment (`https://academic-labs.github.io/road-crash-injuries/`), preserving all six Lighthouse HTML reports in `docs/web-check/`:
 
 - [x] **Automated numeric & data-integrity QA (`stats-check.html`):** Confirmed 100% pass across all `EXPECTED_STATS` and `validateData()` cross-file invariants with zero console errors.
 - [x] **Cross-control consistency check:** Verified every filter change (Ch 2 travel mode + Index/Counts, Ch 3 travel mode, Ch 4 Year slider + Sort toggle) updates chart marks, dynamic card takeaways, `"Showing: …"` status line, Expand modal, and *"View as table"* consistently.
 - [x] **Keyboard-only walkthrough:** Navigated every page using `Tab`, `Shift+Tab`, `Arrow` keys, `Home`/`End`, `Enter`/`Space`, and `Escape` without a mouse; confirmed focus rings remain visible and never disappear beneath the sticky header.
 - [x] **Screen-reader spot check (NVDA / VoiceOver):** Verified that the skip link, SVG `<title>`/`<desc>`, mark `aria-label`, `aria-live="polite"` status updates, and *"View as table"* semantics all work functionally. *Observed friction:* stepping through dense interactive SVG marks via screen reader felt verbose and less fluid than ideal; streamlining spoken summaries and table-first shortcuts is logged in §5.
 - [x] **Reflow & zoom audit:** Tested at `320 px`, `768 px`, and `1280 px` widths and `200%` browser zoom; confirmed zero page-level horizontal scroll.
-- [x] **Contrast & automated accessibility audits (Lighthouse & WAVE):** Ran Google Lighthouse (4 December 2026; saved HTML reports in `docs/`) and WAVE (**AIM Score: 10 / 10** across public pages), confirming strong WCAG 2.1 AA compliance and identifying one minor heading-hierarchy defect on Chapter 1.
+- [x] **Contrast & automated accessibility audits (Lighthouse & WAVE):** Ran Google Lighthouse across all six public pages (4 December 2026; saved HTML reports in `docs/web-check/`) and WAVE (**AIM Score: 10 / 10** across all six public pages), confirming strong WCAG 2.1 AA compliance and identifying one minor heading-hierarchy defect on Chapter 1.
 - [x] **Readability check (WebFX Readability Tool):** Assessed all six public pages using WebFX Read-Able (<https://www.webfx.com/tools/read-able/>) against our ≤ Grade 9 plain-language target (see results table below).
 - [x] **Reduced-motion check:** Enabled OS *"Reduce motion"* and confirmed all D3 transitions snap immediately (`0 ms`).
 
@@ -698,7 +700,7 @@ The team executed the full verification and accessibility test suite against the
 | `chapter-2.html` | **81** | **100** | **100** | **100** | **10 / 10** | **Grade 14** | Zero accessibility findings; higher grade score reflects multi-syllable statistical & source terms. |
 | `chapter-3.html` | **79** | **100** | **100** | **100** | **10 / 10** | **Grade 13** | Zero accessibility findings; higher grade score reflects counterparty & remoteness caveats. |
 | `chapter-4.html` | **79** | **100** | **100** | **100** | **10 / 10** | **Grade 14** | Zero accessibility findings; dense synthesis & practical guidance raises sentence length. |
-| `about-data.html` | *(not re-run)* | *(WAVE checked)* | — | — | **10 / 10** | **Grade 8** | Meets ≤ Grade 9 target through short bulleted explanations and plain-language glossary. |
+| `about-data.html` | **100** | **100** | **100** | **100** | **10 / 10** | **Grade 8** | Meets ≤ Grade 9 target through short bulleted explanations and plain-language glossary; zero accessibility findings. |
 
 **Critical reflection on audit findings:**
 1. **Accessibility strength vs. real-world ergonomics:** Automated scores are near-perfect (`98–100` Lighthouse Accessibility, `10/10` WAVE AIM, `100` Best Practices and SEO), and the lone `heading-order` warning on `chapter-1.html` has a straightforward root cause (chart cards default to `<h3>` assuming a preceding sidebar `<h2>`). However, our manual screen-reader pass revealed that passing automated checks does not automatically guarantee a pleasant audio experience across complex SVGs—confirming why manual assistive-tech testing remains essential.
@@ -755,10 +757,12 @@ Looking past four familiar road-safety headlines across eleven years of Australi
 
 ### Lessons Learnt
 
-- **Narrative framing transforms comprehension:** Structuring every chapter around a concrete *"headline assumption vs. what lies underneath"* tension—with distinct roles for intro copy, live card takeaways, multi-chart synthesis, and separated `.data-note` caveats—proved far clearer than a generic descriptive dashboard.
-- **Modular visualisation design pays off:** Reusing one accessible `dot-plot.js` component across three charts (C7, C8, C10) and one `line.js` component across three charts (C1, C2, C3) ensured uniform keyboard navigation, contrast handling, and responsive modal scaling.
+- **Discovering a vision from provided data requires deliberate narrative iteration:** Unlike real-world projects where analysts begin with a clear research question or editorial vision and then seek out data, this brief inverted the process—asking us to build a vision *out of* a pre-assigned dataset. Even after committing to a general-public awareness audience in Week 10, our early chapters felt somewhat disconnected until we stepped back from individual charts and forged a single organising thesis (**"Looking Past the Headlines"**) linking every chapter into a question-and-handoff chain.
+- **Lead with the message before locking in accessibility constraints:** Planning strict technical accessibility rules (roving tabindex, contrast matrices, table fallbacks, and rigid reflow constraints) at the very start of the project inadvertently narrowed our early creative ideation and limited the visual encodings we felt comfortable exploring. A key takeaway for future projects is to let the central narrative message and exploratory visual design lead first—establishing *what* story needs to be told and the most compelling way to show it—and then systematically harden accessibility once the core visual concept is settled.
+- **Narrative framing transforms comprehension:** Structuring every chapter around a concrete *"headline assumption vs. what lies underneath"* tension—with distinct roles for intro copy, live card takeaways, multi-chart synthesis, and separated `.data-note` caveats—proved far clearer than our earlier descriptive, dashboard-like structure.
+- **Modular visualisation design pays off:** Reusing one `dot-plot.js` component across three charts (C7, C8, C10) and one `line.js` component across three charts (C1, C2, C3) ensured uniform interaction, contrast handling, and responsive modal scaling.
 - **Per-chapter state beats global cross-filtering:** Keeping controls isolated per chapter eliminated confusing hidden filter states and reduced cognitive load.
-- **Early QA and accessibility engineering prevent late rewrites:** Building `stats-check.html`, `load-data.js` schema guards, vendored D3 modules, and `a11y.js` helpers up front prevented silent numeric drift and ensured accessibility was baked into every SVG rather than bolted on at the end.
+- **Automated data-integrity QA prevents silent drift:** Building `stats-check.html`, `load-data.js` schema guards, and locally vendored D3 modules caught data-contract mismatches early and eliminated runtime CDN fragility, while manual Lighthouse, WAVE, readability, and screen-reader checks revealed nuances that automated checks alone miss.
 
 ### Future Improvements
 
@@ -822,15 +826,26 @@ Looking past four familiar road-safety headlines across eleven years of Australi
 
 ### Appendix A — Generative AI Declaration
 
-`[FILL: paste Swinburne University / COS30045 official Gen AI declaration form wording here before submission.]`
+#### A.1 Introduction
+During the COS30045 Data Visualisation project (*Looking Past the Headlines: Hospitalised Road Crash Injuries in Australia, 2011–2021*), Team `gicungdc` used generative AI tools strictly as assistive development, editing, and verification aids. All analytical direction, dataset governance decisions (including excluding First Nations data on AIATSIS ethical grounds), KNIME data processing (`gicungdc_Hospitalised_Injuries.knwf`), literature verification, lecturer stand-up responses, and final editorial sign-off were directed and verified by the student team.
 
-#### Project AI Use Log
+#### A.2 Usage Details
 
 | Tool / Model | Dates Used | Scope of Assistance | Human Review & Verification |
 | --- | --- | --- | --- |
-| Chat GPT 6-Instant and Qwen 4-Max Preview | Nov 2026 | Initial data exploration checks and discussion drafting. | Verified against BITRE raw sheets and summary tables. |
-| Claude Sonnet 5.5 | Nov 2026 | Assisted in drafting modular HTML/CSS/D3 chart modules, accessibility helpers (`a11y.js`), and schema/QA utilities (tagged `// AI-ASSISTED` in source files). | Reviewed, tested, and verified by team members using `stats-check.html` and manual browser checks. |
-| Antigravity (Gemini) | Dec 2026 | Assisted in auditing the live codebase against the COS30045 brief and drafting/refining the Design Book aligned with `docs/storyboard.md`. | Team verified figures, opened and verified primary/policy references, completed KNIME Sections 2.2–2.3, and conducted heuristic/lecturer-feedback review. |
+| **ChatGPT 6-Instant** and **Qwen 4-Max Preview** | Nov 2026 | Initial data-exploration cross-checks and early discussion drafting. | Independently verified against BITRE raw Excel sheets, summary tables T1–T4, and KNIME outputs. |
+| **Claude Sonnet 5.5** | Nov 2026 | Assisted in drafting modular HTML/CSS/D3 chart components, shared accessibility helpers (`a11y.js`), and schema/QA utilities (marked with `// AI-ASSISTED` comments in source files). | Reviewed, integrated, and tested by team members across desktop and mobile browsers, `stats-check.html`, WAVE, and Google Lighthouse. |
+| **Antigravity (Gemini)** | Dec 2026 | Assisted in auditing the live codebase against the COS30045 brief, extracting Lighthouse audit scores, and restructuring/polishing this Design Book around `docs/storyboard.md`. | Team independently completed and verified KNIME Sections 2.2–2.3, opened and verified every primary source and PDF paper in `docs/papers/`, ran Lighthouse/WAVE/WebFX/screen-reader audits, and supplied all stand-up feedback and reflections. |
+
+**Verification practices applied to all AI-assisted outputs:**
+- Every numeric claim in the website and Design Book is backed by KNIME CSV exports and checked programmatically via `stats-check.html` (`expected.js` + `validate.js`).
+- No AI-suggested academic citation was accepted without opening and verifying the primary document or official URL directly (all cited domain papers are archived in `docs/papers/`).
+- All AI-drafted code was tested locally over HTTP and on the live GitHub Pages deployment.
+
+#### A.3 Reflection
+Using generative AI tools substantially accelerated technical implementation—particularly boilerplate D3 SVG scaffolding, responsive CSS grid/modal refactoring, and auditing consistency between our live code and written documentation—allowing a two-person team to deliver ten custom/modular D3 visualisations with strong automated accessibility scores (`98–100` Lighthouse Accessibility, `10/10` WAVE AIM).
+
+At the same time, the project highlighted clear limits of AI assistance. Generative tools cannot replace domain judgement, authentic storytelling, or human testing: early AI-assisted drafts risked carrying forward stale planning assumptions or over-engineering rigid accessibility checklists before the central story had matured, which narrowed our early creative exploration. It was ultimately weekly lecturer critiques (especially Week 12's push for a centralised theme and side-by-side layouts), hands-on inspection of the primary PDFs and KNIME tables, and manual screen-reader and readability checks that uncovered the real usability gaps and shaped the final *"Looking Past the Headlines"* narrative. Used critically and transparently, generative AI served best as a disciplined engineering and editing partner rather than a substitute for human design judgement.
 
 ---
 
@@ -881,9 +896,8 @@ Looking past four familiar road-safety headlines across eleven years of Australi
 
 *All references, domain literature, KNIME processing/EDA sections, and QA/accessibility audits are now complete!* Only final layout & metadata items remain before exporting to PDF:
 
-#### 1. Final Metadata & Declaration (`[FILL]`)
+#### 1. Final Metadata (`[FILL]` — to complete in `.docx`)
 - **Title Page:** Student names & IDs, tutorial day/time, year & semester, final body word count, and auto-generated Table of Contents page numbers.
-- **Appendix A:** Paste the official Swinburne University / COS30045 Generative AI declaration template above the Project AI Use Log.
 
 #### 2. Visual Figures & Screenshots to Embed (`[INSERT FIGURE]`)
 - **Figure 2.1:** Embed exported KNIME workflow diagram (`assets/img/workflow.svg`).
