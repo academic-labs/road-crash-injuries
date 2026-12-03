@@ -3,12 +3,10 @@
 **COS30045 Data Visualisation — Design Book**
 
 > **Draft Status & Markers (remove this box before PDF export):**
-> Built from scratch around the **"Looking Past the Headlines"** narrative (`docs/storyboard.md`) and audited directly against the live site implementation (`index.html`, `chapter-1.html`–`chapter-4.html`, `about-data.html`, `stats-check.html`, `assets/css/`, and `assets/js/`).
-> Sections **2.2** and **2.3** are intentionally deferred while the KNIME workflow (`knime/gicungdc_Hospitalised_Injuries.knwf`) is being cleaned and finalised.
+> Built from scratch around the **"Looking Past the Headlines"** narrative (`docs/storyboard.md`) and audited directly against the live site implementation (`index.html`, `chapter-1.html`–`chapter-4.html`, `about-data.html`, `stats-check.html`, `assets/css/`, and `assets/js/`) and the finalised KNIME workflow (`knime/gicungdc_Hospitalised_Injuries.knwf`, 247 executed nodes).
 >
 > - `[FILL]` — Team metadata, feedback records, or usability results to insert before export.
-> - `[DEFERRED — KNIME]` — Pending clean KNIME workflow screenshots, node summaries, and EDA outputs.
-> - `[INSERT FIGURE]` — Wireframes, storyboard visuals, sketches, or before/after screenshots to embed.
+> - `[INSERT FIGURE]` — KNIME screenshots (Figures 2.1–2.6), wireframes, storyboard visuals, sketches, or before/after screenshots to embed.
 > - `[VERIFY-TEAM]` — External source or URL the team must open and confirm directly before submission.
 > - `[FIND]` — Peer-reviewed or authoritative domain literature for the team to locate and read.
 
@@ -38,8 +36,8 @@
    - 1.2 Visualisation Purpose
 2. **Data**
    - 2.1 Data Source and Governance
-   - 2.2 Data Processing and Analysis *(Deferred pending KNIME cleanup)*
-   - 2.3 Data Exploration *(Deferred pending KNIME cleanup)*
+   - 2.2 Data Processing and Analysis
+   - 2.3 Data Exploration
 3. **Visualisation Design**
    - 3.1 Website Design
    - 3.2 Visualisation Design
@@ -146,10 +144,10 @@ All visualisations are built from three official Australian Government statistic
 
 | Raw File | Content & Key Attributes | Temporal Granularity | Raw Sheet Dimensions | Period Covered | Update Frequency |
 | --- | --- | --- | --- | --- | --- |
-| `hospitalisation_injury_publication_sep2023.xlsx` (National) | Aggregated counts of cases, died-in-care cases, and bed days by cause category, road user (12 traffic categories + N/A), counterparty (10 + N/A), age group (7 bands + unknown), sex, and ABS remoteness area. | Monthly | 117,919 rows × 13 columns *(86,140 Traffic rows)* `[CONFIRM IN KNIME]` | 2011–2021 | Periodic (September 2023 series; superseded for 2017+ by Data Hub) |
-| `state-and-territory-hospitalisation-injury-publication-sep2023.xlsx` (State & Territory) | Hospitalisations and bed days across 8 jurisdictions (NSW, VIC, QLD, SA, WA, TAS, NT, ACT) arranged in 5 tabular blocks (total, road user, age, sex, remoteness). | 6-monthly (Jan–Jun, Jul–Dec) | 1,373 rows × 38 columns across 5 blocks `[CONFIRM IN KNIME]` | 2011–2021 | As above |
-| `First-Nations-hospitalised-injuries-2023.xlsx` *(Explored; not visualised)* | Hospitalisations and bed days for First Nations and non-Indigenous Australians across 5 blocks. | 6-monthly | 353 rows × 39 columns across 5 blocks `[CONFIRM IN KNIME]` | 2011–2021 | As above |
-| `310104.xlsx` (ABS Table 4 Population) | Quarterly Estimated Resident Population by state/territory and Australia; filtered to 30 June each year (2011–2021). | Quarterly (used annually at 30 June) | `[DEFERRED — KNIME: confirm exact row/column count and national series vs. 8-state sum]` | 2011–2021 | Quarterly |
+| `hospitalisation_injury_publication_sep2023.xlsx` (National) | Aggregated counts of cases, died-in-care cases, and bed days by cause category, road user (12 traffic categories + N/A), counterparty (10 + N/A), age group (7 bands + unknown), sex, and ABS remoteness area. | Monthly | 117,919 rows × 13 columns *(86,140 Traffic rows; 31,779 non-traffic/other excluded)* | 2011–2021 | Periodic (September 2023 series; superseded for 2017+ by Data Hub) |
+| `state-and-territory-hospitalisation-injury-publication-2023.xlsx` (State & Territory) | Hospitalisations and bed days across 8 jurisdictions (NSW, VIC, QLD, SA, WA, TAS, NT, ACT) arranged in 5 tabular blocks (`ST_total`: 176 × 6 active; plus 4 out-of-scope sub-blocks: road user 1,371 × 7, age 1,232 × 7, counterparty 704 × 7, sex 352 × 7). | 6-monthly (Jan–Jun, Jul–Dec) | 5 blocks on `raw` sheet *(active `ST_total`: 176 rows × 6 columns → 88 state-year rows)* | 2011–2021 | As above |
+| `First-Nations-hospitalised-injuries-2023.xlsx` *(Explored; out of scope)* | Hospitalisations and bed days for First Nations and non-Indigenous Australians across 5 blocks (`FN_age_a`/`FN_age_b` 264 × 7 verified duplicate, road user 351 × 7, remoteness 132 × 7, counterparty 176 × 7). | 6-monthly | 5 blocks on `raw` sheet *(inspected in KNIME; excluded from website)* | 2011–2021 | As above |
+| `310104.xlsx` (ABS Table 4 Population) | Quarterly Estimated Resident Population by state/territory and Australia (`Data1` sheet); filtered to 30 June each year (2011–2021). National denominator uses the official ABS `Australia` series (including Other Territories) rather than an 8-state sum. | Quarterly (used annually at 30 June) | 180 rows × 28 columns *(filtered to 11 national rows and 88 unpivoted state-year rows)* | 2011–2021 | Quarterly |
 | `external_deaths_2021.csv` (Transcribed from BITRE 2022, Table 1.2) | 2021 road deaths total and vulnerable road-user breakdown (Pedestrians, Motorcyclists, Cyclists). | Annual (2021) | 4 rows × 5 columns | 2021 | Annual publication |
 
 *Unit of observation:* A row in the Bureau's raw Excel sheets represents an aggregated count for a combination of categorical attributes, not an individual patient. The underlying clinical unit is a **hospital separation** (an episode of admitted patient care ending in discharge, transfer, or death). One person admitted twice counts as two separations.
@@ -197,30 +195,154 @@ Auditing the raw workbooks, the September 2023 Data Dictionary, and the Australi
 
 ### 2.2 Data Processing and Analysis
 
-> **`[DEFERRED — KNIME WORKFLOW CLEANUP IN PROGRESS]`**
->
-> *This section is intentionally deferred until `knime/gicungdc_Hospitalised_Injuries.knwf` is cleaned, annotated, and verified end-to-end. Once finalised, populate the four subsections below:*
->
-> 1. **Key Attributes and Data Types Table:** Classify every raw and derived attribute (nominal categorical, ordinal, interval, ratio/quantitative) and verify exact lookup mappings (`road_user_groups.csv`: 12 → 5; `counterparty_groups.csv`: 10 → 6).
-> 2. **Data Cleaning, Transformation, and Joining Log:**
->    - Handling missing values (blank `Died_cases` → 0; bed-days-only rows with blank case count; `n.p.` preserved as missing; `"Missing"` remoteness → `"Other or unknown"`).
->    - Duplicate check verification on the national raw sheet.
->    - Filtering (`Cause = Traffic`), 5-block state sheet extraction, month-name → `month_num`, half-year → calendar year aggregation, 2017–2019 monthly baseline min/max/mean, `index_2011`, `yoy_change_pct`, `rate_per_100k`, and `is_break_year` / `series_break_flag` generation.
->    - ABS Table 4 30 June population join (explicitly confirming national population basis and row count) and reconciliation checks against BITRE summary tables T1–T4.
-> 3. **Annotated KNIME Workflow Screenshot (`[INSERT FIGURE 2.1]`):** High-resolution annotated screenshot of the cleaned `gicungdc_Hospitalised_Injuries.knwf` pipeline showing input readers, cleaning/joining metanodes, EDA branch, and the 16 CSV Writers.
-> 4. **Submission Bundle Verification:** Confirm `.knwf` filename and internal workflow name both include `gicungdc` and bundle all raw workbooks, ABS Table 4, and `external_deaths_2021` inside the archive.
+All data ingestion, cleaning, transformation, population joining, quality-assurance reconciliation, and exploratory analysis were implemented in a single, self-contained KNIME Analytics Platform 5.12.1 workflow (`knime/gicungdc_Hospitalised_Injuries.knwf`, **247 executed nodes**).
+
+#### Key Attributes and Data Types
+
+| Attribute | Source / Stage | Data Type | Domain / Units & Role in Pipeline |
+| --- | --- | --- | --- |
+| `Cause of injury` | BITRE National raw (`#12`) | Nominal categorical | 6 injury-cause classes; filtered to `"Traffic"` only (`#18`). |
+| `Road user` / `road_user_group` | BITRE raw (`#12`) → Lookup (`#166`, `#167`) | Nominal categorical | 12 raw traffic road-user roles mapped to 5 plain-language groups (`Car occupants`, `Motorcyclists`, `Cyclists`, `Pedestrians`, `Other road users`). |
+| `Counterparty` / `counterparty_group` | BITRE raw (`#12`) → Lookup (`#168`, `#169`) | Nominal categorical | 10 raw ICD-10-AM crash-partner classes mapped to 6 plain-language groups. |
+| `Sex` | BITRE raw (`#12`) → Rule (`#28`) | Nominal categorical | `Male`, `Female`, `Other or unknown` (supporting breakdown `national_by_road_user_sex.csv`). |
+| `state_code` / `state_name` | BITRE State raw (`#7`) → Lookup (`#179`, `#180`) | Nominal categorical | 8 Australian jurisdictions (`NSW`, `VIC`, `QLD`, `SA`, `WA`, `TAS`, `NT`, `ACT`) paired with full names for Chapter 4 (`C9`, `C10`). |
+| `series_break_flag`, `is_break_year`, `series_break_note` | Derived Rules (`#157`–`#159`) | Nominal categorical (boolean / text) | Flags Victoria (`≥ 2012`; break start `2012`) and New South Wales (`≥ 2017`; break start `2017`) admission-policy breaks. |
+| `Age group` / `age_order` | BITRE raw (`#12`) → Rules (`#27`, `#29`) | Ordinal | 7 unequal-width bands (`0-7` = 1 to `75+` = 7) plus `Unknown` = 8 for deterministic heatmap ordering (`C4`). |
+| `ABS remoteness area` / `remoteness` | BITRE raw (`#12`) → Rule (`#26`) | Ordinal (with unknown) | Ordered urban-to-remote tiers (`Major Cities`, `Regional`, `Remote`) plus `Other or unknown` (`C8`). |
+| `Calendar year` / `calendar_year` | BITRE raw & ABS (`#12`, `#7`, `#133`) | Interval | Discrete calendar years `2011–2021` (separation year); serves as primary temporal axis (`C1`–`C4`, `C9`). |
+| `Month` / `month_num` / `year_month` | BITRE raw → Lookup & Formula (`#23`–`#25`) | Ordinal / Interval | Month names mapped to `1–12` and composite integer `YYYYMM` (`201101–202112`) for monthly sorting (`C5`). |
+| `Count of cases`, `Died_cases`, `Hospitalisations` (`cases`) | BITRE raw (`#12`, `#7`) | Ratio (quantitative) | Non-negative counts of hospital separations; `Hospitalisations = Count of cases − Died_cases` verified at `#21`–`#22`. |
+| `Bed days` / `bed_days_per_case` | BITRE raw → Formula (`#117`) | Ratio (quantitative) | Total admitted bed days and mean stay length (`bed_days / hospitalisations`); retained in CSVs, excluded from trend charts due to 2015–16 coding break. |
+| `population` | ABS Table 4 (`310104.xlsx`, `#129`–`#139`) | Ratio (quantitative) | 30 June Estimated Resident Population (persons) for Australia (`22.34M–25.69M`) and 8 jurisdictions (`231k–8.11M`). |
+| `rate_per_100k` | Derived Formula (`#142`, `#162`) | Ratio (quantitative) | Crude annual hospitalisations per 100,000 population: `(hospitalisations / population) × 100,000` (`C2`, `C9`, `C10`). |
+| `index_2011` | Derived Formula (`#56`, `#182`) | Ratio (index) | Indexed growth relative to 2011 baseline: `(hospitalisations / baseline_2011) × 100` (`2011 = 100`; `C3`). |
+| `yoy_change_*`, `yoy_change_pct_*`, `share_*_pct`, `change_2020_vs_2019_pct` | Derived Formulas (`#47`–`#51`, `#79`, `#181`, `#195`, `#199`, `#210`, `#220`, `#227`) | Ratio / Percentage | Year-on-year absolute/percentage changes, within-group shares (0–100%), and 2020-vs.-2019 monthly percentage shifts. |
+| `baseline_min`, `baseline_max`, `baseline_mean`, `value_2019`, `value_2020` | Derived GroupBy (`#214`–`#239`) | Ratio (quantitative) | 2017–2019 monthly usual-range envelope and 2019/2020 monthly comparisons for `C5`. |
+| `deaths` | External Table Creator (`#225`) | Ratio (quantitative) | BITRE 2021 road crash deaths (`1,123` total; `132` pedestrians, `235` motorcyclists, `40` cyclists) for hero context. |
+
+#### Plain-Language Taxonomy Mappings (`Stage 2B`)
+
+To reduce visual clutter and uphold Safe Outputs non-disclosure across sparse cells, `Table Creator` and `Value Lookup` nodes (`#166`–`#169`) map raw ICD-10-AM categories to plain-language groups and export 2021 reference counts (`#170`–`#178`):
+
+* **`road_user_groups.csv` (12 raw categories → 5 groups; 2021 total = 39,505):**
+  * **Car occupants (18,539):** Car driver (`13,327`), Car passenger (`4,495`), Car unknown position (`717`).
+  * **Motorcyclists (8,883):** Motorcyclist (`8,883`).
+  * **Cyclists (8,163):** Pedal cyclist (`8,163`).
+  * **Pedestrians (2,334):** Pedestrian (`2,334`).
+  * **Other road users (1,586):** Other or unknown (`601`), Heavy transport driver (`383`), Pick-up truck or van occupant (`341`), Bus occupant (`169`), Heavy transport passenger (`56`), Heavy transport unknown position (`36`).
+* **`counterparty_groups.csv` (10 raw categories → 6 groups; 2021 total = 39,505):**
+  * **Car, pick-up truck or van (16,192):** Car, pick-up truck or van (`16,192`).
+  * **No other vehicle, person or object (10,728):** Non-collision transport accident (`10,728`).
+  * **Fixed or stationary object (5,596):** Fixed or stationary object (`5,596`).
+  * **Other or unspecified (4,737):** Other and unspecified transport accidents (`4,644`), Other non-motor vehicle (`64`), Train (`29`).
+  * **Cyclist, motorbike, pedestrian or animal (1,232):** Pedestrian or animal (`481`), Pedal cycle (`451`), 2- or 3-wheeled motor vehicle (`300`).
+  * **Heavy vehicle or bus (1,020):** Heavy transport vehicle or bus (`1,020`).
+
+#### Data Cleaning, Transformation, and Joining Log
+
+1. **Data Filtering & Scope Control:**
+   * **National traffic scope (`#12` → `#18`):** Reading `hospitalisation_injury_publication_sep2023.xlsx` (`raw` sheet) imports **117,919 rows × 13 columns**. Filtering to `Cause of injury = "Traffic"` retains **86,140 rows** and removes **31,779** non-traffic, unknown-traffic, other-transport, other-trauma, and medical rows to match official BITRE road-crash publications.
+   * **Multi-block state & First Nations workbooks (`#2`–`#11`):** Both workbooks arrange five independent tables horizontally on a single `raw` sheet. Separate `Excel Reader` nodes extract each block cleanly by cell range. Only `ST_total` (`#7`, 176 half-yearly rows) feeds the active Chapter 4 pipeline; the 4 unused state demographic sub-blocks (`ST_road_user`, `ST_sex`, `ST_age`, `ST_counterparty`), all 5 First Nations blocks (excluded on AIATSIS ethical grounds), and 3 early un-grouped prototype export branches (`superseded_*`) are preserved in clearly labelled grey **Out of Scope** boxes for auditability.
+
+2. **Handling Missing Values & Label Standardisation:**
+   * **Integer imputation (`#20`):** In the 86,140 Traffic rows, `Died_cases` is blank in **84,142 rows (97.7%)** (meaning zero deaths in that cell) and `Count of cases` is blank in **4,578 rows (5.31%)** (bed-days-only carryover separations where `Bed days ≥ 1` and `Hospitalisations = 0`). The *Missing Value* node imputes blanks in those two integer columns to `0`.
+   * **Identity verification (`#21`–`#22`):** A *Math Formula* computes `hosp_check = Count of cases − Died_cases` and a *Rule Engine* (`check_flag`) verifies exact agreement with BITRE's `Hospitalisations` across all 86,140 rows (`413,013` total cases − `2,129` died in care = `410,884` hospitalisations, zero mismatches).
+   * **Suppression preservation (`#14`–`#17`):** In out-of-scope First Nations and state sub-tables, *String to Number* converts numeric strings to integers while explicitly leaving suppressed `"n.p."` cells as missing values rather than imputing zero.
+   * **Categorical standardisation (`#26`–`#28`):** Three *Rule Engine* nodes standardise inconsistent missing labels across the national table: `ABS remoteness area = "Missing"` (**6,645 rows**) → `"Other or unknown"`; `Age group = "Missing"` (**1 row**) → `"Unknown"`; `Sex = "intersex or indeterminate or missing"` (**15 rows**) → `"Other or unknown"`. In the state table, *String Manipulation* (`#77`) uppercases jurisdiction codes (`NSW`, `VIC`, `QLD`, `SA`, `WA`, `TAS`, `NT`, `ACT`) for reliable joining.
+
+3. **Duplicate Verification:**
+   * **National raw sheet (`#240`):** A *Duplicate Row Filter* placed inline between `#28` and Master Hub `#29` evaluates the 7-column composite key (`Calendar year`, `Month`, `ABS remoteness area`, `Age group`, `Sex`, `Road user`, `Counterparty`). Input and output counts are both **86,140 rows**, formally verifying **0 duplicate records**.
+   * **First Nations inspection (`#13`):** A *Table Difference Finder* confirmed that the two age blocks (`FN_age_a` and `FN_age_b`, 264 rows each) in the First Nations workbook contained identical data.
+
+4. **Normalisation, Transformation, and Derived Variables:**
+   * **Temporal & ordinal keys (`#23`–`#25`, `#29`):** A `Table Creator` + `Value Lookup` converts month names (`January`–`December`) into `month_num` (`1–12`), `Math Formula` `#25` derives `year_month = Calendar year × 100 + month_num`, and `Rule Engine` `#29` assigns `age_order` (`1–8`) to create **Master Cleaned Hub `#29`** (86,140 rows × 18 columns).
+   * **Half-year to annual aggregation (`#146`):** State `ST_total` half-yearly records (176 rows) are summed by `(year, state)` into **88 state-year rows** (`8 jurisdictions × 11 years`).
+   * **Headline & trend metrics (`#45`–`#57`, `#117`, `#181`–`#188`):** Two `Lag Column` nodes (`lag = 1`) and `Math Formula` nodes compute YoY absolute and percentage changes for hospitalisations and bed days, `bed_days_per_case`, and `index_2011` (`value / baseline_2011 × 100`) at both national and road-user-group levels.
+   * **2020 lockdown baseline (`#214`–`#239`):** Two parallel branches (one grouped by the 5 road-user groups, one aggregated across `"All road users"` via `Constant Value Column Appender` `#236`) compute 2017–2019 monthly `baseline_mean`, `baseline_min`, and `baseline_max`, join 2019 and 2020 monthly totals, calculate `change_2020_vs_2019_pct`, and concatenate/sort into 72 rows (`12 months × 6 groups`) for `C5`.
+   * **Series-break metadata (`#157`–`#159`):** Three *Rule Engine* nodes attach `series_break_flag`, `is_break_year` (true for `VIC 2012` and `NSW 2017`), and human-readable `series_break_note` labels directly into `state_by_year_rates.csv`.
+
+5. **Dataset Joining & Reconciliation Checks:**
+   * **ABS Table 4 ERP extraction & join (`#129`–`#144`, `#160`–`#165`):** `Excel Reader` `#129` ingests `310104.xlsx` (`Data1`, **180 quarterly rows × 28 columns**). `Date&Time Part Extractor` `#133` extracts year and month *(note: KNIME parses `"Jun-2011"` as `2011-06-01`, whereas the official ABS reference date is 30 June)*. `Row Filter` `#132` retains June quarters for `2011–2021` (**11 rows**), exporting `national_population.csv` (`11 × 2`, using the official ABS `Australia` series including Other Territories—e.g., `25,685,412` in 2021 vs. `25,680,562` for the 8-state sum) and unpivoting (`#134`) across 8 jurisdictions into `state_population.csv` (`88 × 3`). `Joiner` nodes `#141` and `#161` join these denominators to compute national and state `rate_per_100k` (`#142`, `#162`).
+   * **Reconciliation against BITRE summary tables (`#19`, `#30`–`#44`, `#147`–`#156`):** Five dedicated QA branches cross-check cleaned raw aggregations against BITRE's official published summary sheets—National `T1` (annual total), `T2` (road user), `T3` (age group), `T4` (remoteness), and State `T1` (`Table Difference Finder` `#147`: `0` differing rows; national-vs.-state sum check `#156`). All discrepancy checks verify **zero difference**, confirming that no records were lost or distorted during processing.
+
+#### Annotated KNIME Workflow Architecture
+
+The finalised workflow is organised into **12 colour-coded horizontal swimlanes** (left-to-right data flow, curved connections enabled, all **247 / 247 nodes** annotated and `EXECUTED`):
+
+* **Band 1:** *Stage 1A — ABS Population Extraction* (11 nodes) and *Chapter 4 — State & Territory Rates, T1 Reconciliation & EDA* (28 nodes).
+* **Band 2:** *Stage 1B & 2A — National Ingestion, Cleaning, Duplicate QA & Raw EDA* (15 nodes) and *Chapter 1 — National Headline Totals, YoY, Crude Rates, External Deaths & EDA* (22 nodes).
+* **Band 3:** *Stage 2B — Taxonomy Mapping & Lookup Exports* (12 nodes), *Chapter 3 — Crash-Partner Flows & Remoteness* (16 nodes), *Quality Assurance — National T1–T4 Reconciliation* (16 nodes), *Chapter 2 — Road-User Trends, Age, 2020 Anomaly & EDA* (57 nodes), and *Supporting Analytical Tables* (29 nodes, 4 active reference CSVs).
+* **Band 4 (Muted Grey):** *Out of Scope — Explored Datasets Not Visualised* (18 nodes: First Nations & 4 unused state sub-blocks) and *Out of Scope (Superseded) — Early Un-Grouped Prototype Exports* (24 nodes: 3 `superseded_*` CSV writers).
+
+`[INSERT FIGURE 2.1: High-resolution screenshot of the finalised, colour-coded KNIME workflow (gicungdc_Hospitalised_Injuries.knwf) showing all 12 annotated swimlanes, Master Hub #29, Grouped Hub #169, QA reconciliation checks, EDA branches, and the 16 active CSV Writers.]`
+
+#### Submission Bundle Verification
+
+* **Naming & embedded data:** Both the archive filename (`gicungdc_Hospitalised_Injuries.knwf`) and internal workflow root folder (`gicungdc_Hospitalised_Injuries/`) include the team name `gicungdc`. All 5 raw input files (`hospitalisation_injury_publication_sep2023.xlsx`, `state-and-territory-hospitalisation-injury-publication-2023.xlsx`, `First-Nations-hospitalised-injuries-2023.xlsx`, `310104.xlsx`, and the September 2023 Data Dictionary PDF) plus all output CSVs are embedded under `data/`.
+* **Execution & parity verification:** Automated archive validation confirmed ZIP CRC integrity (`1,425` entries), `247 / 247` nodes in `EXECUTED` state, and **100% content parity** between all 16 active CSV Writers in `data/output/` and the live website datasets in `assets/data/processed/`.
 
 ---
 
 ### 2.3 Data Exploration
 
-> **`[DEFERRED — KNIME WORKFLOW CLEANUP IN PROGRESS]`**
->
-> *This section is intentionally deferred until exploratory nodes in KNIME are cleaned and exported. Once finalised, populate:*
->
-> 1. **Summary Statistics Tables (`[INSERT FIGURE 2.2]`):** Screenshots/tables from KNIME's *Statistics* node covering national counts, rates, road-user totals, age bands, and state distributions.
-> 2. **Exploratory Visualisations (`[INSERT FIGURES 2.3–2.5]`):** Screenshots of early EDA plots (e.g., histogram of row counts demonstrating sparse 1–2 case rows, exploratory multi-line trends by road user, month × road-user 2020 anomaly check, and state rate vs. count scatter/bar comparisons).
-> 3. **Initial Observations & Analytical Challenges:** Narrative connecting the early EDA discoveries directly to why the team chose the **"Looking Past the Headlines"** framing, plus challenges encountered during exploration (unequal age bands, `n.p.` cells, bed-days 2015–16 jump, Victoria/NSW breaks, and small Remote counts).
+Exploratory data analysis (EDA) was conducted directly inside KNIME using three *Statistics* nodes (`#241`, `#242`, `#254`) and four exploratory visualisations (`Histogram` `#243`, `Line Plot` `#244` → `Image View` `#251`, `Line Plot` `#249` → `Image View` `#253`, and `Scatter Plot` `#245` styled with `Color Palette Designer` `#248`).
+
+#### Summary Statistics (`KNIME Statistics Nodes #241, #242 & #254`)
+
+| Dataset & Node | Attribute | Rows (*n*) | Minimum | Median | Mean | Maximum | Std. Dev. |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Cleaned Raw National** (`#241`, off `#29`) | `Hospitalisations` (per row) | 86,140 | 0 | 2.0 | 4.77 | 121 | 8.92 |
+| **Cleaned Raw National** (`#241`, off `#29`) | `Bed days` (per row) | 86,140 | 1 | 6.0 | 23.44 | 1,095 | 47.13 |
+| **Cleaned Raw National** (`#241`, off `#29`) | `Count of cases` (per row) | 86,140 | 0 | 2.0 | 4.79 | 121 | 8.94 |
+| **Cleaned Raw National** (`#241`, off `#29`) | `Died_cases` (per row) | 86,140 | 0 | 0.0 | 0.02 | 4 | 0.17 |
+| **National Annual** (`#242`, off `#144`) | `hospitalisations` | 11 | 34,024 | 37,966 | 37,353.1 | 39,866 | 2,322.7 |
+| **National Annual** (`#242`, off `#144`) | `bed_days` | 11 | 144,160 | 187,793 | 183,535.5 | 219,157 | 28,729.1 |
+| **National Annual** (`#242`, off `#144`) | `bed_days_per_case` | 11 | 4.06 | 4.95 | 4.89 | 5.62 | 0.50 |
+| **National Annual** (`#242`, off `#144`) | `population` (30 June ERP) | 11 | 22,340,024 | 24,190,907 | 24,173,594 | 25,685,412 | 1,172,814 |
+| **National Annual** (`#242`, off `#144`) | `rate_per_100k` | 11 | 148.02 | 153.80 | 154.47 | 161.06 | 4.36 |
+| **National Annual** (`#242`, off `#144`) | `yoy_change_pct_hosp` | 10 | −4.77% | +1.22% | +1.54% | +5.07% | 2.85% |
+| **State × Year Rates** (`#254`, off `#164`) | `cases` (per state-year) | 88 | 456 | 2,842.5 | 4,582.9 | 11,474 | 4,131.4 |
+| **State × Year Rates** (`#254`, off `#164`) | `bed_days` (per state-year) | 88 | 2,026 | 14,429.5 | 22,387.4 | 67,778 | 20,679.6 |
+| **State × Year Rates** (`#254`, off `#164`) | `rate_per_100k` (per state-year) | 88 | 96.39 *(TAS 2011)* | 146.13 | 161.65 | 336.71 *(NT 2018)* | 47.00 |
+
+`[INSERT FIGURE 2.2: Screenshots of KNIME Statistics node outputs — #241 (cleaned national raw table), #242 (national annual derived metrics), and #254 (state-by-year rates across 88 jurisdiction-years).]`
+
+#### Exploratory Visualisations in KNIME
+
+1. **Row-Level Sparsity Check (`Histogram #243`):**
+   Plotting `Hospitalisations` across all 86,140 cleaned traffic rows revealed an extreme right-skewed distribution (mean `4.77`, median `2`, max `121`): **41.1%** of rows (`35,392`) represent a single hospitalisation, **62.0%** (`53,393`) have `≤ 2` cases, **79.3%** (`68,298`) have `≤ 5` cases, and **5.69%** (`4,899`) have `0` hospitalisations (the 4,578 bed-days-only carryover rows plus 321 rows where all admitted cases died in hospital). This finding directly motivated grouping raw categories into 5 road-user and 6 counterparty groups to prevent noisy micro-cell displays and uphold Safe Outputs privacy standards.
+
+   `[INSERT FIGURE 2.3: KNIME Histogram (#243) — "Distribution of Hospitalisations per Raw Row (2011–2021, Traffic Injuries)", illustrating the heavy concentration of 1–2 case rows and long right tail.]`
+
+2. **Diverging Travel-Mode Trajectories (`Pivot #250` → `Line Plot #244` → `Image View #251`):**
+   While national counts rose `+16.1%` (`34,033` → `39,505`), indexing each road-user group to `2011 = 100` immediately exposed stark internal divergence: **Cyclists** surged to `151.4` (`+51.4%`, `5,391` → `8,163`, expanding from `15.8%` to `20.7%` of all injuries), **Motorcyclists** rose to `117.4` (`+17.4%`, `7,565` → `8,883`), **Car occupants** rose modestly to `111.1` (`+11.1%`, `16,690` → `18,539`), **Other road users** stayed nearly flat at `97.1` (`−2.9%`, `1,633` → `1,586`), and **Pedestrians** fell to `84.7` (`−15.3%`, `2,754` → `2,334`).
+
+   `[INSERT FIGURE 2.4: KNIME Line Plot (#244 / Image View #251) — "Hospitalised Injuries by Road-User Group, Indexed (2011 = 100)", showing Cyclists pulling sharply ahead while Pedestrians declined.]`
+
+3. **2020 Monthly Lockdown Anomaly (`Row Filter #252` → `Line Plot #249` → `Image View #253`):**
+   Annual totals showed only a moderate `−4.8%` national dip in 2020 (`39,866` → `37,966`), masking dramatic within-year volatility. Plotting monthly 2020 totals against the 2017–2019 `min`–`max` range and `mean` for *All road users* revealed a sharp trough in **April 2020** (`2,357` cases vs. usual range `3,364–3,488`, `−32.4%` vs. April 2019), followed by a mid-year rebound. Checking the grouped monthly table (`national_monthly_2020_baseline.csv`) then uncovered the striking mode split behind that dip: in April 2020, **Pedestrians** plunged `−59.8%` (`106` vs. `227–264`), **Car occupants** dropped `−45.9%` (`879` vs. `1,590–1,624`), and **Motorcyclists** fell `−37.5%` (`503` vs. `778–843`), whereas **Cyclists** *climbed* `+15.9%` (`773` vs. `619–668`).
+
+   `[INSERT FIGURE 2.5: KNIME Line Plot (#249 / Image View #253) — "Monthly Hospitalisations in 2020 vs. 2017–2019 Usual Range (All Road Users)", highlighting the abrupt April 2020 lockdown drop below the 3-year envelope.]`
+
+4. **Jurisdictional Volume vs. Per-Capita Rate Reversal (`Color Palette #248` → `Row Filter #246` → `Scatter Plot #245`):**
+   Plotting 2021 state hospitalisations (`cases`) against `rate_per_100k` colour-coded by `state_code` immediately exposed why raw counts distort geographic risk. The **Northern Territory** recorded the fewest cases (`710`) yet by far the highest crude rate (`286.1` per 100,000), sitting as a prominent right-hand outlier; conversely, **New South Wales** (`9,003` cases) sat near the top for volume yet had Australia's lowest crude rate (`111.2`), while **Victoria** (`11,130`, `170.0`) and **Queensland** (`10,447`, `200.3`) combined high volume with elevated rates.
+
+   `[INSERT FIGURE 2.6: KNIME Scatter Plot (#245) — "State & Territory Hospitalisations vs. Crude Rate per 100,000 (2021)", illustrating the Northern Territory high-rate/low-volume outlier versus New South Wales high-volume/low-rate position.]`
+
+#### Initial Observations & Analytical Challenges
+
+These exploratory findings directly shaped our **"Looking Past the Headlines"** narrative structure:
+* **Headline counts vs. rates (Chapter 1):** National raw counts increased `+16.1%` (`34,033` → `39,505`), but pairing them with ABS ERP showed a nearly flat crude rate (`152.3` → `153.8`, `+1.0%`, SD `4.36` across 11 years), proving population growth (`+15.0%`) accounted for nearly all of the headline rise.
+* **Hidden demographic & mode shifts (Chapter 2):** Beneath the flat overall rate, cycling injuries climbed `+51.4%`, older Australians (`65+`) expanded from `11.4%` (`3,874`) to `13.9%` (`5,476`) of all hospitalisations, and 2020 lockdowns redistributed injuries rather than simply eliminating them.
+* **Non-collision dominance & remoteness gradient (Chapter 3):** Aggregating the 5 × 6 counterparty matrix revealed that over one-quarter (`27.2%`, `10,728`) of 2021 injuries involved *no other vehicle, person, or object*—concentrated among cyclists (`45.4%`) and motorcyclists (`42.3%`)—while single-vehicle crashes among car occupants jumped sevenfold from **Major Cities (`8.3%`, 986 / 11,889)** to **Regional (`24.6%`, 1,420 / 5,784)** and **Remote (`57.3%`, 345 / 602)** areas.
+* **State reversal (Chapter 4):** Volume-only views spotlight Victoria, Queensland, and New South Wales (`77.4%` of 2021 state-assigned cases) while obscuring the Northern Territory's `2.6×` higher per-capita burden relative to New South Wales.
+
+**Key Analytical Challenges Encountered:**
+1. **Bed-days coding discontinuity (2015–16):** Summary statistics (`#242`) immediately flagged an abrupt jump in `bed_days_per_case` from `4.06` (2014) to `4.94` (2015) and `5.62` (2016) due to ICD-10-AM 9th edition rehabilitation changes; we therefore excluded bed days from longitudinal charts while keeping them in downloadable CSVs.
+2. **State admission-policy breaks:** Victoria (2012) and New South Wales (2017) breaks visibly shifted both state and national curves; rather than smoothing or hiding them, we engineered explicit break flags (`#157`–`#159`) rendered as dashed rules (`C1`–`C3`) and `"break"` badges (`C9`).
+3. **Unequal age bands:** The seven BITRE age bands span widths from 8 years (`0-7`) to 25 years (`40-64`), ruling out direct cross-band bar-height comparisons and steering `C4` toward a row-by-year share heatmap with an explicit caveat.
+4. **Small counts & `n.p.` suppressions:** Sparse cells in Remote car occupants (`n = 602` in 2021) required printing sample sizes directly on axis labels (`C8`), while widespread `n.p.` suppressions—together with AIATSIS ethical governance requirements—reinforced keeping the First Nations dataset out of scope.
+5. **State-vs.-national sum gap:** Reconciling `ST_total` against national totals confirmed that jurisdiction counts sum to `39,035` in 2021 (`470` fewer than the `39,505` national total) because patients with unrecorded or offshore/migratory usual residence are excluded from state tables; this caveat is disclosed in Chapter 4 and `about-data.html`.
 
 ---
 
@@ -717,7 +839,7 @@ licence terms are available from http://creativecommons.org/licenses/by/3.0/au/l
 - Appendix A: Paste the official Swinburne / COS30045 Generative AI declaration template.
 
 #### 2. Visual Figures & Screenshots to Create (`[INSERT FIGURE]`)
-- **Figures 2.1–2.5** *(deferred with §2.2–2.3)*: Annotated KNIME workflow screenshot, Statistics node summary tables, and 2–3 KNIME EDA plots.
+- **Figures 2.1–2.6:** Annotated KNIME workflow screenshot (`Figure 2.1`), KNIME *Statistics* node tables (`Figure 2.2`: `#241`, `#242`, `#254`), and the four titled KNIME EDA plots (`Figure 2.3`: Histogram `#243`; `Figure 2.4`: Road-User Index Line Plot `#244`/`#251`; `Figure 2.5`: 2020 Monthly Anomaly Line Plot `#249`/`#253`; `Figure 2.6`: 2021 State Scatter Plot `#245`).
 - **Figures 3.1–3.2:** Wireframes (Figma / Miro / PowerPoint) for Introduction, Chapter Workspace (desktop + mobile), and About the Data; plus visual storyboard diagram.
 - **Figures 3.3–3.11:** Sketches and/or annotated screenshots of C1–C10 plus one annotated chart-card anatomy callout.
 - **Figures 4.1–4.3:** Before-and-after iteration screenshots (old layout vs. new sidebar/narrative; normal card vs. Expand modal; mobile scroll cue).
