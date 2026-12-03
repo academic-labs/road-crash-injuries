@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2. Who is getting hurt? Road crash injuries in Australia</title>
-  <meta name="description" content="Who is hospitalised after road crashes in Australia, and how has that changed since 2011?">
+  <meta name="description" content="Behind Australia’s flat national road injury rate, cyclist and older-adult hospitalisations climbed sharply while pedestrian cases fell.">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/charts.css">
   <script type="module" src="assets/js/main.js"></script>
@@ -21,10 +21,10 @@
           <summary>Menu</summary>
           <ul>
             <li><a href="index.html">Introduction</a></li>
-            <li><a href="chapter-1.html">1. The hidden toll</a></li>
+            <li><a href="chapter-1.html">1. Is it getting worse?</a></li>
             <li><a href="chapter-2.html" aria-current="page">2. Who is getting hurt?</a></li>
-            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
-            <li><a href="chapter-4.html">4. Where you live</a></li>
+            <li><a href="chapter-3.html">3. How do crashes happen?</a></li>
+            <li><a href="chapter-4.html">4. Where does it hit hardest?</a></li>
             <li><a href="about-data.html">About the data</a></li>
           </ul>
         </details>
@@ -37,12 +37,11 @@
     <div class="container">
       <div class="page-intro">
         <h1>Who is getting hurt?</h1>
-        <p class="takeaway">Behind the flat national rate, the mix of people injured on Australian roads shifted.
-          In 2021, people walking, cycling or riding a motorbike made up
-          <span data-stat="vulnerable_hosp_share_2021" data-format="decimal0">n/a</span>% of hospitalisations
-          (compared with <span data-stat="vulnerable_deaths_share_2021" data-format="decimal0">n/a</span>% of deaths).
-          Since 2011, cyclist hospitalisations jumped <span data-stat="cyclists_change_pct" data-format="decimal0">n/a</span>%
-          while pedestrian cases fell <span data-stat="pedestrians_change_pct" data-format="abs0">n/a</span>%.</p>
+        <p class="takeaway">A steady national rate makes it easy to assume the same kinds of people are being injured year
+          after year. Once you separate the numbers by how people travel and how old they are, that illusion disappears:
+          people outside cars make up nearly half of all hospital admissions (<span data-stat="vulnerable_hosp_share_2021" data-format="decimal0">n/a</span>%,
+          compared with <span data-stat="vulnerable_deaths_share_2021" data-format="decimal0">n/a</span>% of road deaths),
+          and across the decade different groups pulled in completely opposite directions.</p>
       </div>
 
       <div class="chapter-workspace">
@@ -55,21 +54,21 @@
           <section class="story-takeaways" aria-labelledby="takeaway-heading">
             <h2 id="takeaway-heading">Key takeaways</h2>
             <ul class="prose">
-              <li><strong>Two-wheel trauma grew fastest:</strong> Cyclist hospitalisations surged +<span data-stat="cyclists_change_pct" data-format="decimal1">n/a</span>% and motorcyclists rose +<span data-stat="motorcyclists_change_pct" data-format="decimal1">n/a</span>% between 2011 and 2021, while pedestrian admissions fell <span data-stat="pedestrians_change_pct" data-format="abs1">n/a</span>%.</li>
-              <li><strong>Older Australians represent a larger share:</strong> People aged 65 and over rose from <span data-stat="age65plus_share_2011" data-format="decimal1">n/a</span>% of cases in 2011 to <span data-stat="age65plus_share_2021" data-format="decimal1">n/a</span>% in 2021—and doubled as a share of injured cyclists (<span data-stat="cyclists65plus_share_2011" data-format="decimal1">n/a</span>% to <span data-stat="cyclists65plus_share_2021" data-format="decimal1">n/a</span>%).</li>
-              <li><strong>2020 hit each group differently:</strong> During April 2020 lockdowns, overall injuries dropped <span data-stat="apr2020_change_all_pct" data-format="abs1">n/a</span>% and pedestrian cases plunged <span data-stat="apr2020_change_pedestrians_pct" data-format="abs1">n/a</span>% on April 2019, yet cycling injuries rose +<span data-stat="apr2020_change_cyclists_pct" data-format="decimal1">n/a</span>% and stayed above typical ranges across most of the year.</li>
+              <li><strong>Two-wheel trauma grew fastest while pedestrian admissions fell:</strong> Between 2011 and 2021, cyclist hospitalisations surged +<span data-stat="cyclists_change_pct" data-format="decimal1">n/a</span>% and motorcyclist admissions rose +<span data-stat="motorcyclists_change_pct" data-format="decimal1">n/a</span>% (compared with +<span data-stat="car_occupants_change_pct" data-format="decimal1">n/a</span>% for car occupants), while pedestrian admissions dropped <span data-stat="pedestrians_change_pct" data-format="abs1">n/a</span>%.</li>
+              <li><strong>Hospital wards are seeing more older road users:</strong> People aged 65 and over grew from <span data-stat="age65plus_share_2011" data-format="decimal1">n/a</span>% of all road-crash patients in 2011 to <span data-stat="age65plus_share_2021" data-format="decimal1">n/a</span>% in 2021—and more than doubled their share among injured cyclists (<span data-stat="cyclists65plus_share_2011" data-format="decimal1">n/a</span>% to <span data-stat="cyclists65plus_share_2021" data-format="decimal1">n/a</span>%).</li>
+              <li><strong>Even the 2020 lockdowns split road users apart:</strong> In April 2020, when restrictions emptied city streets, overall injuries dropped <span data-stat="apr2020_change_all_pct" data-format="abs1">n/a</span>% and pedestrian cases plunged <span data-stat="apr2020_change_pedestrians_pct" data-format="abs1">n/a</span>% compared with April 2019—yet cycling injuries rose +<span data-stat="apr2020_change_cyclists_pct" data-format="decimal1">n/a</span>% and stayed above typical pre-pandemic ranges for most of the year.</li>
             </ul>
-            <p class="data-note"><strong>Reading the numbers carefully:</strong> The index chart tracks relative change (2011 = 100); switch to <strong>Counts</strong> in the sidebar to compare group sizes. Age shares reflect Australia’s ageing population as well as crash trends, and hospital records show <em>when</em> 2020 diverged rather than the cause.</p>
+            <p class="data-note"><strong>Reading the numbers carefully:</strong> The top chart defaults to an index (2011 = 100) so growth rates are easy to compare; switch to <strong>Counts</strong> in the sidebar to see how large each group actually is. Rising older-adult shares reflect Australia’s ageing population as well as crash patterns, and hospital records show <em>when</em> 2020 shifted rather than why.</p>
           </section>
 
           <aside class="chapter-bridge" aria-label="Next chapter preview">
             <p class="chapter-bridge__eyebrow">Next in the story</p>
-            <p>More cyclists and motorcyclists—and fewer pedestrians—are ending up in hospital. Because riders, drivers and walkers move in very different spaces, the next question is how these crashes actually happen.</p>
+            <p>More cyclists, motorcyclists and older Australians are ending up in hospital, while pedestrian admissions have declined. Because riders, walkers and drivers share the road in very different ways, the natural next question is how these crashes actually unfold—and whether they really look like the two-car collisions most of us picture.</p>
           </aside>
 
           <nav class="chapter-nav" aria-label="Chapter navigation">
-            <a class="button button--quiet" href="chapter-1.html">Back: The hidden toll</a>
-            <a class="button button--primary" href="chapter-3.html">Next: How do people get hurt?</a>
+            <a class="button button--quiet" href="chapter-1.html">Back: Is it getting worse?</a>
+            <a class="button button--primary" href="chapter-3.html">Next: How do crashes happen?</a>
           </nav>
         </div>
       </div>

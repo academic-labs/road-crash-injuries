@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>1. The hidden toll: road crash injuries in Australia</title>
-  <meta name="description" content="How many people are hospitalised after road crashes in Australia, and is it getting worse?">
+  <title>1. Is it getting worse? Road crash injuries in Australia</title>
+  <meta name="description" content="Hospitalisations after Australian road crashes climbed between 2011 and 2021—but did the problem actually get worse once you account for population growth?">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/charts.css">
   <script type="module" src="assets/js/main.js"></script>
@@ -21,10 +21,10 @@
           <summary>Menu</summary>
           <ul>
             <li><a href="index.html">Introduction</a></li>
-            <li><a href="chapter-1.html" aria-current="page">1. The hidden toll</a></li>
+            <li><a href="chapter-1.html" aria-current="page">1. Is it getting worse?</a></li>
             <li><a href="chapter-2.html">2. Who is getting hurt?</a></li>
-            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
-            <li><a href="chapter-4.html">4. Where you live</a></li>
+            <li><a href="chapter-3.html">3. How do crashes happen?</a></li>
+            <li><a href="chapter-4.html">4. Where does it hit hardest?</a></li>
             <li><a href="about-data.html">About the data</a></li>
           </ul>
         </details>
@@ -36,14 +36,10 @@
   <main id="main" tabindex="-1">
     <div class="container">
       <div class="page-intro">
-        <h1>The hidden toll</h1>
-        <p class="takeaway">Annual hospitalisations climbed <span data-stat="hosp_change_pct_2011_2021" data-format="decimal1">n/a</span>%
-          between 2011 and 2021—from <span data-stat="hosp_2011" data-format="integer">n/a</span> to
-          <span data-stat="hosp_2021" data-format="integer">n/a</span>—making road trauma look worse at first glance.
-          Yet Australia’s population grew <span data-stat="population_change_pct" data-format="decimal1">n/a</span>%
-          over the same decade, leaving the rate per 100,000 people virtually flat
-          (<span data-stat="rate_2011" data-format="rate1">n/a</span> to
-          <span data-stat="rate_2021" data-format="rate1">n/a</span>).</p>
+        <h1>Is it getting worse?</h1>
+        <p class="takeaway">At first glance, the headline total looks grim: thousands more Australians ended up in hospital
+          after road crashes in 2021 than a decade earlier. Yet Australia was also a much bigger country by 2021. Putting
+          raw admission counts side by side with population growth tells a very different story.</p>
       </div>
 
       <div class="chart-row" id="charts"></div>
@@ -51,15 +47,15 @@
       <section class="story-takeaways" aria-labelledby="takeaway-heading">
         <h2 id="takeaway-heading">Key takeaways</h2>
         <ul class="prose">
-          <li><strong>A vast non-fatal burden:</strong> Almost <span data-stat="hosp_2021" data-format="integer">n/a</span> Australians were hospitalised after a road crash in 2021—about <span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span> times the number killed.</li>
-          <li><strong>Population growth drives the rising count:</strong> Hospitalisations peaked at <span data-stat="hosp_peak_value" data-format="integer">n/a</span> in <span data-stat="hosp_peak_year" data-format="year">n/a</span>, up <span data-stat="hosp_change_pct_2011_2021" data-format="decimal1">n/a</span>% across the decade, while the crude rate changed by just +<span data-stat="rate_change_pct" data-format="decimal1">n/a</span>%.</li>
+          <li><strong>Hospitalisations dwarf the annual death toll:</strong> Nearly <span data-stat="hosp_2021" data-format="integer">n/a</span> Australians were admitted to hospital after a road crash in 2021—roughly <span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span> times the number who lost their lives on our roads.</li>
+          <li><strong>Population growth explains almost the entire rise in counts:</strong> Annual hospitalisations climbed <span data-stat="hosp_change_pct_2011_2021" data-format="decimal1">n/a</span>% over the decade (peaking at <span data-stat="hosp_peak_value" data-format="integer">n/a</span> in <span data-stat="hosp_peak_year" data-format="year">n/a</span>), closely mirroring Australia’s <span data-stat="population_change_pct" data-format="decimal1">n/a</span>% population growth. Once you adjust for population, the crude rate barely moved—rising just +<span data-stat="rate_change_pct" data-format="decimal1">n/a</span>%, from <span data-stat="rate_2011" data-format="rate1">n/a</span> to <span data-stat="rate_2021" data-format="rate1">n/a</span> per 100,000 people.</li>
         </ul>
-        <p class="data-note"><strong>Reading the numbers carefully:</strong> Two dashed lines mark hospital admission rule changes in Victoria (2012) and New South Wales (June 2017), which lowered recorded counts in those years. Rates here are crude (not adjusted for age or distance travelled).</p>
+        <p class="data-note"><strong>Reading the numbers carefully:</strong> Two dashed vertical lines mark hospital admission rule changes in Victoria (2012) and New South Wales (June 2017), both of which lowered recorded counts in those years. Rates shown here are crude—they adjust for total population, but not for age or how many kilometres people travel.</p>
       </section>
 
       <aside class="chapter-bridge" aria-label="Next chapter preview">
         <p class="chapter-bridge__eyebrow">Next in the story</p>
-        <p>On the surface, a flat national rate makes Australian roads look steady. But averages hide big shifts underneath—are the same kinds of road users ending up in hospital in 2021 as in 2011?</p>
+        <p>A nearly flat national line can feel reassuring—almost as if nothing changed on Australian roads for eleven years. But a national average can stay calm even while very different trends play out underneath. Are the same kinds of road users ending up in hospital in 2021 as in 2011?</p>
       </aside>
 
       <nav class="chapter-nav" aria-label="Chapter navigation">

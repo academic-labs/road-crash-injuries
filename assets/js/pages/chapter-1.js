@@ -1,6 +1,6 @@
 /**
  * pages/chapter-1.js
- * Chapter 1, "The hidden toll": C1 (hospitalisations per year) and C2 (crude rate per 100,000).
+ * Chapter 1, "Is it getting worse?": C1 (hospitalisations per year) and C2 (crude rate per 100,000).
  * Pages only wire: load data, shape it, hand it to cards and charts (coding-plan §12.1).
  * Every number shown comes from the data, never typed in here. The takeaway sentence is in the
  * HTML with data-stat tokens; main.js fills them from stats.js.
@@ -51,7 +51,7 @@ function buildCards(rows) {
   const c1 = createChartCard({
     id: 'c1',
     title: 'Hospitalisations per year',
-    takeaway: `Annual hospitalisations grew from ${formatInteger(first.hospitalisations)} in ${first.calendar_year} to a peak of ${formatInteger(peak.hospitalisations)} in ${peak.calendar_year}, reaching ${formatInteger(last.hospitalisations)} in ${last.calendar_year}.`,
+    takeaway: `Annual hospital admissions rose from ${formatInteger(first.hospitalisations)} in ${first.calendar_year} to a peak of ${formatInteger(peak.hospitalisations)} in ${peak.calendar_year}, finishing at ${formatInteger(last.hospitalisations)} in ${last.calendar_year}.`,
     howToRead: 'Each dot is one year. The line tracks how many people were admitted to hospital after a road crash. Dashed lines mark years when Victoria (2012) and New South Wales (2017) changed hospital admission rules. Select any dot, or use the arrow keys, for exact counts.',
     source: SOURCE,
     caveat: 'Counts by year the patient left hospital; does not adjust for Australia’s growing population.',
@@ -91,7 +91,7 @@ function buildCards(rows) {
   const c2 = createChartCard({
     id: 'c2',
     title: 'Hospitalisations per 100,000 people (crude rate)',
-    takeaway: `Adjusted for population growth, the national rate stayed nearly flat: ${formatRate(first.rate_per_100k)} per 100,000 in ${first.calendar_year} versus ${formatRate(last.rate_per_100k)} in ${last.calendar_year}.`,
+    takeaway: `Once you account for population growth, that upward climb disappears: ${formatRate(first.rate_per_100k)} per 100,000 people in ${first.calendar_year} compared with ${formatRate(last.rate_per_100k)} in ${last.calendar_year}.`,
     howToRead: 'Each dot shows hospitalisations per 100,000 Australians in that year. Unlike raw counts, this puts each year on an equal population footing.',
     source: SRC_RATE,
     caveat: 'Crude rate per 100,000 residents; not adjusted for age or kilometres travelled.',

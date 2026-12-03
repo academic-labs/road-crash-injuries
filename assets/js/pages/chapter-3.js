@@ -1,6 +1,6 @@
 /**
  * pages/chapter-3.js
- * Chapter 3, "How do people get hurt?": C6 (Sankey of road user -> what they were hurt with),
+ * Chapter 3, "How do crashes happen?": C6 (Sankey of road user -> what they were hurt with),
  * C7 (the same data as exact shares, for the selected group) and C8 (car occupants only: share
  * with no other vehicle, person or object, by where they live). One selector, "How do you travel?",
  * drives C6 and C7; C8 never changes with it. State belongs to this chapter only.
@@ -242,7 +242,7 @@ async function init() {
   // C8 covers car occupants specifically (independent of the road-user filter)
   const remote = buildRemotenessRows(carRemoteness, year);
   const byName = Object.fromEntries(remote.rows.map((r) => [r.raw.remoteness, r.raw]));
-  remoteCard.setTakeaway(`Outside major cities, single-vehicle car injuries climb steeply—rising from ${formatDecimal(byName['Major Cities'].share, 1)}% in Major Cities to ${formatDecimal(byName.Remote.share, 1)}% among Remote residents.`);
+  remoteCard.setTakeaway(`Leave Australia’s major cities and single-vehicle car injuries climb steeply—from ${formatDecimal(byName['Major Cities'].share, 1)}% among Major Cities residents to ${formatDecimal(byName.Remote.share, 1)}% among Remote residents.`);
   const remoteCaveat = remoteCard.element.querySelector('.chart-card__caveat');
   remoteCaveat.textContent = `Car occupants only (fixed across travel selections). Remoteness is based on home address rather than crash location; Remote totals are small (${formatInteger(byName.Remote.total)} cases, plus ${formatInteger(remote.unknownTotal)} with unrecorded area). ${MEANING}`;
   try { remoteCard.update(remote, {}); } catch (error) { remoteCard.setError(error); }
@@ -258,8 +258,8 @@ async function init() {
     const total = flows.links.reduce((t, l) => t + l.value, 0);
     sankeyCard.setTakeaway(
       option.group
-        ? `${formatInteger(total)} hospitalisations in ${year}, highlighting ${option.group.toLowerCase()} across each crash type.`
-        : `All ${formatInteger(total)} hospitalisations in ${year}: car collisions dominate overall, while single-vehicle crashes form huge bands for riders.`
+        ? `${formatInteger(total)} hospitalisations in ${year}, tracing how ${option.group.toLowerCase()} were injured across each crash type.`
+        : `All ${formatInteger(total)} hospitalisations in ${year}: vehicle collisions dominate for drivers and pedestrians, while single-vehicle crashes form huge bands for riders.`
     );
 
     const shares = buildCounterpartyRows(counterparty, year, option.group);
@@ -267,8 +267,8 @@ async function init() {
     const second = shares.rows[1];
     shareCard.setTakeaway(
       option.group
-        ? `For ${option.group.toLowerCase()}, “${top.label}” leads at ${top.valueText} (compared with ${formatPercent(top.raw.everyoneShare)} across all road users).`
-        : `Across everyone, “${top.label}” accounts for ${top.valueText} of hospitalisations, followed by “${second.label}” (${second.valueText}).`
+        ? `For ${option.group.toLowerCase()}, “${top.label}” is the leading crash partner at ${top.valueText} (compared with ${formatPercent(top.raw.everyoneShare)} across all road users).`
+        : `Across everyone combined, “${top.label}” accounts for ${top.valueText} of admissions, followed closely by “${second.label}” (${second.valueText}).`
     );
 
     const jobs = [

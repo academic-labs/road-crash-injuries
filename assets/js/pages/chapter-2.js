@@ -292,15 +292,15 @@ async function init() {
     const groupChange = formatChange(percentChange(lastRow.hospitalisations, firstRow.hospitalisations));
     lineCard.setTakeaway(
       option.group
-        ? `${option.group} hospitalisations changed ${groupChange} over the decade—from ${formatInteger(firstRow.hospitalisations)} in ${firstRow.calendar_year} to ${formatInteger(lastRow.hospitalisations)} in ${lastRow.calendar_year}.`
-        : `Across all ${formatInteger(lastRow.hospitalisations)} cases in ${lastRow.calendar_year} (${groupChange} since ${firstRow.calendar_year}), cyclists climbed fastest while pedestrians fell.`
+        ? `${option.group} admissions shifted ${groupChange} over the decade—from ${formatInteger(firstRow.hospitalisations)} in ${firstRow.calendar_year} to ${formatInteger(lastRow.hospitalisations)} in ${lastRow.calendar_year}.`
+        : `Across all ${formatInteger(lastRow.hospitalisations)} admissions in ${lastRow.calendar_year} (${groupChange} since ${firstRow.calendar_year}), two-wheel riders climbed fastest while pedestrians moved the opposite way.`
     );
 
     // C4
     const heat = buildAgeData(age, ageRoadUser, option.group);
     heatCard.setCsvFile(option.group ? FILES.ageRoadUser : FILES.age);
     heatCard.setTakeaway(
-      `For ${option.group ? option.group.toLowerCase() : 'all road users'}, patients aged 65+ grew from ${formatDecimal(heat.older.first.share, 1)}% of cases in ${heat.older.first.year} to ${formatDecimal(heat.older.last.share, 1)}% in ${heat.older.last.year}.`
+      `Among ${option.group ? option.group.toLowerCase() : 'all road users'}, patients aged 65 and over grew from ${formatDecimal(heat.older.first.share, 1)}% of admissions in ${heat.older.first.year} to ${formatDecimal(heat.older.last.share, 1)}% in ${heat.older.last.year}.`
     );
 
     // C5
@@ -309,10 +309,10 @@ async function init() {
     const outsideCount = band.months.filter((m) => m.outside).length;
     const aprilText = april
       ? (april.outside
-        ? `April 2020 moved ${april.v2020 > april.max ? 'above' : 'below'} the 2017–2019 range (${formatChange(april.change)} vs April 2019)`
-        : `April 2020 stayed inside the 2017–2019 range (${formatChange(april.change)} vs April 2019)`)
+        ? `April 2020 moved ${april.v2020 > april.max ? 'above' : 'below'} the usual 2017–2019 range (${formatChange(april.change)} on April 2019)`
+        : `April 2020 stayed inside the usual 2017–2019 range (${formatChange(april.change)} on April 2019)`)
       : 'April 2020 figures were unavailable';
-    bandCard.setTakeaway(`${option.group || 'Everyone'}: ${aprilText}, with ${outsideCount} of 12 months outside usual levels.`);
+    bandCard.setTakeaway(`${option.group || 'Everyone'}: ${aprilText}, with ${outsideCount} of 12 months sitting outside typical pre-pandemic levels.`);
     renderLegend(bandCard.legendEl, [
       { label: 'Usual range, 2017 to 2019', type: 'band', colorVar: '--color-band' },
       { label: 'Average, 2017 to 2019', type: 'line', colorVar: '--color-muted', dash: '5 4' },

@@ -1,6 +1,6 @@
 /**
  * pages/chapter-4.js
- * Chapter 4, "Where you live": C9 (tile-grid map of crude rates) and C10 (counts and rates as two
+ * Chapter 4, "Where does it hit hardest?": C9 (tile-grid map of crude rates) and C10 (counts and rates as two
  * aligned dot plots). Controls: year slider (default latest year) and a Sort toggle (default rate).
  * Pages only wire: load data, shape it, connect controls -> state -> charts. State belongs to this
  * chapter alone and is not stored (coding-plan §8). Every number comes from the data or stats.js.
@@ -89,7 +89,7 @@ function buildMapCard() {
   return createChartCard({
     id: 'c9',
     title: 'Hospitalisations per 100,000 people, by state or territory',
-    takeaway: 'Darker tiles indicate higher rates per 100,000 residents on a fixed 2011–2021 scale.',
+    takeaway: '',
     howToRead: 'Each square sits roughly where the state or territory lies geographically, so small jurisdictions remain as easy to read as large ones. Colours stay locked across all years as you drag the Year slider. A “break” badge flags admission rule changes.',
     source: SOURCE,
     caveat: CAVEAT,
@@ -210,11 +210,17 @@ async function init() {
   computeStats().then(() => { statsReady = true; render(state.get()); })
     .catch((error) => console.error('Chapter 4 key statistics could not be loaded.', error));
 
+  const withArticle = (name) => (
+    name === 'Northern Territory' || name === 'Australian Capital Territory' ? `the ${name}` : name
+  );
+
   function highLowSentence(year) {
-    if (!statsReady) return `In ${year}, hospitalisation rates vary widely across Australian states and territories.`;
-    const high = `${formatStat(`state_highest_rate_${year}_name`)} recorded the highest crude rate (${formatStat(`state_highest_rate_${year}`)} per 100,000 residents)`;
-    const low = `${formatStat(`state_lowest_rate_${year}_name`)} recorded the lowest (${formatStat(`state_lowest_rate_${year}`)})`;
-    return `Populous states lead in raw case counts, yet per-person rates flip the picture: in ${year}, ${high}, while ${low}.`;
+    if (!statsReady) return `In ${year}, hospitalisation rates varied widely across Australia’s states and territories.`;
+    const highName = withArticle(formatStat(`state_highest_rate_${year}_name`));
+    const highRate = formatStat(`state_highest_rate_${year}`);
+    const lowName = withArticle(formatStat(`state_lowest_rate_${year}_name`));
+    const lowRate = formatStat(`state_lowest_rate_${year}`);
+    return `Looking at raw totals makes it seem like road trauma is concentrated in Australia’s biggest states. Adjust for population and the map flips: in ${year}, ${highName} recorded the highest crude rate at ${highRate} per 100,000 residents, while ${lowName} recorded the lowest at ${lowRate}.`;
   }
 
   function render({ year, sortBy }) {
@@ -227,17 +233,27 @@ async function init() {
 
     const tileData = toTileData(rows, year, domain);
     if (!tileData.tiles.some((t) => t.raw)) {
+      map.setTakeaway(`No state or territory rate data is available for ${year}.`);
       map.setEmpty(`There is no data for ${year}.`);
       pair.setEmpty(`There is no data for ${year}.`);
       return;
     }
+    const rated = tileData.tiles.filter((t) => t.value !== null);
+    if (rated.length) {
+      const highTile = d3.greatest(rated, (t) => t.value);
+      const lowTile = d3.least(rated, (t) => t.value);
+      map.setTakeaway(
+        `In ${year}, crude rates ranged from ${formatRate(lowTile.value)} per 100,000 in ${withArticle(lowTile.name)} to ${formatRate(highTile.value)} in ${withArticle(highTile.name)} (colours stay locked to one 2011–2021 scale).`
+      );
+    }
+
     const countRows = toDotRows(rows, year, 'count', sortBy);
     const rateRows = toDotRows(rows, year, 'rate', sortBy);
     const ordered = sortBy === 'rate' ? rateRows : countRows;
     pair.setTakeaway(
       sortBy === 'rate'
-        ? `Ranked by rate in ${year}: ${ordered[0].label} leads at ${ordered[0].valueText} per 100,000 while ${ordered[ordered.length - 1].label} is lowest (${ordered[ordered.length - 1].valueText})—a stark reversal from raw counts.`
-        : `Ranked by total cases in ${year}: ${ordered[0].label} has the largest count (${ordered[0].valueText}) and ${ordered[ordered.length - 1].label} the fewest (${ordered[ordered.length - 1].valueText}), reflecting population size.`
+        ? `Ranked by rate in ${year}: ${withArticle(ordered[0].label)} tops the list at ${ordered[0].valueText} per 100,000 while ${withArticle(ordered[ordered.length - 1].label)} sits lowest (${ordered[ordered.length - 1].valueText})—a stark reversal from raw totals.`
+        : `Ranked by total admissions in ${year}: ${withArticle(ordered[0].label)} records the largest count (${ordered[0].valueText}) and ${withArticle(ordered[ordered.length - 1].label)} the fewest (${ordered[ordered.length - 1].valueText}), largely reflecting population size.`
     );
     for (const [card, data] of [[map, tileData], [pair, { count: { rows: countRows }, rate: { rows: rateRows } }]]) {
       try { card.update(data, viewState); } catch (error) { card.setError(error); }

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Road crash injuries in Australia: the hidden toll</title>
-  <meta name="description" content="Far more people are hospitalised than killed on Australian roads. A short data story, 2011 to 2021.">
+  <title>Road crash injuries in Australia: looking past the headlines</title>
+  <meta name="description" content="Road deaths make the news, but far more Australians are hospitalised after road crashes. A four-chapter data story looking past the headlines, 2011 to 2021.">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script type="module" src="assets/js/main.js"></script>
 </head>
@@ -19,10 +19,10 @@
           <summary>Menu</summary>
           <ul>
             <li><a href="index.html" aria-current="page">Introduction</a></li>
-            <li><a href="chapter-1.html">1. The hidden toll</a></li>
+            <li><a href="chapter-1.html">1. Is it getting worse?</a></li>
             <li><a href="chapter-2.html">2. Who is getting hurt?</a></li>
-            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
-            <li><a href="chapter-4.html">4. Where you live</a></li>
+            <li><a href="chapter-3.html">3. How do crashes happen?</a></li>
+            <li><a href="chapter-4.html">4. Where does it hit hardest?</a></li>
             <li><a href="about-data.html">About the data</a></li>
           </ul>
         </details>
@@ -34,9 +34,10 @@
     <div class="container">
       <section class="intro-hero" aria-labelledby="page-title">
         <h1 id="page-title">Road deaths make the news. Road injuries fill the hospitals.</h1>
-        <p class="intro-hero__lead">In <span data-stat="latest_year" data-format="year">n/a</span>, about
-          <span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span> people were hospitalised after a road crash
-          in Australia for every person killed.</p>
+        <p class="intro-hero__lead">In <span data-stat="latest_year" data-format="year">n/a</span>, roughly
+          <span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span> Australians were admitted to hospital
+          after a road crash for every person killed on our roads. When we only follow the annual death toll, we miss
+          almost the entire picture of road trauma.</p>
         <p class="intro-actions">
           <a class="button button--primary" href="chapter-1.html">Start the story</a>
         </p>
@@ -44,60 +45,63 @@
         <div class="stat-cards">
           <div class="stat-card">
             <span class="stat-card__value" data-stat="hosp_2021" data-format="integer">n/a</span>
-            <p>people were hospitalised after a road crash in 2021.</p>
+            <p>people were admitted to hospital after a road crash in 2021.</p>
           </div>
           <div class="stat-card">
             <span class="stat-card__value" data-stat="deaths_2021" data-format="integer">n/a</span>
-            <p>people died on Australian roads that same year.</p>
+            <p>people lost their lives on Australian roads that same year.</p>
           </div>
           <div class="stat-card">
             <span class="stat-card__value">+<span data-stat="hosp_change_pct_2011_2021" data-format="decimal0">n/a</span>%</span>
-            <p>more hospitalisations than in 2011—largely keeping pace with a <span data-stat="population_change_pct" data-format="decimal0">n/a</span>% rise in population.</p>
+            <p>more hospitalisations in 2021 than in 2011—a jump that looks alarming until you put it alongside population growth.</p>
           </div>
           <div class="stat-card">
             <span class="stat-card__value"><span data-stat="vulnerable_hosp_share_2021" data-format="decimal0">n/a</span>%</span>
             <p>of hospitalised patients were walking, cycling or riding a motorbike, compared with
-              <span data-stat="vulnerable_deaths_share_2021" data-format="decimal0">n/a</span>% of deaths.</p>
+              <span data-stat="vulnerable_deaths_share_2021" data-format="decimal0">n/a</span>% of road deaths.</p>
           </div>
         </div>
-        <p class="intro-hero__caveat">Hospitalisations and deaths come from separate national collections with different rules,
-          so “about <span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span> for every death” is a broad guide rather than an exact ratio.</p>
+        <p class="intro-hero__caveat">Hospitalisations and road deaths come from separate national collections with different rules,
+          so “roughly <span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span> for every death” is a broad guide rather than an exact ratio.</p>
       </section>
 
       <section class="intro-section intro-section--statement" aria-labelledby="message-heading">
-        <h2 id="message-heading">What this story reveals</h2>
-        <p class="intro-message">Australia’s overall road injury rate barely budged between 2011 and 2021—yet underneath
-          that flat headline, who gets hurt, how crashes happen, and which communities carry the heaviest toll shifted dramatically.</p>
+        <h2 id="message-heading">Looking past the headlines</h2>
+        <p class="intro-message">Road safety is usually summed up by a single headline number—first the annual death toll,
+          and then broad national totals. Across eleven years of hospital records from 2011 to 2021, this story looks
+          beneath four of those headlines to see what they quietly hide: a steady national rate that masks big shifts
+          in who is getting hurt, how crashes actually happen, and where the toll lands heaviest.</p>
       </section>
 
       <section class="intro-section prose" aria-labelledby="audience-heading">
         <h2 id="audience-heading">Who this is for</h2>
-        <p>Anyone who drives, rides, cycles or walks on Australian roads. If you are reporting or studying road safety,
-          every chart includes an expandable view, a full data table, CSV downloads, and source notes on the
+        <p>Anyone who drives, rides, cycles or walks on Australian roads—and wants to see what road trauma really looks
+          like beyond the nightly news. If you are reporting on or studying road safety, every chart includes a full-size
+          expandable view, an underlying data table, CSV downloads, and complete source notes on the
           <a href="about-data.html">About the data</a> page.</p>
       </section>
 
       <section class="intro-section" aria-labelledby="chapters-heading">
         <h2 id="chapters-heading">How the story unfolds</h2>
         <ol class="chapter-list">
-          <li><a href="chapter-1.html">1. The hidden toll</a> <span>Total admissions climbed 16%, but population growth explains almost all of it. So did nothing change?</span></li>
-          <li><a href="chapter-2.html">2. Who is getting hurt?</a> <span>Behind the flat national rate, cyclist and older-adult injuries jumped while pedestrian cases fell.</span></li>
-          <li><a href="chapter-3.html">3. How do people get hurt?</a> <span>Cyclists and motorcyclists are often hurt with no other vehicle involved—and in remote areas, car crashes follow the same pattern.</span></li>
-          <li><a href="chapter-4.html">4. Where you live</a> <span>Adjusting for population flips state rankings, putting the Northern Territory far ahead of larger states—and tying the story together.</span></li>
+          <li><a href="chapter-1.html">1. Is it getting worse?</a> <span>Annual admissions climbed over the decade—but does that mean Australian roads became more dangerous, or simply busier?</span></li>
+          <li><a href="chapter-2.html">2. Who is getting hurt?</a> <span>A calm national rate hides opposing trends underneath, as cycling and older-adult admissions surge while pedestrian cases fall.</span></li>
+          <li><a href="chapter-3.html">3. How do crashes happen?</a> <span>Most of us picture two cars colliding, yet nearly half of injured riders—and more than half of remote car patients—crash with no other vehicle involved.</span></li>
+          <li><a href="chapter-4.html">4. Where does it hit hardest?</a> <span>Adjusting for population turns the national map upside down, showing which jurisdictions carry the heaviest per-person toll—and bringing the whole story together.</span></li>
         </ol>
       </section>
 
       <section class="intro-section prose" aria-labelledby="tips-heading">
         <h2 id="tips-heading">Three quick tips before you explore</h2>
         <ol>
-          <li><strong>Counts show scale; rates show burden.</strong> Big states and big groups naturally have larger counts, so compare rates or shares whenever looking across places or years.</li>
-          <li><strong>Zoom in on any chart.</strong> Select <strong>Expand</strong> on a card to inspect it at full size, open <strong>How to read this chart</strong> for guidance, or switch to <strong>View as table</strong> for exact values.</li>
-          <li><strong>Hover or use your keyboard.</strong> Select any point, cell, tile or flow—or move through them with the arrow keys—for exact numbers.</li>
+          <li><strong>Counts show scale; rates show burden.</strong> Larger states and larger travel groups naturally produce bigger totals, so look at rates or shares whenever you compare places or years.</li>
+          <li><strong>Open any chart for a closer look.</strong> Select <strong>Expand</strong> on any card to inspect it at full width, open <strong>How to read this chart</strong> for guidance, or switch to <strong>View as table</strong> for exact numbers.</li>
+          <li><strong>Explore with your mouse or keyboard.</strong> Hover over or select any point, cell, tile or flow—or move through them with the arrow keys—to read the exact figures behind it.</li>
         </ol>
       </section>
 
       <p class="intro-actions">
-        <a class="button button--primary" href="chapter-1.html">Start with the hidden toll</a>
+        <a class="button button--primary" href="chapter-1.html">Start Chapter 1: Is it getting worse?</a>
         <a class="button button--quiet" href="about-data.html">About the data</a>
       </p>
 

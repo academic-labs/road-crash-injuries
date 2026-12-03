@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>4. Where you live: road crash injuries in Australia</title>
-  <meta name="description" content="Do hospitalisation rates after road crashes differ between Australian states and territories?">
+  <title>4. Where does it hit hardest? Road crash injuries in Australia</title>
+  <meta name="description" content="Populous states record the biggest totals, yet per-person hospitalisation rates flip the national map—putting the Northern Territory far ahead of larger states.">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/charts.css">
   <script type="module" src="assets/js/main.js"></script>
@@ -21,10 +21,10 @@
           <summary>Menu</summary>
           <ul>
             <li><a href="index.html">Introduction</a></li>
-            <li><a href="chapter-1.html">1. The hidden toll</a></li>
+            <li><a href="chapter-1.html">1. Is it getting worse?</a></li>
             <li><a href="chapter-2.html">2. Who is getting hurt?</a></li>
-            <li><a href="chapter-3.html">3. How do people get hurt?</a></li>
-            <li><a href="chapter-4.html" aria-current="page">4. Where you live</a></li>
+            <li><a href="chapter-3.html">3. How do crashes happen?</a></li>
+            <li><a href="chapter-4.html" aria-current="page">4. Where does it hit hardest?</a></li>
             <li><a href="about-data.html">About the data</a></li>
           </ul>
         </details>
@@ -36,7 +36,7 @@
   <main id="main" tabindex="-1">
     <div class="container">
       <div class="page-intro">
-        <h1>Where you live</h1>
+        <h1>Where does it hit hardest?</h1>
         <p class="takeaway" id="chapter-takeaway">Loading the numbers…</p>
       </div>
 
@@ -50,37 +50,38 @@
           <section class="story-takeaways" aria-labelledby="takeaway-heading">
             <h2 id="takeaway-heading">Key takeaways</h2>
             <ul class="prose">
-              <li><strong>Population flips state rankings:</strong> Larger states such as New South Wales, Victoria and Queensland record the biggest totals—but per 100,000 residents, smaller jurisdictions like the Northern Territory (<span data-stat="state_highest_rate_2021" data-format="rate1">n/a</span> in 2021) and Tasmania carry a far higher rate than New South Wales (<span data-stat="state_lowest_rate_2021" data-format="rate1">n/a</span>).</li>
-              <li><strong>The gap persisted across the decade:</strong> Use the year slider to watch how the Northern Territory consistently stands out on crude rates even as state totals shift.</li>
+              <li><strong>Population size flips the state rankings:</strong> New South Wales, Victoria and Queensland naturally record the largest totals simply because most Australians live there. Measured per 100,000 residents, smaller jurisdictions with large regional and remote communities—led by the Northern Territory (<span data-stat="state_highest_rate_2021" data-format="rate1">n/a</span> in 2021) and Tasmania—carry a far heavier per-person rate than New South Wales (<span data-stat="state_lowest_rate_2021" data-format="rate1">n/a</span>).</li>
+              <li><strong>The geographic divide persisted across the entire decade:</strong> Drag the year slider from 2011 to 2021 to see how consistently the Northern Territory stands out on crude rates, echoing the regional and remote shift seen in Chapter 3 even as individual state totals move up and down.</li>
             </ul>
-            <p class="data-note"><strong>Reading the numbers carefully:</strong> State figures reflect where patients usually live, not where the crash occurred. Rates are crude (unadjusted for age or distance travelled), and admission rule changes in Victoria (2012) and New South Wales (June 2017) affect year-to-year comparisons.</p>
+            <p class="data-note"><strong>Reading the numbers carefully:</strong> State and territory figures reflect where patients usually live rather than where the crash occurred. Rates are crude (not adjusted for age or kilometres travelled), so they show per-person hospitalisation burden rather than how “safe” or “dangerous” a jurisdiction’s roads are. Admission rule changes in Victoria (2012) and New South Wales (June 2017) also affect comparisons across those years.</p>
           </section>
 
           <section class="story-conclusion" aria-labelledby="conclusion-heading">
             <h2 id="conclusion-heading">Bringing the story together</h2>
-            <p class="story-conclusion__lead">Across four chapters and eleven years of hospital data, one conclusion stands out: headline death counts and raw national totals miss most of Australia’s road trauma story.</p>
+            <p class="story-conclusion__lead">Across eleven years of hospital records, every chapter came back to the same lesson: headline numbers hide as much as they reveal. Looking beneath them shows a very different portrait of road trauma in Australia.</p>
             <div class="conclusion-grid">
               <div class="conclusion-item">
                 <span class="conclusion-item__stat">~<span data-stat="hosp_per_death_2021" data-format="ratio0">n/a</span>×</span>
-                <p><strong>The hidden toll:</strong> <span data-stat="hosp_2021" data-format="integer">n/a</span> hospitalisations vs <span data-stat="deaths_2021" data-format="integer">n/a</span> deaths in 2021—far more people survive with serious injuries than die.</p>
+                <p><strong>The hidden scale:</strong> <span data-stat="hosp_2021" data-format="integer">n/a</span> hospitalisations versus <span data-stat="deaths_2021" data-format="integer">n/a</span> deaths in 2021. Focusing on the death toll leaves out tens of thousands of Australians recovering from serious injuries each year.</p>
               </div>
               <div class="conclusion-item">
                 <span class="conclusion-item__stat">+<span data-stat="cyclists_change_pct" data-format="decimal0">n/a</span>%</span>
-                <p><strong>Shifting victims:</strong> While the national rate barely moved (<span data-stat="rate_2011" data-format="rate1">n/a</span> to <span data-stat="rate_2021" data-format="rate1">n/a</span>), cyclist cases surged and adults aged 65+ grew to <span data-stat="age65plus_share_2021" data-format="decimal1">n/a</span>% of patients.</p>
+                <p><strong>Shifting groups behind a flat line:</strong> Population growth kept the national rate nearly steady (<span data-stat="rate_2011" data-format="rate1">n/a</span> to <span data-stat="rate_2021" data-format="rate1">n/a</span> per 100,000), yet underneath it cyclist cases surged and adults aged 65+ grew to <span data-stat="age65plus_share_2021" data-format="decimal1">n/a</span>% of all patients.</p>
               </div>
               <div class="conclusion-item">
                 <span class="conclusion-item__stat"><span data-stat="noother_share_cyclists_2021" data-format="decimal0">n/a</span>% / <span data-stat="car_share_pedestrians_2021" data-format="decimal0">n/a</span>%</span>
-                <p><strong>Different crash types:</strong> Nearly half of injured cyclists crash with no other vehicle, while almost 9 in 10 pedestrians are struck by a car or van—and <span data-stat="remote_noother_share_car_2021" data-format="decimal0">n/a</span>% of remote car injuries involve no other vehicle.</p>
+                <p><strong>Very different kinds of crashes:</strong> Nearly half of injured cyclists crash with no other vehicle involved, while almost nine in ten pedestrians are struck by a car or van—and <span data-stat="remote_noother_share_car_2021" data-format="decimal0">n/a</span>% of remote car injuries involve no other vehicle.</p>
               </div>
               <div class="conclusion-item">
                 <span class="conclusion-item__stat"><span data-stat="state_highest_rate_2021" data-format="rate1">n/a</span> vs <span data-stat="state_lowest_rate_2021" data-format="rate1">n/a</span></span>
-                <p><strong>Place matters:</strong> Comparing rates per 100,000 reveals a sharp gap between the <span data-stat="state_highest_rate_2021_name" data-format="text">n/a</span> and <span data-stat="state_lowest_rate_2021_name" data-format="text">n/a</span> that raw counts conceal.</p>
+                <p><strong>A sharp geographic divide:</strong> Adjusting for population flips the national map, revealing a per-person gap between the <span data-stat="state_highest_rate_2021_name" data-format="text">n/a</span> and <span data-stat="state_lowest_rate_2021_name" data-format="text">n/a</span> that raw state counts conceal.</p>
               </div>
             </div>
+            <p class="story-conclusion__closing">Taken together, these four shifts point to a clear takeaway for anyone who drives, rides, cycles or walks on Australian roads: cutting serious road trauma takes more than chasing the annual death toll or preventing two-car collisions. It means designing safer spaces for single-vehicle rider crashes, adapting to an ageing population of road users, and paying closer attention to the realities of regional and remote travel.</p>
           </section>
 
           <nav class="chapter-nav" aria-label="Chapter navigation">
-            <a class="button button--quiet" href="chapter-3.html">Back: How do people get hurt?</a>
+            <a class="button button--quiet" href="chapter-3.html">Back: How do crashes happen?</a>
             <a class="button button--primary" href="about-data.html">Explore the data &amp; methods</a>
           </nav>
         </div>

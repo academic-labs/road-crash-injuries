@@ -4,8 +4,7 @@ A four-chapter data story about the people **hospitalised** after road crashes i
 not just the ones who die. Far more people survive a crash with serious injuries than are killed,
 and the totals alone hide who is getting hurt and where.
 
-**Read the story:** `https://<your-username>.github.io/road-crash-injuries/`
-*(GitHub Pages — replace `<your-username>` after you enable Pages, or link the live URL here.)*
+**Read the story:** `https://academic-labs.github.io/road-crash-injuries/`
 
 Built as a team project for **COS30045 Data Visualisation** (Swinburne University of Technology),
 2011–2021 data.
@@ -16,11 +15,11 @@ Built as a team project for **COS30045 Data Visualisation** (Swinburne Universit
 
 | Page | Question it answers |
 | --- | --- |
-| [Introduction](index.html) | Why hospitalisations matter, and the story in one sentence |
-| [Chapter 1 — The hidden toll](chapter-1.html) | How many people are hurt, and is it getting worse? |
-| [Chapter 2 — Who is getting hurt?](chapter-2.html) | Which road users, ages and sexes, and how that is changing |
-| [Chapter 3 — How do people get hurt?](chapter-3.html) | With whom or what are people hurt (counterparties, remoteness)? |
-| [Chapter 4 — Where you live](chapter-4.html) | Do hospitalisation rates differ between states and territories? |
+| [Introduction](index.html) | Why hospitalisations matter, and the "looking past the headlines" theme |
+| [Chapter 1 — Is it getting worse?](chapter-1.html) | Annual hospitalisation counts vs. population-adjusted crude rates (2011–2021) |
+| [Chapter 2 — Who is getting hurt?](chapter-2.html) | How road-user groups, older age shares, and 2020 lockdowns split behind the flat national rate |
+| [Chapter 3 — How do crashes happen?](chapter-3.html) | Crash partners by travel mode, and how single-vehicle car crashes climb outside major cities |
+| [Chapter 4 — Where does it hit hardest?](chapter-4.html) | How adjusting for population flips state rankings, plus the four-chapter synthesis |
 | [About the data](about-data.html) | Sources, definitions, limitations, glossary, and every CSV to download |
 
 [`stats-check.html`](stats-check.html) is an internal QA page that cross-checks the numbers
