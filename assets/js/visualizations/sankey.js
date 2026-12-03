@@ -20,7 +20,7 @@
  *
  */
 import * as d3 from '../utils/d3.js';
-import { cssVar } from '../utils/constants.js';
+import { BREAKPOINTS, cssVar } from '../utils/constants.js';
 import { formatInteger, formatPercent } from '../utils/format.js';
 import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
@@ -31,6 +31,7 @@ const NODE_PADDING = 18;
 const LINE_HEIGHT_PX = 15;
 const CHAR_WIDTH_PX = 6.8;
 const MIN_DRAW_WIDTH_PX = 560;
+const MOBILE_DRAW_WIDTH_PX = 720;
 
 export function createSankey(container, options = {}) {
   const opts = {
@@ -54,6 +55,8 @@ export function createSankey(container, options = {}) {
 
   let current = null;
   let lastWidth = 0;
+  let lastExpanded = false;
+  let lastMobile = false;
 
   const getItems = () => gNodes.selectAll('.chart__node').nodes();
   const roving = makeRovingFocus(svgNode, getItems);
@@ -71,18 +74,26 @@ export function createSankey(container, options = {}) {
     if (!current) return;
     const width = container.clientWidth;
     if (!width) return;
+    const expanded = !!container.closest('.chart-modal');
+    const mobile = window.innerWidth < BREAKPOINTS.medium;
     lastWidth = width;
+    lastExpanded = expanded;
+    lastMobile = mobile;
     const { data, viewState } = current;
 
     const wasFocused = svgNode.contains(document.activeElement);
     const focusedId = wasFocused ? d3.select(document.activeElement).datum()?.id : null;
 
-    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
+    const w = Math.max(mobile ? MOBILE_DRAW_WIDTH_PX : MIN_DRAW_WIDTH_PX, width);
     const wide = w >= 760;
-    const marginLeft = wide ? 124 : 104;
-    const marginRight = wide ? 190 : 150;
+    const marginLeft = wide ? (expanded ? 152 : 124) : 104;
+    const marginRight = wide ? (expanded ? 224 : 190) : 150;
     const innerW = w - marginLeft - marginRight;
-    const innerH = opts.height;
+    const innerH = expanded
+      ? Math.max(520, Math.min(680, Math.round(window.innerHeight * 0.66)))
+      : opts.height;
+    const lineHeight = expanded ? 18 : LINE_HEIGHT_PX;
+    const charWidth = expanded ? 7.8 : CHAR_WIDTH_PX;
     svg.attr('width', w).attr('height', innerH + 16);
     root.attr('transform', `translate(${marginLeft},8)`);
 
@@ -128,10 +139,10 @@ export function createSankey(container, options = {}) {
       .attr('stroke', (d) => (d.edgeVar ? cssVar(d.edgeVar) : cssVar('--color-surface')));
 
     // Labels: name (wrapped) and the total; kept apart so small neighbouring nodes do not collide
-    const maxChars = (side) => Math.floor(((side === 'left' ? marginLeft : marginRight) - 14) / CHAR_WIDTH_PX);
+    const maxChars = (side) => Math.floor(((side === 'left' ? marginLeft : marginRight) - 14) / charWidth);
     const boxes = nodes.map((n) => {
       const lines = [...wrapLines(n.label, maxChars(n.side)), formatInteger(n.value)];
-      return { node: n, lines, height: lines.length * LINE_HEIGHT_PX, centre: (n.y0 + n.y1) / 2 };
+      return { node: n, lines, height: lines.length * lineHeight, centre: (n.y0 + n.y1) / 2 };
     });
     ['left', 'right'].forEach((side) => spreadLabels(boxes.filter((b) => b.node.side === side), 0, innerH));
     const boxById = new Map(boxes.map((b) => [b.node.id, b]));
@@ -143,7 +154,7 @@ export function createSankey(container, options = {}) {
         const box = boxById.get(d.id);
         d3.select(this).selectAll('tspan').data(box.lines).join('tspan')
           .attr('x', d.side === 'left' ? d.x0 - 8 : d.x1 + 8)
-          .attr('dy', (line, i) => (i === 0 ? 0 : LINE_HEIGHT_PX))
+          .attr('dy', (line, i) => (i === 0 ? 0 : lineHeight))
           .attr('class', (line, i) => (i === box.lines.length - 1 ? 'chart__node-total' : null))
           .text((line) => line);
       });
@@ -198,7 +209,11 @@ export function createSankey(container, options = {}) {
 
   return {
     update(data, viewState = {}) { current = { data, viewState }; draw(); },
-    resize() { if (current && container.clientWidth !== lastWidth) draw(); },
+    resize() {
+      const expanded = !!container.closest('.chart-modal');
+      const mobile = window.innerWidth < BREAKPOINTS.medium;
+      if (current && (container.clientWidth !== lastWidth || expanded !== lastExpanded || mobile !== lastMobile)) draw();
+    },
     destroy() { roving.destroy(); hideTooltip(); svg.remove(); }
   };
 }

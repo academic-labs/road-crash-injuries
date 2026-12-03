@@ -36,7 +36,9 @@ import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { symbolPath } from '../utils/legend.js';
 
 const MARKER_AREA = 64;
-const MIN_DRAW_WIDTH_PX = 420;  // keeps year labels legible on small screens via horizontal scroll
+const MIN_DRAW_WIDTH_PX = 420;        // desktop floor
+const MOBILE_DRAW_WIDTH_PX = 580;     // wide scrollable canvas on mobile (< 768px)
+const MOBILE_END_WIDTH_PX = 680;      // extra room when right-hand end labels are shown
 
 /**
  * @param {HTMLElement} container  the chart card body
@@ -81,6 +83,8 @@ export function createLineChart(container, options = {}) {
   let seriesList = [];
   let scales = null;
   let lastWidth = 0;
+  let lastExpanded = false;
+  let lastMobile = false;
 
   /* ---------- keyboard ---------- */
   function getItems() {
@@ -108,7 +112,11 @@ export function createLineChart(container, options = {}) {
     if (!current) return;
     const width = container.clientWidth;
     if (!width) return;                              // hidden (e.g. table view): redraw when shown
+    const expanded = !!container.closest('.chart-modal');
+    const mobile = window.innerWidth < BREAKPOINTS.medium;
     lastWidth = width;
+    lastExpanded = expanded;
+    lastMobile = mobile;
     const { data, viewState } = current;
     const duration = animate ? getDuration() : 0;
     const t = (selection) => (duration ? selection.transition().duration(duration) : selection);
@@ -124,11 +132,16 @@ export function createLineChart(container, options = {}) {
 
     const yFormat = viewState.yFormat || opts.yFormat;
     const selectedKey = viewState.selectedKey || null;
-    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
-    const h = Math.max(opts.minHeight, Math.min(opts.maxHeight, Math.round(w * opts.heightRatio)));
     const endNotes = (data.annotations || []).filter((a) => a.position === 'end');
+    const minW = mobile ? (endNotes.length ? MOBILE_END_WIDTH_PX : MOBILE_DRAW_WIDTH_PX) : MIN_DRAW_WIDTH_PX;
+    const w = Math.max(minW, width);
+    const minH = expanded ? Math.max(480, opts.minHeight) : opts.minHeight;
+    const maxH = expanded ? Math.max(560, Math.round(window.innerHeight * 0.68)) : opts.maxHeight;
+    const ratio = expanded ? Math.max(opts.heightRatio, 0.52) : opts.heightRatio;
+    const h = Math.max(minH, Math.min(maxH, Math.round(w * ratio)));
     const narrow = w < BREAKPOINTS.small;
-    const m = { ...CHART_MARGIN, right: endNotes.length ? (narrow ? 56 : opts.endLabelWidth) : CHART_MARGIN.right };
+    const endMargin = expanded ? opts.endLabelWidth + 24 : opts.endLabelWidth;
+    const m = { ...CHART_MARGIN, right: endNotes.length ? (narrow ? 56 : endMargin) : CHART_MARGIN.right };
     const innerW = w - m.left - m.right;
     const innerH = h - m.top - m.bottom;
     svg.attr('width', w).attr('height', h);
@@ -213,7 +226,7 @@ export function createLineChart(container, options = {}) {
       .append('path').attr('class', 'chart__marker').attr('tabindex', -1)
       .attr('role', 'img').attr('transform', place));
     markers
-      .attr('d', (d) => symbolPath(d.series.style.marker))
+      .attr('d', (d) => symbolPath(d.series.style.marker, expanded ? 92 : MARKER_AREA))
       .attr('fill', (d) => (d.series.style.marker === 'focus' ? 'none' : cssVar(d.series.style.colorVar)))
       .attr('stroke', (d) => (d.series.style.marker === 'focus' ? 'none' : cssVar(d.series.style.edgeVar || '--color-surface')))
       .attr('aria-label', label)       // A11Y: every focusable mark is named
@@ -286,9 +299,11 @@ export function createLineChart(container, options = {}) {
       current = { data, viewState };
       draw(true);
     },
-    /** Redraw at the container's current width, without animation. */
+    /** Redraw at the container's current width, breakpoint or modal state, without animation. */
     resize() {
-      if (current && container.clientWidth !== lastWidth) draw(false);
+      const expanded = !!container.closest('.chart-modal');
+      const mobile = window.innerWidth < BREAKPOINTS.medium;
+      if (current && (container.clientWidth !== lastWidth || expanded !== lastExpanded || mobile !== lastMobile)) draw(false);
     },
     destroy() {
       roving.destroy();

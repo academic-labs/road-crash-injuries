@@ -11,6 +11,8 @@
   font-size: var(--text-chart);
   fill: var(--color-text);
 }
+/* Override global svg { max-width: 100% } so wide mobile charts scroll inside .chart-card__body */
+.chart-card__body .chart { max-width: none; }
 
 .chart__axis text { fill: var(--color-muted); font-size: var(--text-chart); }
 .chart__axis line,
@@ -111,6 +113,15 @@
 .chart__node.is-muted .chart__node-rect { opacity: 0.35; }
 .chart__node-label { fill: var(--color-text); }
 .chart__node-total { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Expanded modal charts: scale typography and strokes cleanly with larger dimensions */
+.chart-modal .chart { font-size: 0.9375rem; }
+.chart-modal .chart__axis text { font-size: 0.875rem; }
+.chart-modal .chart__line { stroke-width: 3; }
+.chart-modal .chart__series.is-selected .chart__line { stroke-width: 4; }
+.chart-modal .chart__cell-text { font-size: 0.9375rem; }
+.chart-modal .chart__tile-code { font-size: 1.125rem; }
+.chart-modal .chart__tile-value { font-size: 0.9375rem; }
 
 @media (forced-colors: active) {
   .chart__ring { stroke: Highlight; }

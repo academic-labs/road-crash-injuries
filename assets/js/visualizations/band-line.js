@@ -31,6 +31,7 @@ import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { symbolPath } from '../utils/legend.js';
 
 const MIN_DRAW_WIDTH_PX = 420;
+const MOBILE_DRAW_WIDTH_PX = 580;
 
 export function createBandLine(container, options = {}) {
   const opts = {
@@ -63,6 +64,8 @@ export function createBandLine(container, options = {}) {
 
   let current = null;
   let lastWidth = 0;
+  let lastExpanded = false;
+  let lastMobile = false;
 
   const getItems = () => gMarkers.selectAll('.chart__marker').nodes()
     .sort((a, b) => d3.select(a).datum().month - d3.select(b).datum().month);
@@ -75,7 +78,11 @@ export function createBandLine(container, options = {}) {
     if (!current) return;
     const width = container.clientWidth;
     if (!width) return;
+    const expanded = !!container.closest('.chart-modal');
+    const mobile = window.innerWidth < BREAKPOINTS.medium;
     lastWidth = width;
+    lastExpanded = expanded;
+    lastMobile = mobile;
     const { data, viewState } = current;
     const duration = animate ? getDuration() : 0;
     const t = (selection) => (duration ? selection.transition().duration(duration) : selection);
@@ -88,9 +95,12 @@ export function createBandLine(container, options = {}) {
     const wasFocused = svgNode.contains(document.activeElement);
     const focusedMonth = wasFocused ? d3.select(document.activeElement).datum()?.month : null;
 
-    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
+    const w = Math.max(mobile ? MOBILE_DRAW_WIDTH_PX : MIN_DRAW_WIDTH_PX, width);
     const narrow = w < BREAKPOINTS.small;
-    const h = Math.max(opts.minHeight, Math.min(opts.maxHeight, Math.round(w * opts.heightRatio)));
+    const minH = expanded ? Math.max(460, opts.minHeight) : opts.minHeight;
+    const maxH = expanded ? Math.max(560, Math.round(window.innerHeight * 0.66)) : opts.maxHeight;
+    const ratio = expanded ? Math.max(opts.heightRatio, 0.52) : opts.heightRatio;
+    const h = Math.max(minH, Math.min(maxH, Math.round(w * ratio)));
     const m = CHART_MARGIN;
     const innerW = w - m.left - m.right;
     const innerH = h - m.top - m.bottom;
@@ -136,12 +146,12 @@ export function createBandLine(container, options = {}) {
 
     /* a ring marks a month outside the usual range (also stated in the tooltip and table) */
     gRings.selectAll('circle.chart__outside-ring').data(valued.filter((d) => d.outside), (d) => d.month).join('circle')
-      .attr('class', 'chart__outside-ring').attr('r', 10)
+      .attr('class', 'chart__outside-ring').attr('r', expanded ? 12 : 10)
       .attr('cx', (d) => x(d.month)).attr('cy', (d) => y(d.v2020));
 
     const markers = gMarkers.selectAll('path.chart__marker').data(valued, (d) => d.month).join((enter) => enter
       .append('path').attr('class', 'chart__marker').attr('tabindex', -1).attr('role', 'img').attr('transform', place));
-    markers.attr('d', symbolPath(style.marker || 'circle')).attr('fill', color)
+    markers.attr('d', symbolPath(style.marker || 'circle', expanded ? 92 : 64)).attr('fill', color)
       .attr('stroke', cssVar(style.edgeVar || '--color-surface'))
       .attr('aria-label', (d) => (opts.pointLabel ? opts.pointLabel(d)      // A11Y: every focusable mark is named
         : `${d.name} 2020: ${formatInteger(d.v2020)}`));
@@ -187,7 +197,11 @@ export function createBandLine(container, options = {}) {
 
   return {
     update(data, viewState = {}) { current = { data, viewState }; draw(true); },
-    resize() { if (current && container.clientWidth !== lastWidth) draw(false); },
+    resize() {
+      const expanded = !!container.closest('.chart-modal');
+      const mobile = window.innerWidth < BREAKPOINTS.medium;
+      if (current && (container.clientWidth !== lastWidth || expanded !== lastExpanded || mobile !== lastMobile)) draw(false);
+    },
     destroy() { roving.destroy(); hideTooltip(); svg.remove(); }
   };
 }

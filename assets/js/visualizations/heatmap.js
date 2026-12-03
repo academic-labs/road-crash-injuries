@@ -20,7 +20,7 @@
  *
  */
 import * as d3 from '../utils/d3.js';
-import { cssVar, getDuration } from '../utils/constants.js';
+import { BREAKPOINTS, cssVar, getDuration } from '../utils/constants.js';
 import { formatDecimal } from '../utils/format.js';
 import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus, readableTextColor } from '../utils/a11y.js';
@@ -29,6 +29,7 @@ const MARGIN = { top: 28, right: 8, bottom: 30, left: 52 };
 const LEGEND_HEIGHT = 56;
 const MIN_PRINT_WIDTH_PX = 30;           // print the value in a cell only at this width or wider
 const MIN_DRAW_WIDTH_PX = 440;
+const MOBILE_DRAW_WIDTH_PX = 580;
 let gradientCounter = 0;
 
 export function createHeatmap(container, options = {}) {
@@ -57,6 +58,8 @@ export function createHeatmap(container, options = {}) {
   let current = null;
   let columns = 1;
   let lastWidth = 0;
+  let lastExpanded = false;
+  let lastMobile = false;
 
   const getItems = () => gCells.selectAll('.chart__cell').nodes();
   const roving = makeRovingFocus(svgNode, getItems, { columns: () => columns });
@@ -65,15 +68,21 @@ export function createHeatmap(container, options = {}) {
     if (!current) return;
     const width = container.clientWidth;
     if (!width) return;
+    const expanded = !!container.closest('.chart-modal');
+    const mobile = window.innerWidth < BREAKPOINTS.medium;
     lastWidth = width;
+    lastExpanded = expanded;
+    lastMobile = mobile;
     const { data, viewState } = current;
     const duration = animate ? getDuration() : 0;
 
-    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
+    const w = Math.max(mobile ? MOBILE_DRAW_WIDTH_PX : MIN_DRAW_WIDTH_PX, width);
     columns = data.years.length;
     const innerW = w - MARGIN.left - MARGIN.right;
     const cellW = innerW / columns;
-    const rowH = opts.rowHeight;
+    const rowH = expanded
+      ? Math.max(56, Math.min(72, Math.floor((window.innerHeight * 0.58) / data.ages.length)))
+      : opts.rowHeight;
     const innerH = data.ages.length * rowH;
     svg.attr('width', w).attr('height', MARGIN.top + innerH + MARGIN.bottom + LEGEND_HEIGHT);
 
@@ -118,9 +127,10 @@ export function createHeatmap(container, options = {}) {
       .attr('text-anchor', 'middle').attr('fill', textFill)
       .attr('display', printed ? null : 'none').text((d) => formatDecimal(d.share, 1));
     // The plate is only as wide as the printed value, so it reads as a label, not a stripe
-    const plateW = Math.min(Math.max(0, cellW - 6), 36);
-    groups.select('rect.chart__cell-plate').attr('x', (cellW - plateW) / 2).attr('y', rowH / 2 - 10)
-      .attr('width', plateW).attr('height', 20).attr('fill', light)
+    const plateW = Math.min(Math.max(0, cellW - 8), expanded ? 46 : 36);
+    const plateH = expanded ? 24 : 20;
+    groups.select('rect.chart__cell-plate').attr('x', (cellW - plateW) / 2).attr('y', rowH / 2 - plateH / 2)
+      .attr('width', plateW).attr('height', plateH).attr('fill', light)
       .attr('display', (d) => (printed && !readable(d).passes ? null : 'none'));
 
     const content = (c) => (opts.tooltip ? opts.tooltip({ cell: c }) : {
@@ -170,7 +180,11 @@ export function createHeatmap(container, options = {}) {
 
   return {
     update(data, viewState = {}) { current = { data, viewState }; draw(true); },
-    resize() { if (current && container.clientWidth !== lastWidth) draw(false); },
+    resize() {
+      const expanded = !!container.closest('.chart-modal');
+      const mobile = window.innerWidth < BREAKPOINTS.medium;
+      if (current && (container.clientWidth !== lastWidth || expanded !== lastExpanded || mobile !== lastMobile)) draw(false);
+    },
     destroy() { roving.destroy(); hideTooltip(); svg.remove(); }
   };
 }

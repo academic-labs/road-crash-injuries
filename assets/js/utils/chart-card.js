@@ -21,7 +21,36 @@ import { hideTooltip, setTooltipHost } from './tooltip.js';
 import { createDataTable } from '../visualizations/data-table.js';
 
 const RESIZE_DEBOUNCE_MS = 120;
+// Highlight quantitative figures in chart takeaways while leaving years, "per 100,000" and "aged 65" plain.
+const TAKEAWAY_TOKEN = /\bper\s+100,000\b|\baged\s+\d+\b|\b20\d{2}\s*[\u2013-]\s*20\d{2}\b|\b20\d{2}\b|([+\-\u2212]?\d[\d,]*(?:\.\d+)?%?(?:\s+of\s+\d+)?)/gi;
 let modalState = null;
+
+function setTakeawayContent(node, content) {
+  if (content instanceof Node) {
+    node.replaceChildren(content);
+    return;
+  }
+  const text = content == null ? '' : String(content);
+  if (!text) {
+    node.textContent = '';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  let cursor = 0;
+  for (const match of text.matchAll(TAKEAWAY_TOKEN)) {
+    const start = match.index;
+    const value = match[1];
+    if (!value) continue;
+    if (start > cursor) frag.append(document.createTextNode(text.slice(cursor, start)));
+    const strong = document.createElement('strong');
+    strong.className = 'takeaway-num';
+    strong.textContent = value;
+    frag.append(strong);
+    cursor = start + match[0].length;
+  }
+  if (cursor < text.length) frag.append(document.createTextNode(text.slice(cursor)));
+  node.replaceChildren(frag);
+}
 
 function getZoomModal() {
   if (modalState) return modalState;
@@ -76,7 +105,7 @@ function getZoomModal() {
     open({ headingText, takeawayText, elements, onClose }) {
       if (dialog.open) dialog.close();
       title.textContent = headingText;
-      takeaway.textContent = takeawayText || '';
+      setTakeawayContent(takeaway, takeawayText || '');
       takeaway.hidden = !takeawayText;
       bodySlot.replaceChildren(...elements);
       restore = onClose;
@@ -86,7 +115,7 @@ function getZoomModal() {
     },
     updateCopy({ takeawayText }) {
       if (!dialog.open) return;
-      takeaway.textContent = takeawayText || '';
+      setTakeawayContent(takeaway, takeawayText || '');
       takeaway.hidden = !takeawayText;
     },
     isOpenFor(fn) {
@@ -149,7 +178,8 @@ export function createChartCard(config) {
   zoomButton.setAttribute('aria-label', `Expand ${title}`);
   head.append(heading, zoomButton);
 
-  const takeawayEl = el('p', 'chart-card__takeaway', takeaway);
+  const takeawayEl = el('p', 'chart-card__takeaway');
+  setTakeawayContent(takeawayEl, takeaway);
 
   const help = el('details', 'chart-card__help');
   help.append(el('summary', '', 'How to read this chart'), el('p', '', howToRead));
@@ -157,6 +187,7 @@ export function createChartCard(config) {
   const messageEl = el('div', 'chart-card__message');
   messageEl.hidden = true;
 
+  const scrollHintAnchor = document.createComment(`${id}-scroll-hint-anchor`);
   const scrollHint = el('p', 'chart-card__scroll-hint', 'Scroll sideways to see the full chart \u2192');
   scrollHint.hidden = true;
 
@@ -186,7 +217,7 @@ export function createChartCard(config) {
   const sourceEl = el('p', 'chart-card__source', `Source: ${source}`);
   const caveatEl = el('p', 'chart-card__caveat', caveat);
 
-  root.append(head, takeawayEl, help, messageEl, scrollHint, legendAnchor, legendEl, bodyAnchor, bodyEl, tableEl, actions, sourceEl, caveatEl);
+  root.append(head, takeawayEl, help, messageEl, scrollHintAnchor, scrollHint, legendAnchor, legendEl, bodyAnchor, bodyEl, tableEl, actions, sourceEl, caveatEl);
 
   chart = render(bodyEl);
 
@@ -199,6 +230,8 @@ export function createChartCard(config) {
 
   /* ----- zoom modal ----- */
   const restoreFromModal = () => {
+    delete bodyEl.dataset.expanded;
+    scrollHintAnchor.after(scrollHint);
     legendAnchor.after(legendEl);
     bodyAnchor.after(bodyEl);
     zoomButton.focus();
@@ -210,10 +243,11 @@ export function createChartCard(config) {
 
   zoomButton.addEventListener('click', () => {
     if (tableOpen) setTableOpen(false);
+    bodyEl.dataset.expanded = 'true';
     getZoomModal().open({
       headingText: title,
       takeawayText: takeawayEl.textContent,
-      elements: [legendEl, bodyEl],
+      elements: [scrollHint, legendEl, bodyEl],
       onClose: restoreFromModal
     });
     requestAnimationFrame(() => {
@@ -310,7 +344,7 @@ export function createChartCard(config) {
   }
 
   function setTakeaway(content) {
-    setContent(takeawayEl, content);
+    setTakeawayContent(takeawayEl, content);
     if (modalState?.isOpenFor(restoreFromModal)) {
       modalState.updateCopy({ takeawayText: takeawayEl.textContent });
     }

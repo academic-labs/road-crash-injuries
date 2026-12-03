@@ -24,7 +24,7 @@
  * reviewed by K
  */
 import * as d3 from '../utils/d3.js';
-import { cssVar, getDuration } from '../utils/constants.js';
+import { BREAKPOINTS, cssVar, getDuration } from '../utils/constants.js';
 import { formatInteger, formatRate } from '../utils/format.js';
 import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus, readableTextColor } from '../utils/a11y.js';
@@ -32,6 +32,7 @@ import { describeChart, makeRovingFocus, readableTextColor } from '../utils/a11y
 const GRID = 4;                // 4 x 4 tile grid
 const MAX_TILE = 96;
 const MIN_TILE = 64;
+const MOBILE_MIN_TILE = 92;
 const PAD = 3;                 // gap between tiles
 const LEGEND_HEIGHT = 64;
 
@@ -57,6 +58,8 @@ export function createTileMap(container, options = {}) {
   let current = null;
   let ordered = [];          // tiles in reading order (row, then column)
   let lastWidth = 0;
+  let lastExpanded = false;
+  let lastMobile = false;
 
   /* ---------- keyboard ---------- */
   function getItems() {
@@ -100,11 +103,19 @@ export function createTileMap(container, options = {}) {
     if (!current) return;
     const width = container.clientWidth;
     if (!width) return;
+    const expanded = !!container.closest('.chart-modal');
+    const mobile = window.innerWidth < BREAKPOINTS.medium;
     lastWidth = width;
+    lastExpanded = expanded;
+    lastMobile = mobile;
     const { data, viewState } = current;
     const duration = animate ? getDuration() : 0;
 
-    const size = Math.max(MIN_TILE, Math.min(MAX_TILE, Math.floor(width / GRID)));
+    const minTile = mobile ? MOBILE_MIN_TILE : MIN_TILE;
+    const maxTile = expanded
+      ? Math.max(132, Math.min(164, Math.floor((window.innerHeight * 0.64) / GRID)))
+      : MAX_TILE;
+    const size = Math.max(minTile, Math.min(maxTile, Math.floor(width / GRID)));
     const gridSize = size * GRID;
     svg.attr('width', gridSize).attr('height', gridSize + LEGEND_HEIGHT);
 
@@ -208,7 +219,9 @@ export function createTileMap(container, options = {}) {
       draw(true);
     },
     resize() {
-      if (current && container.clientWidth !== lastWidth) draw(false);
+      const expanded = !!container.closest('.chart-modal');
+      const mobile = window.innerWidth < BREAKPOINTS.medium;
+      if (current && (container.clientWidth !== lastWidth || expanded !== lastExpanded || mobile !== lastMobile)) draw(false);
     },
     destroy() {
       roving.destroy();

@@ -39,8 +39,10 @@ function swatch(item) {
   const color = cssVar(item.colorVar);
   if (item.type === 'band') {
     svg.append(svgEl('rect', { x: 1, y: 2, width: 30, height: 12, fill: color, stroke: cssVar('--color-break'), 'stroke-width': 1 }));
+  } else if (item.type === 'dot') {
+    svg.append(svgEl('circle', { cx: 16, cy: 8, r: 6, fill: color, stroke: cssVar('--color-surface'), 'stroke-width': 1.5 }));
   } else if (item.type === 'ring') {
-    svg.append(svgEl('circle', { cx: 16, cy: 8, r: 6, fill: 'none', stroke: color, 'stroke-width': 2 }));
+    svg.append(svgEl('circle', { cx: 16, cy: 8, r: 6, fill: cssVar('--color-surface'), stroke: color, 'stroke-width': 2 }));
   } else {
     svg.append(svgEl('line', {
       x1: 1, x2: 31, y1: 8, y2: 8, stroke: color, 'stroke-width': 2.5, 'stroke-dasharray': item.dash || null

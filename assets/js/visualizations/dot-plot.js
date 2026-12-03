@@ -28,13 +28,14 @@
  * reviewed by K
  */
 import * as d3 from '../utils/d3.js';
-import { cssVar, getDuration } from '../utils/constants.js';
+import { BREAKPOINTS, cssVar, getDuration } from '../utils/constants.js';
 import { formatInteger } from '../utils/format.js';
 import { attachTooltip, hideTooltip } from '../utils/tooltip.js';
 import { describeChart, makeRovingFocus } from '../utils/a11y.js';
 import { wrapLines } from '../utils/text.js';
 
 const MIN_DRAW_WIDTH_PX = 240;
+const MOBILE_DRAW_WIDTH_PX = 520;
 const NARROW_BELOW_PX = 420;      // below this, use short labels
 const LABEL_WIDE_PX = 150;
 const LABEL_NARROW_PX = 44;
@@ -71,6 +72,8 @@ export function createDotPlot(container, options = {}) {
 
   let current = null;
   let lastWidth = 0;
+  let lastExpanded = false;
+  let lastMobile = false;
 
   /* ---------- keyboard ---------- */
   function getItems() {
@@ -84,18 +87,27 @@ export function createDotPlot(container, options = {}) {
     if (!current) return;
     const width = container.clientWidth;
     if (!width) return;
+    const expanded = !!container.closest('.chart-modal');
+    const mobile = window.innerWidth < BREAKPOINTS.medium;
     lastWidth = width;
+    lastExpanded = expanded;
+    lastMobile = mobile;
     const { data, viewState } = current;
     const duration = animate ? getDuration() : 0;
     const t = (selection) => (duration ? selection.transition().duration(duration) : selection);
 
-    const w = Math.max(MIN_DRAW_WIDTH_PX, width);
+    const w = Math.max(mobile ? MOBILE_DRAW_WIDTH_PX : MIN_DRAW_WIDTH_PX, width);
     const narrow = w < NARROW_BELOW_PX;
     const rows = data.rows.map((row, index) => ({ ...row, index }));
     const stacked = narrow && rows.some((r) => !r.shortLabel);      // label above the dot
-    const labelWidth = stacked ? 0 : narrow ? LABEL_NARROW_PX : opts.labelWidth;
-    const rowHeight = stacked ? opts.stackedRowHeight : opts.rowHeight;
-    const innerW = w - labelWidth - MARGIN.right - (stacked ? 8 : 0);
+    const baseLabelWidth = expanded ? Math.round(opts.labelWidth * 1.15) : opts.labelWidth;
+    const labelWidth = stacked ? 0 : narrow ? LABEL_NARROW_PX : baseLabelWidth;
+    const rowHeight = stacked ? opts.stackedRowHeight : (expanded ? Math.max(54, opts.rowHeight) : opts.rowHeight);
+    const dotRadius = expanded ? 7.5 : DOT_RADIUS;
+    const marginRight = expanded ? 76 : MARGIN.right;
+    const lineHeight = expanded ? 18 : LINE_HEIGHT_PX;
+    const charWidth = expanded ? 7.6 : CHAR_WIDTH_PX;
+    const innerW = w - labelWidth - marginRight - (stacked ? 8 : 0);
     const innerH = rows.length * rowHeight;
     const h = MARGIN.top + innerH + MARGIN.bottom;
     svg.attr('width', w).attr('height', h);
@@ -124,6 +136,8 @@ export function createDotPlot(container, options = {}) {
     const surface = cssVar('--color-surface');
     const rowY = (d) => d.index * rowHeight;
     const dotX = (d) => x(d.value ?? 0);
+    const refX = (d) => x(d.refValue ?? 0);
+    const outerDotX = (d) => (d.refValue == null ? dotX(d) : Math.max(dotX(d), refX(d)));
     const valueText = (d) => (d.value === null ? '\u2013' : d.valueText ?? opts.xFormat(d.value));
     const labelOf = (d) => (narrow && d.shortLabel ? d.shortLabel : d.label);
     const ariaLabel = (d) => (opts.ariaLabel ? opts.ariaLabel(d)
@@ -153,28 +167,29 @@ export function createDotPlot(container, options = {}) {
       .attr('width', w).attr('height', rowHeight);
     // Dot line: the middle of the row, or the lower part when the label sits above it
     const mid = stacked ? rowHeight - 20 : rowHeight / 2;
-    const maxChars = stacked ? Math.floor(w / CHAR_WIDTH_PX) : Math.max(8, Math.floor((labelWidth - 14) / CHAR_WIDTH_PX));
+    const maxChars = stacked ? Math.floor(w / charWidth) : Math.max(8, Math.floor((labelWidth - 14) / charWidth));
     const linesOf = (d) => wrapLines(labelOf(d), maxChars);
     groups.select('text.chart__row-label')
       .attr('x', stacked ? 0 : -10).attr('text-anchor', stacked ? 'start' : 'end')
-      .attr('y', (d) => (stacked ? 14 : rowHeight / 2 + 4.5 - ((linesOf(d).length - 1) * LINE_HEIGHT_PX) / 2))
+      .attr('y', (d) => (stacked ? 14 : rowHeight / 2 + 4.5 - ((linesOf(d).length - 1) * lineHeight) / 2))
       .each(function (d) {
         d3.select(this).selectAll('tspan').data(linesOf(d)).join('tspan')
-          .attr('x', stacked ? 0 : -10).attr('dy', (line, i) => (i === 0 ? 0 : LINE_HEIGHT_PX)).text((line) => line);
+          .attr('x', stacked ? 0 : -10).attr('dy', (line, i) => (i === 0 ? 0 : lineHeight)).text((line) => line);
       });
     const leaders = groups.select('line.chart__leader').attr('y1', mid).attr('y2', mid).attr('x1', 0).attr('stroke', color)
       .attr('display', (d) => (d.value === null ? 'none' : null));
     t(leaders).attr('x2', dotX);
-    const dots = groups.select('circle.chart__dot').attr('cy', mid).attr('fill', color).attr('stroke', surface)
+    const dots = groups.select('circle.chart__dot').attr('cy', mid).attr('r', dotRadius).attr('fill', color).attr('stroke', surface)
       .attr('display', (d) => (d.value === null ? 'none' : null));
     t(dots).attr('cx', dotX);
     // Optional hollow reference dot (for example "Everyone" on C7)
-    groups.select('circle.chart__ref-dot').attr('cy', mid).attr('fill', surface).attr('stroke', muted)
-      .attr('display', (d) => (d.refValue == null ? 'none' : null))
-      .attr('cx', (d) => x(d.refValue ?? 0));
+    const refDots = groups.select('circle.chart__ref-dot').attr('cy', mid).attr('r', dotRadius).attr('fill', surface).attr('stroke', muted)
+      .attr('display', (d) => (d.refValue == null ? 'none' : null));
+    t(refDots).attr('cx', refX);
+    // Keep the value label past the outermost dot so it never collides with a hollow reference dot
     const labels = groups.select('text.chart__value-label').attr('y', mid).attr('dy', '0.32em')
       .attr('text-anchor', 'start').text(valueText);
-    t(labels).attr('x', (d) => dotX(d) + DOT_RADIUS + 6);
+    t(labels).attr('x', (d) => outerDotX(d) + dotRadius + 8);
 
     attachTooltip(groups, tooltipContent);
     groups.on('focus.ring', (event, d) => {
@@ -202,7 +217,9 @@ export function createDotPlot(container, options = {}) {
       draw(true);
     },
     resize() {
-      if (current && container.clientWidth !== lastWidth) draw(false);
+      const expanded = !!container.closest('.chart-modal');
+      const mobile = window.innerWidth < BREAKPOINTS.medium;
+      if (current && (container.clientWidth !== lastWidth || expanded !== lastExpanded || mobile !== lastMobile)) draw(false);
     },
     destroy() {
       roving.destroy();

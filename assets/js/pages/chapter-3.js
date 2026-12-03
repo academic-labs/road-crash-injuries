@@ -17,6 +17,7 @@ import { loadAll } from '../utils/load-data.js';
 import { createState } from '../utils/state.js';
 import { createControlsBar, createRadioGroup } from '../utils/chapter-controls.js';
 import { createChartCard } from '../utils/chart-card.js';
+import { renderLegend } from '../utils/legend.js';
 import { createSankey } from '../visualizations/sankey.js';
 import { createDotPlot } from '../visualizations/dot-plot.js';
 
@@ -269,6 +270,15 @@ async function init() {
       option.group
         ? `For ${option.group.toLowerCase()}, “${top.label}” is the leading crash partner at ${top.valueText} (compared with ${formatPercent(top.raw.everyoneShare)} across all road users).`
         : `Across everyone combined, “${top.label}” accounts for ${top.valueText} of admissions, followed closely by “${second.label}” (${second.valueText}).`
+    );
+    renderLegend(
+      shareCard.legendEl,
+      option.group
+        ? [
+          { label: `${option.group} (printed label)`, type: 'dot', colorVar: '--color-all-road-users' },
+          { label: 'Everyone average', type: 'ring', colorVar: '--color-muted' }
+        ]
+        : []
     );
 
     const jobs = [
