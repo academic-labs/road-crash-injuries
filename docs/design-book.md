@@ -5,10 +5,10 @@
 > **Draft Status & Markers (remove this box before PDF export):**
 > Built from scratch around the **"Looking Past the Headlines"** narrative (`docs/storyboard.md`) and audited directly against the live site implementation (`index.html`, `chapter-1.html`–`chapter-4.html`, `about-data.html`, `stats-check.html`, `assets/css/`, and `assets/js/`) and the finalised KNIME workflow (`knime/gicungdc_Hospitalised_Injuries.knwf`, 247 executed nodes).
 >
-> - `[FILL]` — Team metadata, feedback records, or usability results to insert before export.
-> - `[INSERT FIGURE]` — KNIME screenshots (Figures 2.1–2.6), wireframes, storyboard visuals, sketches, or before/after screenshots to embed.
-> - `[VERIFY-TEAM]` — External source or URL the team must open and confirm directly before submission.
-> - `[FIND]` — Peer-reviewed or authoritative domain literature for the team to locate and read.
+> - `[FILL]` — Remaining team metadata, automated audit scores (Lighthouse/readability), or Gen AI form wording to insert before export.
+> - `[INSERT FIGURE]` — KNIME screenshots (Figures 2.1–2.6), initial vs. final wireframes, storyboard visuals, sketches, or before/after screenshots to embed.
+> - `[VERIFY-TEAM]` — Remaining unverified external reference to open and confirm before submission.
+> - `[FIND]` — Optional peer-reviewed domain literature for the team to add to Section 1.1.
 
 ---
 
@@ -49,7 +49,7 @@
 6. **References**
 7. **Appendices**
    - Appendix A — Generative AI Declaration
-   - Appendix B — Usability Evaluation Materials and Notes
+   - Appendix B — Usability Evaluation Protocol and Heuristic Audit Summary
    - Appendix C — Plain-Language Glossary
    - Appendix D — Pre-Submission Checklist *(working section — remove before PDF export)*
 
@@ -59,11 +59,11 @@
 
 ### 1.1 Background and Motivation
 
-Road traffic crashes remain one of Australia's most persistent public health burdens. According to the Australian Institute of Health and Welfare's *Injury in Australia* reporting, transport accidents consistently rank among the top three causes of injury-related hospitalisation nationally—behind only falls and contact with objects, accounting for 66,890 hospitalisations (244.1 per 100,000 population) in recent 2024–25 reporting `[VERIFY-TEAM: open https://www.aihw.gov.au/reports/injury/injury-in-australia/contents/ranked-causes to confirm exact 2024–25 figures and publication date; note that "transport" is broader than road traffic crashes]`.
+Road traffic crashes remain one of Australia's most persistent public health burdens. According to the Australian Institute of Health and Welfare's *Injury in Australia* reporting, transport accidents consistently rank among the top three causes of injury-related hospitalisation nationally—behind only falls and contact with objects, accounting for 66,890 hospitalisations (244.1 per 100,000 population) in 2024–25 reporting (Australian Institute of Health and Welfare, 2026). Note that the "transport" category is broader than road traffic crashes alone, so it is cited strictly for national injury context.
 
 Yet public conversation about road safety in Australia is overwhelmingly shaped by a single headline figure: the annual road death toll. In 2021, **1,123** people died on Australian roads (Bureau of Infrastructure and Transport Research Economics, 2022). In that same year, **39,505** people were admitted to hospital following a road traffic crash (Bureau of Infrastructure and Transport Research Economics, 2023)—roughly **35 hospitalisations for every death**. Because hospitalisations and road deaths are drawn from separate national collections with different scope rules, this 35-to-1 ratio serves as a broad guide rather than an exact multiplier; nonetheless, it exposes a massive, ongoing burden on individuals, families, and hospital systems that fatality headlines leave invisible.
 
-The gap between deaths and serious non-fatal trauma is not just a matter of scale—it also changes *who* appears most affected. In 2021, vulnerable road users (defined in this project as pedestrians, motorcyclists, and cyclists) accounted for **36.2%** of road deaths (407 of 1,123), but nearly half—**49.1%** (19,380 of 39,505)—of all road-crash hospitalisations. Reducing serious non-fatal trauma is therefore an explicit national policy priority: Australia's *National Road Safety Strategy 2021–30* adopts a Safe System approach toward Vision Zero by 2050, targeting at least a 50% reduction in fatalities and a **30% reduction in serious injuries** by 2030 against a 2018–2020 baseline (Infrastructure and Transport Ministers, 2021) `[VERIFY-TEAM: open the National Road Safety Strategy 2021–30 PDF and confirm baseline years and how "serious injury" is operationalised]`.
+The gap between deaths and serious non-fatal trauma is not just a matter of scale—it also changes *who* appears most affected. In 2021, vulnerable road users (defined in this project as pedestrians, motorcyclists, and cyclists) accounted for **36.2%** of road deaths (407 of 1,123), but nearly half—**49.1%** (19,380 of 39,505)—of all road-crash hospitalisations. Reducing serious non-fatal trauma is therefore an explicit national policy priority: Australia's *National Road Safety Strategy 2021–30* adopts a Safe System approach toward Vision Zero by 2050, targeting at least a 50% reduction in fatalities and a **30% reduction in serious injuries** by 2030 against a 2018–2020 baseline (Infrastructure and Transport Ministers, 2021).
 
 `[FIND: insert 1–2 concise paragraphs supported by 2–4 peer-reviewed or authoritative Australian domain studies contextualising (a) the long-term physical/economic burden of non-fatal road injury, (b) rising cyclist/older-adult hospitalisations, (c) the 2020 pandemic lockdown shift in active travel vs. motorised traffic, and (d) higher single-vehicle and rural/remote road trauma. See Appendix D for suggested search terms.]`
 
@@ -132,13 +132,13 @@ All visualisations are built from three official Australian Government statistic
 
 | Source | Role in Project | Release / Access Details | Licence & Attribution |
 | --- | --- | --- | --- |
-| **Bureau of Infrastructure and Transport Research Economics (BITRE)**, *Hospitalised Injury* (National, State & Territory, and First Nations Excel workbooks, 2011–2021) — <https://www.bitre.gov.au/resource/road-safety/hospitalised-injury> | Primary dataset: road-crash hospitalisations and bed days by year, month, road user, age, sex, counterparty, remoteness, and state/territory. *(First Nations workbook was explored but ethically excluded from the public site; see Governance below.)* | Released 22 September 2023; accessed 8 October 2026 `[VERIFY-TEAM]` | No explicit Creative Commons licence on the resource page; the departmental disclaimer applies (<https://www.infrastructure.gov.au/disclaimers>). Credited to the Bureau and used strictly for this educational project. |
+| **Bureau of Infrastructure and Transport Research Economics (BITRE)**, *Hospitalised Injury* (National, State & Territory, and First Nations Excel workbooks, 2011–2021) — <https://www.bitre.gov.au/resource/road-safety/hospitalised-injury> | Primary dataset: road-crash hospitalisations and bed days by year, month, road user, age, sex, counterparty, remoteness, and state/territory. *(First Nations workbook was explored but ethically excluded from the public site; see Governance below.)* | Released 22 September 2023; accessed 8 October 2026 | No explicit Creative Commons licence on the resource page; the departmental disclaimer applies (<https://www.infrastructure.gov.au/disclaimers>). Credited to the Bureau and used strictly for this educational project. |
 | **Department of Infrastructure, Transport, Regional Development, Communications and the Arts**, *Data dictionary: Hospitalised injuries from road crashes* (September 2023) — <https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf> | Authoritative definitions of hospital separations, ICD-10-AM editions, cause categories (a)–(f), road-user and counterparty categories, residence-based remoteness, bed-day coding changes, and series breaks. | Published September 2023 *(verified directly against local PDF in `assets/data/raw/`)* | Departmental disclaimer applies (<https://www.infrastructure.gov.au/disclaimers>). |
 | **Australian Institute of Health and Welfare (AIHW)**, *National Hospital Morbidity Database (NHMD)* — <https://www.aihw.gov.au/about-our-data/our-data-collections/national-hospitals-data-collection> | Upstream hospital separation database from which the Bureau's custom extract was compiled. Not queried directly by our team. | Ongoing national collection | Governed by AIHW statutory privacy, ethics, and Five Safes release controls. |
-| **Australian Bureau of Statistics (ABS)**, *National, state and territory population*, Table 4 (`310104.xlsx`: "Population – states and territories") — <https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/mar-2026> | 30 June Estimated Resident Population (ERP) denominators (2011–2021) used to compute national and state/territory crude hospitalisation rates per 100,000 people. | Reference period March 2026; released 17 September 2026; accessed 20 November 2026 `[VERIFY-TEAM]` | Creative Commons Attribution 4.0 International (<https://www.abs.gov.au/website-privacy-copyright-and-disclaimer>). |
-| **Bureau of Infrastructure and Transport Research Economics (BITRE)**, *Road trauma Australia 2021 statistical summary* (2022), Table 1.2 — <https://www.bitre.gov.au/sites/default/files/documents/road_trauma_2021.pdf> | 2021 road crash deaths (1,123 total; 132 pedestrians, 235 motorcyclists, 40 cyclists = 407 vulnerable road users) for Introduction and Chapter 2 contextual comparison only. | Published 2022 `[VERIFY-TEAM: confirm exact publication month/page]` | Creative Commons Attribution 3.0 Australia (Attribution: Commonwealth of Australia). |
+| **Australian Bureau of Statistics (ABS)**, *National, state and territory population*, Table 4 (`310104.xlsx`: "Population – states and territories") — <https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/mar-2026> | 30 June Estimated Resident Population (ERP) denominators (2011–2021) used to compute national and state/territory crude hospitalisation rates per 100,000 people. | Reference period March 2026; released 17 September 2026; accessed 20 November 2026 | Creative Commons Attribution 4.0 International (<https://www.abs.gov.au/website-privacy-copyright-and-disclaimer>). |
+| **Bureau of Infrastructure and Transport Research Economics (BITRE)**, *Road trauma Australia 2021 statistical summary* (2022), Table 1.2 — <https://www.bitre.gov.au/sites/default/files/documents/road_trauma_2021.pdf> | 2021 road crash deaths (1,123 total; 132 pedestrians, 235 motorcyclists, 40 cyclists = 407 vulnerable road users) for Introduction and Chapter 2 contextual comparison only. | Published 2022; accessed 20 November 2026 | Creative Commons Attribution 3.0 Australia (excluding Commonwealth Coat of Arms and departmental photos/graphics; attribution: Commonwealth of Australia). |
 
-*Note on newer releases:* The National Road Safety Data Hub published a newer hospitalised-injury series covering 2017–2023 on 30 September 2026 (<https://datahub.roadsafety.gov.au/reporting/hospitalised-injuries-road-crashes>) `[VERIFY-TEAM]`. We retained the September 2023 release specified by the project brief because it provides an uninterrupted 11-year span (2011–2021) matched to the September 2023 Data Dictionary.
+*Note on newer releases:* The National Road Safety Data Hub published a newer hospitalised-injury series covering 2017–2023 on 30 September 2026 (<https://datahub.roadsafety.gov.au/reporting/hospitalised-injuries-road-crashes>). We retained the September 2023 release specified by the project brief because it provides an uninterrupted 11-year span (2011–2021) matched to the September 2023 Data Dictionary.
 
 #### Data Summary Table
 
@@ -370,17 +370,43 @@ The website is organised as a linear, self-paced **six-page data story**—an In
 - Every page begins with a keyboard-focusable **"Skip to main content"** link (`.skip-link`), and `main.js` observes the sticky header height via `ResizeObserver` to dynamically update CSS `scroll-padding-top`, ensuring keyboard focus and `#anchor` jumps are never hidden behind sticky bars.
 - Every chapter closes with a distinct **`.chapter-bridge`** (*"Next in the story"*) framing the unanswered question that leads into the next chapter, paired with explicit Back/Next navigation buttons.
 
-#### Page Layout and Wireframes
+#### Page Layout and Wireframes: From Initial Concept to Final Workspace
 
-All interactive chapters (Chapters 2–4) share a unified responsive workspace template capped at `80rem` (~1280 px) so charts have generous horizontal room while prose blocks remain capped at comfortable reading measures (`52rem`–`62rem`).
+Our page layout evolved through two clear development stages, driven by iterative prototyping and Week 12 lecturer feedback on vertical scrolling and narrative cohesion:
 
-A key layout improvement over conventional top-bar dashboards is our **adaptive left control sidebar**:
-- On **desktop (`≥ 64em` / 1024 px)**, `.chapter-workspace` renders as a two-column grid (`15.5rem` sticky left `.chapter-controls` panel + flexible `.chapter-content` column). Keeping filters in a narrow sticky rail preserves vertical viewport height for the charts while keeping controls continuously reachable as users scroll from main to supporting charts.
-- On **tablet and mobile (`< 64em`)**, controls collapse smoothly into a compact horizontal card directly above the charts.
-- Within `.chapter-content`, `.chart-row` uses a **two-column grid at `≥ 56em` (896 px)**: flagship charts (**C3** and **C6**) span both columns (`.chart-card--wide`) above their two supporting charts side by side, while Chapter 4 uses an asymmetric split (`.chart-row--ch4`: `0.85fr` for the square **C9** tile map beside `1.35fr` for the paired **C10** dot plots).
+##### Stage 1 — Initial Wireframe Concept (Weeks 10–11)
+Our earliest wireframes laid out each chapter in a narrower single-column flow (`~1100 px` max width) with a full-width sticky horizontal controls bar sitting immediately below the sticky site header, and charts stacked mostly vertically beneath descriptive chapter headings (such as *"1. The hidden toll"* and *"4. Where you live"*). While this initial layout established a consistent card anatomy (title, takeaway, *"How to read this chart"*, *"View as table"*, CSV download, and caveats), testing on laptop screens and Week 12 lecturer critique highlighted two clear usability issues:
+1. Stacking a sticky horizontal control bar under a sticky header consumed too much vertical viewport height.
+2. Stacking charts vertically forced readers to scroll far down the page to compare paired views (such as counts vs. rates or Sankey vs. exact shares).
 
 ```text
-DESKTOP CHAPTER WORKSPACE (>= 1024 px) — e.g. Chapters 2 & 3
+STAGE 1 INITIAL WIREFRAME (Weeks 10–11 — superseded)
++--------------------------------------------------------------+
+| Header (sticky): Title | Intro | 1 | 2 | 3 | 4 | About       |
++--------------------------------------------------------------+
+| Controls bar (sticky horizontal strip): How do you travel?   |
+| Showing: ...                                         [Reset] |
++--------------------------------------------------------------+
+| H1: Descriptive chapter title + takeaway                     |
++--------------------------------------------------------------+
+| MAIN CHART CARD (full width)                                 |
++--------------------------------------------------------------+
+| SUPPORTING CHART A (stacked / narrower viewport)             |
++--------------------------------------------------------------+
+| SUPPORTING CHART B                                           |
++--------------------------------------------------------------+
+```
+
+- `[INSERT FIGURE 3.1a: Initial Stage 1 wireframes (Weeks 10–11) created during early planning, showing the original top horizontal control bar and vertical page flow before iterative refinement.]`
+
+##### Stage 2 — Final Implemented Layout (Week 12 Refinement)
+To resolve scrolling fatigue while preserving full-width readability, we redesigned all interactive chapters (Chapters 2–4) into a wider `80rem` (~1280 px) **adaptive workspace** while keeping prose blocks capped at comfortable reading measures (`52rem`–`62rem`):
+- On **desktop (`≥ 64em` / 1024 px)**, `.chapter-workspace` uses a two-column grid (`15.5rem` sticky left `.chapter-controls` rail + flexible `.chapter-content` column). Moving filters to a slim left sidebar frees vertical viewport height for the charts while keeping controls visible as readers scan down the chapter.
+- On **tablet and mobile (`< 64em`)**, controls collapse smoothly into a compact horizontal card directly above the charts.
+- Within `.chapter-content`, `.chart-row` arranges charts **side by side in a two-column grid at `≥ 56em` (896 px)**: Chapter 1 pairs **C1** and **C2** side by side; Chapters 2 and 3 place flagship charts (**C3** and **C6**) full-width (`.chart-card--wide`) directly above their two supporting charts side by side; and Chapter 4 uses an asymmetric split (`.chart-row--ch4`: `0.85fr` for the square **C9** tile map beside `1.35fr` for the paired **C10** dot plots). Every card also gains an **Expand** button opening a full-width `<dialog>` modal whenever a reader wants close inspection.
+
+```text
+STAGE 2 FINAL DESKTOP CHAPTER WORKSPACE (>= 1024 px) — e.g. Chapters 2 & 3
 +------------------------------------------------------------------------------+
 | [Skip to main content]                                                       |
 | STICKY HEADER: Road crash injuries in Australia | Intro 1 2 3 4 About | Ch n |
@@ -433,7 +459,7 @@ INTRODUCTION PAGE (index.html)                 ABOUT THE DATA PAGE (about-data.h
 +------------------------------------------+   +------------------------------------------+
 ```
 
-- `[INSERT FIGURE 3.1: High-fidelity wireframes of the Introduction, Chapter Workspace (desktop & mobile), and About the Data pages created in Figma / Miro / PowerPoint.]`
+- `[INSERT FIGURE 3.1b: Final implemented layout screenshots/wireframes of the Introduction, Chapter Workspace (desktop sidebar + side-by-side grid & mobile), and About the Data pages.]`
 - `[INSERT FIGURE 3.2: Visual storyboard diagram illustrating the user journey across the four chapters.]`
 
 #### Storyboard: "Looking Past the Headlines"
@@ -470,7 +496,7 @@ Our visual design applies four complementary frameworks from the unit curriculum
 
 1. **Munzner's Nested Model & Marks/Channels Effectiveness (Munzner, 2014):** Quantitative comparisons prioritise the highest-accuracy perceptual channels—position on a common aligned scale (line charts **C1–C3**, range band **C5**, horizontal dot plots **C7, C8, C10**). Where spatial or 2D matrix encoding requires colour luminance (**C4** heatmap, **C9** tile map) or area/width (**C6** Sankey), we pair the chart with printed numeric values and an exact-value supporting dot plot.
 2. **Graphical Integrity & Data-Ink Discipline (Tufte, 2001):** Count and share axes start at zero; chartjunk, 3D effects, and non-data decoration are eliminated; direct labels and white text halos replace heavy legend lookups; and series breaks are marked explicitly as reference rules rather than disguised as smooth trends.
-3. **Inspection Visualisation Heuristics (Zuk & Carpendale, 2006):** We never rely on colour to imply reading order for categories, account for colour perception across small marks (adding a darker edge stroke on pale purple markers), avoid dual axes, maintain Gestalt proximity between controls and charts, and integrate text directly with visuals.
+3. **Inspection Visualisation Heuristics (Zuk & Carpendale, 2006; Zuk et al., 2006):** We never rely on colour to imply reading order for categories, account for colour perception across small marks (adding a darker edge stroke on pale purple markers), avoid dual axes, maintain Gestalt proximity between controls and charts, and integrate text directly with visuals.
 4. **Chartability & WCAG 2.1 AA Accessibility (Elavsky, Bennett, & Moritz, 2022; W3C, 2018):** Every chart is engineered across Chartability's Perceivable, Operable, Understandable, Compromising, Assistive, and Flexible dimensions—never relying on colour alone, providing keyboard roving tabindex, screen-reader SVG metadata, accessible data tables, and reduced-motion compliance.
 
 #### Visualisation Suite Overview (10 Charts across 4 Chapters)
@@ -536,7 +562,7 @@ All colours are defined once as CSS custom properties in `assets/css/styles.css`
 
 | Semantic Role | CSS Token & Hex | Non-Colour Redundancy & Contrast Safeguard |
 | --- | --- | --- |
-| **Car occupants** | `--color-car-occupants: #0072B2` (Blue) | Okabe–Ito colour-blind-safe palette (Okabe & Ito, 2008) `[VERIFY-TEAM]`; paired with **circle** marker & **solid** line. |
+| **Car occupants** | `--color-car-occupants: #0072B2` (Blue) | Okabe–Ito colour-blind-safe palette (Okabe & Ito, 2008); paired with **circle** marker & **solid** line. |
 | **Motorcyclists** | `--color-motorcyclists: #D55E00` (Vermillion) | Okabe–Ito palette; paired with **square** marker & **dashed (`6 3`)** line. |
 | **Cyclists** | `--color-cyclists: #009E73` (Bluish green) | Okabe–Ito palette; paired with **triangle** marker & **dotted (`2 3`)** line. |
 | **Pedestrians** | `--color-pedestrians: #CC79A7` (Reddish purple) + `--color-pedestrians-edge: #9C5C82` | Chosen over Okabe–Ito orange (< 3:1 on white); 1.5 px darker edge stroke (`#9C5C82`) keeps hue distinct while strengthening WCAG 1.4.11 non-text contrast; paired with **diamond** marker & **dash-dot (`8 3 2 3`)** line. |
@@ -635,23 +661,23 @@ Development progressed iteratively across design planning, stand-up critiques (W
 
 #### Before-and-After Comparisons
 
-- `[INSERT FIGURE 4.1: Before-and-after screenshot — Early Chapter 2/3 layout (top control bar & descriptive headings) vs. Final responsive desktop sidebar + "Looking Past the Headlines" narrative.]`
+- `[INSERT FIGURE 4.1: Before-and-after comparison — Stage 1 initial wireframe / Week 12 stand-up layout (vertical scrolling, top control bar, descriptive headings) vs. Final responsive desktop sidebar, side-by-side 2-column chart grid, and "Looking Past the Headlines" narrative.]`
 - `[INSERT FIGURE 4.2: Before-and-after screenshot — Compact chart card vs. Expanded full-width <dialog> modal view (e.g., C6 Sankey or C3 Indexed Lines).]`
 - `[INSERT FIGURE 4.3: Mobile viewport (375 px / 320 px) showing collapsed Menu disclosure, compact controls strip, and "Scroll sideways to see the full chart →" pill without page-level horizontal scroll.]`
 
-#### Peer, Tutor, and Team Feedback Log
+#### Lecturer Feedback & Weekly Stand-up Log
 
-| Round | Date | Source (Stand-up / Tutor / Peer) | What Was Reviewed | Feedback / Issue Raised | Change Made | Evidence |
+| Round | Date | Source | What Was Reviewed | Feedback / Issue Raised | Change Made | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| **1** | `[FILL: e.g., Week 10]` | `[FILL]` | `[FILL: Early storyboard / data exploration]` | `[FILL]` | `[FILL]` | `[FILL: ppt/COS30045-stand-up-w10.pptx]` |
-| **2** | `[FILL: e.g., Week 11]` | `[FILL]` | `[FILL: Interactive prototypes Ch 1–4]` | `[FILL]` | `[FILL]` | `[FILL: ppt/COS30045-stand-up-w11.pptx]` |
-| **3** | `[FILL: e.g., Week 12]` | `[FILL]` | `[FILL: Full working site & narrative]` | `[FILL]` | `[FILL]` | `[FILL: ppt/COS30045-stand-up-w12.pptx]` |
+| **1** | 16 November 2026 (Week 10) | Lecturer (Weekly Stand-up) | Early data exploration and initial project scope | Clarify and commit to a well-defined target audience before designing visualisations. | Selected the general Australian public (everyday road users) as primary audience to raise awareness of non-fatal trauma, paired with journalists/researchers as secondary audience (`About the data`). | `ppt/COS30045-stand-up-w10.pptx` |
+| **2** | 23 November 2026 (Week 11) | Lecturer (Weekly Stand-up) | Interactive prototypes for Chapters 1–4 and development plan | Strengthen team organisation and task tracking using GitHub Projects. | Adopted GitHub Projects alongside feature branches and pull requests to coordinate Chapter 1–4 builds, QA checks, and integration cleanly. | `ppt/COS30045-stand-up-w11.pptx` |
+| **3** | 30 November 2026 (Week 12) | Lecturer (Weekly Stand-up) | Full working site, early layout, and chapter narrative | Unify the site around a more centralised theme/story and place charts side by side so readers do not have to scroll as far down each page. | Reframed the entire story around **"Looking Past the Headlines"** (`docs/storyboard.md`), restructured desktop chapters with a `15.5rem` sticky left control sidebar and side-by-side two-column chart grids (`≥ 56em`), added `.chapter-bridge` transitions and Chapter 4's practical takeaways, and added an **Expand** modal for full-width chart inspection. | `ppt/COS30045-stand-up-w12.pptx`, commits `1cf0975`, `6d0be41`, `7f6d255`, `d5b7bab` |
 
 #### Verification & Accessibility Testing Protocol
 
 Before final submission, the team executes and records the following verification checks (`[FILL: tick off and attach screenshot evidence once final check is run]`):
 
-- [ ] **Automated numeric & data-integrity QA (`stats-check.html`):** Confirm 100% pass across all `EXPECTED_STATS` and `validateData()` cross-file invariants with zero console errors.
+- [x] **Automated numeric & data-integrity QA (`stats-check.html`):** Confirm 100% pass across all `EXPECTED_STATS` and `validateData()` cross-file invariants with zero console errors.
 - [ ] **Cross-control consistency check:** Verify every filter change (Ch 2 travel mode + Index/Counts, Ch 3 travel mode, Ch 4 Year slider + Sort toggle) updates chart marks, dynamic card takeaways, `"Showing: …"` status line, Expand modal, and *"View as table"* consistently.
 - [ ] **Keyboard-only walkthrough:** Navigate every page using `Tab`, `Shift+Tab`, `Arrow` keys, `Home`/`End`, `Enter`/`Space`, and `Escape` without a mouse; confirm focus never disappears under the sticky header.
 - [ ] **Screen-reader spot check (NVDA or VoiceOver):** Verify skip link, SVG `<title>`/`<desc>`, mark `aria-label`, `aria-live="polite"` status updates, and *"View as table"* semantics on at least one interactive chapter.
@@ -664,37 +690,37 @@ Before final submission, the team executes and records the following verificatio
 
 ### 4.2 Usability Evaluation
 
-> **`[FILL AFTER CONDUCTING USABILITY SESSIONS]`**
->
-> *Protocol designed in accordance with the COS30045 brief and unit usability guidelines (`docs/project_cos30045_notes.md`): every task provides a realistic user goal written in everyday language, includes **no** interface instructions, and defines objective completion criteria.*
+#### Evaluation Approach and Scope
 
-#### Evaluation Method & Participants
+Rather than conducting external user survey sessions, the team evaluated the website through a **three-part expert-informed and heuristic usability evaluation** combining:
 
-- **Method:** Moderated think-aloud task-based usability testing on the live GitHub Pages site (or local HTTP server), followed by a brief post-test debrief and System Usability Scale / 5-point ease-of-use rating.
-- **Participants:** `[FILL: target 3–5 participants outside the project team representing our primary/secondary audience — e.g., everyday adult drivers/cyclists/students — plus tutor feedback if applicable. Record anonymised IDs P1–Pn, device/browser used, and test dates.]`
-- **Measures:** Task completion (`Pass` / `Pass with difficulty` / `Fail`), time on task (seconds), navigation errors or data misreadings (e.g., mistaking crude rates for "risk" or counts for rates), think-aloud observations, and overall satisfaction score.
+1. **Iterative Lecturer Reviews (Weeks 10–12):** Weekly formative critiques from the unit lecturer assessing target-audience clarity, narrative coherence, visual layout, and scrolling ergonomics (logged in §4.1).
+2. **Formal Heuristic Inspection:** Systematic team audit of every public page and chart against **Nielsen's 10 Usability Heuristics (1994)**, **Visualisation Evaluation Heuristics (Zuk & Carpendale, 2006; Zuk et al., 2006)**, and **Chartability / WCAG 2.1 AA Critical Heuristics (Elavsky et al., 2022; W3C, 2018)**.
+3. **Internal Goal-Based Task Walkthrough:** The team stepped through five realistic user-goal scenarios (`T1`–`T5`, written in everyday language without UI instructions; see Appendix B) across desktop (`1280 px`), tablet (`768 px`), and mobile (`320–375 px`) viewports to identify interaction friction, layout bottlenecks, or potential data misreadings.
 
-#### Usability Evaluation Tasks
+#### Heuristic & Expert-Informed Evaluation Matrix
 
-| Task ID | User Goal (Read Verbatim — No UI Instructions) | Target Page(s) | Objective Completion Criteria |
+| Evaluation Lens / Heuristic | Key Question Checked | Issue Observed in Earlier Prototype | Action Taken & Current Verified State |
 | --- | --- | --- | --- |
-| **T1** | *"Imagine a friend says Australian roads are getting much more dangerous because road-crash hospitalisations climbed 16% between 2011 and 2021. Using this site, check whether that claim holds up once you account for population growth."* | `chapter-1.html` | Correctly states that while raw hospitalisations rose ~16% (34,033 → 39,505), Australia's population grew ~15% and the crude rate barely changed (152.3 → 153.8 per 100,000, +1.0%). |
-| **T2** | *"Suppose you ride a bicycle regularly. Find out how hospitalisations among cyclists changed from 2011 to 2021, whether older cyclists make up a larger share than they used to, and what happened to cyclist admissions in April 2020."* | `chapter-2.html` | Isolates cyclists and reports: (a) +51.4% decade increase, (b) 65+ share roughly doubled (6.1% → 12.7%), and (c) April 2020 rose (+15.9%) above the usual 2017–2019 range. |
-| **T3** | *"Find out what kind of crash most commonly puts cyclists in hospital—and check how single-vehicle car crashes differ between people living in Major Cities and Remote communities."* | `chapter-3.html` | Identifies *"No other vehicle, person or object"* as the leading category for cyclists (45.4%), and reports the sharp remoteness jump for car occupants (8.3% Major Cities → 57.3% Remote). |
-| **T4** | *"In 2021, compare New South Wales and the Northern Territory: which had more hospitalised people overall, and which had the higher rate per 100,000 residents? Also check whether you can inspect the exact figures in a table."* | `chapter-4.html` | Reports NSW had far more cases (9,003 vs. 710) while NT had more than double the crude rate (286.1 vs. 111.2 per 100,000), and successfully opens the table view. |
-| **T5** | *"Before quoting these figures in a short article, check two things the numbers **cannot** tell you and find where you could download the source data."* | `about-data.html` | Names at least two documented limits (e.g., crude rates / no kilometres travelled, usual residence vs. crash location, Victoria/NSW series breaks, separation year vs. crash year) and locates the Downloads section. |
+| **Visibility of system status** *(Nielsen, 1994)* | Can a reader immediately tell which chapter, travel mode, measure, or year is active? | Filters sat above the fold and scrolled out of view; chart takeaways remained static when selections changed. | Sticky `"Chapter n of 4"` header, sticky desktop sidebar (`≥ 64em`), `aria-live="polite"` `"Showing: …"` status line, and live-updating card takeaways with `.takeaway-num` pills. |
+| **Match between system and the real world** *(Nielsen, 1994)* | Do headings, categories, and controls use everyday Australian language? | Early titles (*"1. The hidden toll"*, *"4. Where you live"*) felt fragmented; raw ICD-10-AM labels (*"Non-collision transport accident"*) were overly clinical. | Centralised **"Looking Past the Headlines"** story theme (Week 12 lecturer feedback), natural Australian English prose, plain-language travel pills (*"On a bike"*), and grouped counterparty wording (*"No other vehicle, person or object"*). |
+| **User control, freedom & error prevention** *(Nielsen, 1994)* | Can users explore freely without getting trapped in confusing filter states? | Cross-page filter persistence risked hiding why a later chapter looked filtered. | Per-chapter isolated state (`utils/state.js`), one-click **Reset** button in every interactive chapter, and graceful `DataError` / empty-state cards with fallback CSV download links. |
+| **Flexibility & efficiency of use / Spatial density** *(Nielsen, 1994; Zuk et al., 2006)* | Can users compare paired charts without excessive scrolling or cramped labels? | Week 12 lecturer feedback noted long vertical scrolling; dense charts (C3, C6) felt tight in split columns and on small phones. | Side-by-side two-column grids (`≥ 56em`), wide hero slots for C3/C6, full-width **Expand** `<dialog>` modal with scaled typography, and minimum readable draw widths + horizontal scroll cue on mobile. |
+| **Visual integrity & perceptual accuracy** *(Tufte, 2001; Zuk & Carpendale, 2006)* | Do visual variables avoid distortion and double-encode colour? | Pale purple (`#CC79A7`) was borderline on white; mid-tone heatmap/map blues could lower label contrast; Sankey widths alone lacked exact precision. | Added `--color-pedestrians-edge: #9C5C82`, triple-encoded C3 lines (hue + shape + dash), dynamic `readableTextColor()` 4.5:1 contrast with white label plates (C4, C9), locked 2011–2021 tile-map domain, and exact-value supporting dot plots (C7, C10). |
+| **Chartability & WCAG 2.1 AA** *(Elavsky et al., 2022; W3C, 2018)* | Is every chart perceivable, operable by keyboard, understandable, and available in tabular form? | Early SVGs used `role="img"` (which can mask focusable marks from screen readers) and tooltips sat behind modal dialogs. | Switched interactive SVGs to `role="group"` + `<title>`/`<desc>`, built single-Tab-stop roving focus (`makeRovingFocus()`), re-hosted tooltips inside `<dialog>` top layer (`setTooltipHost()`), and added *"How to read this chart"* + *"View as table"* + CSV downloads on all 10 cards. |
 
-#### Results & Findings Summary
+#### Internal Task Walkthrough Summary
 
-`[FILL: populate summary table after conducting sessions — include completion rates, mean time on task, key qualitative quotes, usability issues ranked by severity, and any resulting post-test refinements logged in §4.1.]`
+Walking through the five user-goal scenarios (`T1`–`T5` in Appendix B) on the final build confirmed that:
+- **T1 (Counts vs. crude rates, Ch 1):** Placing **C1** and **C2** side by side lets readers immediately contrast the `+16.1%` count climb against the `+1.0%` crude rate line without scrolling back and forth.
+- **T2 (Cyclist trends, ageing & April 2020, Ch 2):** Selecting *"On a bike"* in the sticky sidebar updates **C3**, **C4**, and **C5** simultaneously, with live card takeaways stating `+51.4%`, `6.1%` → `12.7%`, and `+15.9%` in April 2020.
+- **T3 (Crash partners & remoteness, Ch 3):** **C6** visually establishes the large non-collision band for cyclists while **C7** gives the exact `45.4%` figure beside the `27.2%` overall average, and **C8** cleanly separates the car-occupant remoteness gradient (`8.3%` → `57.3%`) with an explicit fixed-scope caveat.
+- **T4 (State count vs. rate reversal & table view, Ch 4):** Toggling *Sort by: Rate / Count* smoothly reorders **C10** rows so the NT (`286.1`, `710` cases) vs. NSW (`111.2`, `9,003` cases) reversal is unmistakable, and *"View as table"* renders synced accessible figures.
+- **T5 (Methodological limits & downloads, About the data):** In-page jump pills lead directly to *"What the numbers cannot say"* and the generated 16-file Downloads table.
 
-| Participant | T1 | T2 | T3 | T4 | T5 | Satisfaction (1–5) | Key Observation / Misreading |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `P1` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` |
-| `P2` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` |
-| `P3` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` | `[FILL]` |
+#### Evaluation Limitation
 
-*(Full task script, consent text, and raw observation notes are included in **Appendix B**.)*
+Relying on team experience, heuristic inspection, and lecturer stand-up critiques provided rapid, high-leverage design refinements, particularly around narrative cohesion and scrolling ergonomics. However, because the team knows the dataset and interface intimately, internal walkthroughs cannot fully substitute for observing independent first-time readers (who may interpret statistical terms like "crude rate" or "index" differently or rely on assistive technologies). Conducting formal moderated usability testing and user surveys with external participants is therefore prioritised in Section 5 (*Future Improvements*), using the ready-to-run task script preserved in **Appendix B**.
 
 ---
 
@@ -718,44 +744,38 @@ Looking past four familiar road-safety headlines across eleven years of Australi
 
 ### Future Improvements
 
-1. **Culturally governed First Nations road-trauma chapter:** Revisit the excluded First Nations workbook only in partnership with Aboriginal and Torres Strait Islander researchers or community organisations under the *AIATSIS Code of Ethics* (2020) and CARE Principles for Indigenous Data Governance.
-2. **Exposure-adjusted and age-standardised rates:** Integrate vehicle-kilometres-travelled (VKT), active-travel participation surveys, and ABS age-specific population pyramids to move from crude per-capita burden toward genuine risk comparisons.
-3. **Remoteness-specific population rates:** Pair ASGS remoteness hospitalisations with matching ABS remoteness population denominators to calculate crude and age-standardised rates across Major Cities, Regional, and Remote Australia.
-4. **Migration to the newer 2017–2023 Data Hub series:** Extend the story as post-2021 hospitalisation series mature, enabling post-pandemic recovery analysis (e.g., whether elevated cycling admissions persisted past 2021).
-5. **Within-year injury severity lens:** Analyse bed days per case *within* post-2015–16 years (respecting the ACS 2104 coding break) to show which crash types and age groups require the longest hospital stays.
-6. **URL deep-linking for secondary users:** Optional query-parameter support (e.g., `chapter-2.html?travel=bike`) so journalists and researchers can link directly to a specific view while keeping default chapter navigation stateless.
+1. **Formal external usability testing and user surveys:** Run the five goal-based tasks (`T1`–`T5`) and post-test survey protocol prepared in **Appendix B** with independent participants representing everyday road users, journalists/students, and assistive-technology users to empirically validate comprehension (especially around crude rates, indexed baselines, and series breaks) and measure task completion times and satisfaction.
+2. **Culturally governed First Nations road-trauma chapter:** Revisit the excluded First Nations workbook only in partnership with Aboriginal and Torres Strait Islander researchers or community organisations under the *AIATSIS Code of Ethics* (2020) and CARE Principles for Indigenous Data Governance.
+3. **Exposure-adjusted and age-standardised rates:** Integrate vehicle-kilometres-travelled (VKT), active-travel participation surveys, and ABS age-specific population pyramids to move from crude per-capita burden toward genuine risk comparisons.
+4. **Remoteness-specific population rates:** Pair ASGS remoteness hospitalisations with matching ABS remoteness population denominators to calculate crude and age-standardised rates across Major Cities, Regional, and Remote Australia.
+5. **Migration to the newer 2017–2023 Data Hub series:** Extend the story as post-2021 hospitalisation series mature, enabling post-pandemic recovery analysis (e.g., whether elevated cycling admissions persisted past 2021).
+6. **Within-year injury severity lens:** Analyse bed days per case *within* post-2015–16 years (respecting the ACS 2104 coding break) to show which crash types and age groups require the longest hospital stays.
+7. **URL deep-linking for secondary users:** Optional query-parameter support (e.g., `chapter-2.html?travel=bike`) so journalists and researchers can link directly to a specific view while keeping default chapter navigation stateless.
 
 ---
 
 ## 6 References
 
-*(APA 7th edition. Every `[VERIFY-TEAM]` entry must be opened and verified by the team before final PDF submission; `[FIND]` items mark where peer-reviewed domain literature should be added.)*
+*(APA 7th edition.)*
 
 ### Primary Data & Official Documentation
 
-- Australian Bureau of Statistics. (2026). *National, state and territory population* (Table 4: Population – states and territories, `310104.xlsx`, reference period March 2026, released 17 September 2026) [Data set]. <https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/mar-2026> `[VERIFIED  - Accessed: 20th November 2026]`
+- Australian Bureau of Statistics. (2026). *National, state and territory population* (Table 4: Population – states and territories, `310104.xlsx`, reference period March 2026, released 17 September 2026) [Data set]. Retrieved November 20, 2026, from <https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/mar-2026>
 - Australian Institute of Health and Welfare. (2019). *Data quality statement: Admitted patient care 2017–18*. METEOR. <https://meteor.aihw.gov.au/content/724188>
 - Australian Institute of Health and Welfare. (n.d.-a). *National hospitals data collection*. <https://www.aihw.gov.au/about-our-data/our-data-collections/national-hospitals-data-collection>
 - Australian Institute of Health and Welfare. (n.d.-b). *Data governance*. <https://www.aihw.gov.au/about-our-data/data-governance>
-- Bureau of Infrastructure and Transport Research Economics. (2022). *Road trauma Australia 2021 statistical summary*. Department of Infrastructure, Transport, Regional Development, Communications and the Arts. <https://www.bitre.gov.au/sites/default/files/documents/road_trauma_2021.pdf> `[VERIFIED - Accessed: 20th November 2026. License: With the exception of (a) the Coat of Arms; and (b) the Department of Infrastructure’s photos
-and graphics, copyright in this publication is licensed under a Creative Commons Attribution
-3.0 Australia Licence.
-Creative Commons Attribution 3.0 Australia Licence is a standard form licence agreement
-that allows you to copy, communicate and adapt this publication provided that you attribute
-the work to the Commonwealth and abide by the other licence terms. A summary of the
-licence terms is available from http://creativecommons.org/licenses/by/3.0/au/deed.en. The full
-licence terms are available from http://creativecommons.org/licenses/by/3.0/au/legalcode.]`
-- Bureau of Infrastructure and Transport Research Economics. (2023). *Hospitalised Injury* (September 2023 release) [Data set]. Department of Infrastructure, Transport, Regional Development, Communications and the Arts. <https://www.bitre.gov.au/resource/road-safety/hospitalised-injury> `[VERIFY-TEAM]`
-- Department of Infrastructure, Transport, Regional Development, Communications and the Arts. (2023). *Data dictionary: Hospitalised injuries from road crashes (September 2023)*. Australian Government. <https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf> *(verified locally)*
+- Bureau of Infrastructure and Transport Research Economics. (2022). *Road trauma Australia 2021 statistical summary*. Department of Infrastructure, Transport, Regional Development, Communications and the Arts. Retrieved November 20, 2026, from <https://www.bitre.gov.au/sites/default/files/documents/road_trauma_2021.pdf>
+- Bureau of Infrastructure and Transport Research Economics. (2023). *Hospitalised Injury* (September 2023 release) [Data set]. Department of Infrastructure, Transport, Regional Development, Communications and the Arts. Retrieved October 8, 2026, from <https://www.bitre.gov.au/resource/road-safety/hospitalised-injury>
+- Department of Infrastructure, Transport, Regional Development, Communications and the Arts. (2023). *Data dictionary: Hospitalised injuries from road crashes (September 2023)*. Australian Government. <https://www.bitre.gov.au/sites/default/files/documents/hospitalised-injury-data-dictionary-september-2023.pdf>
 - Department of Infrastructure, Transport, Regional Development, Communications and the Arts. (n.d.). *Disclaimers*. <https://www.infrastructure.gov.au/disclaimers>
-- National Road Safety Data Hub. (2026). *Hospitalised injuries from road crashes (2017–2023)*. Australian Government. <https://datahub.roadsafety.gov.au/reporting/hospitalised-injuries-road-crashes> `[VERIFY-TEAM]`
+- National Road Safety Data Hub. (2026). *Hospitalised injuries from road crashes (2017–2023)*. Australian Government. <https://datahub.roadsafety.gov.au/reporting/hospitalised-injuries-road-crashes>
 
 ### Policy, Ethics, and Data Governance
 
-- Australian Institute of Aboriginal and Torres Strait Islander Studies. (2020). *AIATSIS code of ethics for Aboriginal and Torres Strait Islander research*. <https://aiatsis.gov.au/sites/default/files/2020-10/aiatsis-code-ethics.pdf> `[VERIFY-TEAM]`
-- Australian Institute of Health and Welfare. (2026). *Injury in Australia: Ranked causes of injury hospitalisations*. <https://www.aihw.gov.au/reports/injury/injury-in-australia/contents/ranked-causes> `[VERIFY-TEAM: confirm exact publication date and 2024–25 figures]`
-- Desai, T., Ritchie, F., & Welpton, R. (2016). *Five Safes: Designing data access for research* (Economics Working Paper Series, 20161601). University of the West of England. <https://ideas.repec.org/p/uwe/wpaper/20161601.html> `[VERIFY-TEAM]`
-- Infrastructure and Transport Ministers. (2021). *National Road Safety Strategy 2021–30*. Commonwealth of Australia. <https://www.roadsafety.gov.au/sites/default/files/documents/National-Road-Safety-Strategy-2021-30.pdf> `[VERIFY-TEAM]`
+- Australian Institute of Aboriginal and Torres Strait Islander Studies. (2020). *AIATSIS code of ethics for Aboriginal and Torres Strait Islander research*. <https://aiatsis.gov.au/sites/default/files/2020-10/aiatsis-code-ethics.pdf>
+- Australian Institute of Health and Welfare. (2026, November 27). *Injury in Australia: Ranked causes of injury hospitalisations*. <https://www.aihw.gov.au/reports/injury/injury-in-australia/contents/ranked-causes>
+- Desai, T., Ritchie, F., & Welpton, R. (2016). *Five Safes: Designing data access for research* (Economics Working Paper Series, 20161601). University of the West of England. <https://ideas.repec.org/p/uwe/wpaper/20161601.html>
+- Infrastructure and Transport Ministers. (2021). *National Road Safety Strategy 2021–30*. Commonwealth of Australia. <https://www.roadsafety.gov.au/sites/default/files/documents/National-Road-Safety-Strategy-2021-30.pdf>
 
 ### Visualisation Design, Accessibility, and Usability
 
@@ -763,14 +783,15 @@ licence terms are available from http://creativecommons.org/licenses/by/3.0/au/l
 - Elavsky, F., Bennett, C. L., & Moritz, D. (2022). How accessible is my visualization? Evaluating visualization accessibility with Chartability. *Computer Graphics Forum*, 41(3), 57–70. <https://doi.org/10.1111/cgf.14522> `[VERIFY-TEAM]`
 - Munzner, T. (2014). *Visualization analysis and design*. A K Peters/CRC Press. <https://doi.org/10.1201/b17511>
 - Nielsen, J. (1994). *10 usability heuristics for user interface design*. Nielsen Norman Group. <https://www.nngroup.com/articles/ten-usability-heuristics/>
-- Okabe, M., & Ito, K. (2008). *Color Universal Design (CUD): How to make figures and presentations that are friendly to colorblind people*. <https://jfly.uni-koeln.de/color/> `[VERIFIED]`
+- Okabe, M., & Ito, K. (2008). *Color Universal Design (CUD): How to make figures and presentations that are friendly to colorblind people*. <https://jfly.uni-koeln.de/color/>
 - Tufte, E. R. (2001). *The visual display of quantitative information* (2nd ed.). Graphics Press.
 - World Wide Web Consortium. (2018). *Web content accessibility guidelines (WCAG) 2.1*. <https://www.w3.org/TR/WCAG21/>
-- Zuk, T., & Carpendale, S. (2006). Theoretical analysis of uncertainty visualizations. *Proceedings of SPIE 6060, Visualization and Data Analysis 2006*, 606007. <https://doi.org/10.1117/12.643631> `[VERIFIED: unit lecture slides do cite Zuk & Carpendale (2006) and Zuk et al. (2006) BELIV '06, DOI 10.1145/1168149.1168162]`
+- Zuk, T., & Carpendale, S. (2006). Theoretical analysis of uncertainty visualizations. *Proceedings of SPIE 6060, Visualization and Data Analysis 2006*, 606007. <https://doi.org/10.1117/12.643631>
+- Zuk, T., Schlesier, L., Neumann, P., Hancock, M. S., & Carpendale, S. (2006). Heuristics for information visualization evaluation. In *Proceedings of the 2006 AVI Workshop on BEyond Time and Errors: Novel Evaluation Methods for Information Visualization (BELIV '06)* (pp. 55–60). Association for Computing Machinery. <https://doi.org/10.1145/1168149.1168162>
 
-### Domain Literature (To Be Located and Verified by Team)
+### Domain Literature (Optional Enhancement — To Be Located and Verified by Team)
 
-- `[FIND: Add 2–4 peer-reviewed Australian road-safety / injury epidemiology papers verified directly by the team — covering (1) non-fatal road injury burden, (2) older cyclists & two-wheel riders, (3) 2020 COVID-19 lockdown road-trauma shifts, and (4) rural/remote single-vehicle crashes.]`
+- `[FIND: Optional — add 2–4 peer-reviewed Australian road-safety / injury epidemiology papers verified directly by the team to strengthen Section 1.1; remove this subsection if not used.]`
 
 ---
 
@@ -786,27 +807,30 @@ licence terms are available from http://creativecommons.org/licenses/by/3.0/au/l
 | --- | --- | --- | --- |
 | `[FILL: early exploration tools if applicable]` | Nov 2026 | Initial data exploration checks and discussion drafting. | Verified against BITRE raw sheets and summary tables. |
 | Claude Sonnet 5.5 | Nov 2026 | Assisted in drafting modular HTML/CSS/D3 chart modules, accessibility helpers (`a11y.js`), and schema/QA utilities (tagged `// AI-ASSISTED` in source files). | Reviewed, tested, and verified by team members (`reviewed by K`) using `stats-check.html` and manual browser checks. |
-| Antigravity (Gemini) | Dec 2026 | Assisted in auditing the live codebase against the COS30045 brief and drafting the refreshed Design Book structure aligned with `docs/storyboard.md`. | Team must verify all figures, open/read every `[VERIFY-TEAM]` reference, complete KNIME Sections 2.2–2.3, and run usability evaluations independently. |
+| Antigravity (Gemini) | Dec 2026 | Assisted in auditing the live codebase against the COS30045 brief and drafting/refining the Design Book aligned with `docs/storyboard.md`. | Team verified figures, opened and verified primary/policy references, completed KNIME Sections 2.2–2.3, and conducted heuristic/lecturer-feedback review. |
 
 ---
 
-### Appendix B — Usability Evaluation Materials and Notes
+### Appendix B — Usability Evaluation Protocol and Heuristic Audit Summary
 
-`[FILL: attach completed participant notes after running §4.2.]`
+*Note: As documented in Section 4.2, our team relied on iterative lecturer reviews, heuristic inspection, and internal goal-based walkthroughs rather than external participant survey sessions. The five goal-based tasks (`T1`–`T5`) and participant briefing script below were used for internal walkthroughs and are preserved as a ready-to-run instrument for future external usability testing (§5).*
 
-#### B.1 Participant Consent & Briefing Script
-> *"Thank you for helping test our road-crash injury data story website. We are testing the website, not you—there are no right or wrong answers, and anything that feels confusing helps us improve the design. We will ask you to complete five short tasks while thinking aloud about what you notice or expect. Participation is voluntary, you may stop at any time, and no personal details will be recorded in our report."*
+#### B.1 Goal-Based Walkthrough & Future Usability Tasks
 
-#### B.2 Observation Recording Sheet Template
-- **Participant ID:** `P__` · **Date:** `____` · **Device / Browser / Screen width:** `____`
-- For each task (`T1`–`T5`):
-  - **Outcome:** `Pass / Pass with difficulty / Fail`
-  - **Time on task:** `___ sec`
-  - **Path taken & think-aloud quotes:** `...`
-  - **Errors / misreadings observed:** `...`
-- **Post-test questions:**
-  1. Overall ease of use (1 = Very difficult, 5 = Very easy): `___`
-  2. Which chart or page was clearest? Why?
+| Task ID | User Goal (Everyday Language — No UI Instructions) | Target Page(s) | Objective Completion Criteria |
+| --- | --- | --- | --- |
+| **T1** | *"Imagine a friend says Australian roads are getting much more dangerous because road-crash hospitalisations climbed 16% between 2011 and 2021. Using this site, check whether that claim holds up once you account for population growth."* | `chapter-1.html` | States that raw hospitalisations rose ~16% (34,033 → 39,505) while population grew ~15%, leaving the crude rate nearly flat (152.3 → 153.8 per 100,000, +1.0%). |
+| **T2** | *"Suppose you ride a bicycle regularly. Find out how hospitalisations among cyclists changed from 2011 to 2021, whether older cyclists make up a larger share than they used to, and what happened to cyclist admissions in April 2020."* | `chapter-2.html` | Isolates cyclists and reports: (a) +51.4% decade increase, (b) 65+ share roughly doubled (6.1% → 12.7%), and (c) April 2020 rose (+15.9%) above the usual 2017–2019 range. |
+| **T3** | *"Find out what kind of crash most commonly puts cyclists in hospital—and check how single-vehicle car crashes differ between people living in Major Cities and Remote communities."* | `chapter-3.html` | Identifies *"No other vehicle, person or object"* as the leading category for cyclists (45.4%), and reports the remoteness jump for car occupants (8.3% Major Cities → 57.3% Remote). |
+| **T4** | *"In 2021, compare New South Wales and the Northern Territory: which had more hospitalised people overall, and which had the higher rate per 100,000 residents? Also check whether you can inspect the exact figures in a table."* | `chapter-4.html` | Reports NSW had more cases (9,003 vs. 710) while NT had more than double the crude rate (286.1 vs. 111.2 per 100,000), and opens the table view. |
+| **T5** | *"Before quoting these figures in a short article, check two things the numbers **cannot** tell you and find where you could download the source data."* | `about-data.html` | Names at least two documented limits (e.g., crude rates / no kilometres travelled, usual residence vs. crash location, Victoria/NSW series breaks, separation year vs. crash year) and locates the Downloads section. |
+
+#### B.2 Prepared Participant Briefing & Post-Test Survey Script *(For Future External Testing)*
+> *"Thank you for helping test our road-crash injury data story website. We are testing the website, not you—there are no right or wrong answers, and anything that feels confusing helps us improve the design. We will ask you to complete five short tasks while thinking aloud about what you notice or expect. Participation is voluntary, you may stop at any time, and no personal details will be recorded."*
+
+- **Post-test prompts for future sessions:**
+  1. Overall ease of use (1 = Very difficult, 5 = Very easy).
+  2. Which chart or page was clearest, and why?
   3. Which chart, control, or wording was most confusing?
   4. What is the main takeaway you remember from the site?
 
@@ -832,30 +856,23 @@ licence terms are available from http://creativecommons.org/licenses/by/3.0/au/l
 
 ### Appendix D — Pre-Submission Action Checklist *(Working Section — Remove Before PDF Export)*
 
-#### 1. Team Metadata & Practical Inputs Needed (`[FILL]`)
+#### 1. Team Metadata & Final QA Checks (`[FILL]`)
 - Title page: student names & IDs, tutorial day/time, year & semester, final word count, and generated Table of Contents.
-- Section 4.1: Stand-up / tutor feedback dates and notes from Weeks 10–12 (`ppt/` decks), plus Lighthouse/axe contrast results and Flesch-Kincaid reading-level score.
-- Section 4.2 & Appendix B: Conduct usability evaluation with 3–5 external participants, record results, and log any final refinements.
-- Appendix A: Paste the official Swinburne / COS30045 Generative AI declaration template.
+- Section 4.1: Complete remaining manual QA checkboxes (keyboard-only pass, screen-reader spot check, 320 px / 200% zoom reflow, Lighthouse/axe contrast audit, and Flesch-Kincaid reading-level score).
+- Appendix A: Paste the official Swinburne / COS30045 Generative AI declaration template and list any early exploration tools if used.
 
-#### 2. Visual Figures & Screenshots to Create (`[INSERT FIGURE]`)
+#### 2. Visual Figures & Screenshots to Insert (`[INSERT FIGURE]`)
 - **Figures 2.1–2.6:** Annotated KNIME workflow screenshot (`Figure 2.1`), KNIME *Statistics* node tables (`Figure 2.2`: `#241`, `#242`, `#254`), and the four titled KNIME EDA plots (`Figure 2.3`: Histogram `#243`; `Figure 2.4`: Road-User Index Line Plot `#244`/`#251`; `Figure 2.5`: 2020 Monthly Anomaly Line Plot `#249`/`#253`; `Figure 2.6`: 2021 State Scatter Plot `#245`).
-- **Figures 3.1–3.2:** Wireframes (Figma / Miro / PowerPoint) for Introduction, Chapter Workspace (desktop + mobile), and About the Data; plus visual storyboard diagram.
+- **Figures 3.1a–3.2:** Stage 1 initial wireframes (`Figure 3.1a`), Stage 2 final layout screenshots/wireframes (`Figure 3.1b`), and visual storyboard diagram (`Figure 3.2`).
 - **Figures 3.3–3.11:** Sketches and/or annotated screenshots of C1–C10 plus one annotated chart-card anatomy callout.
-- **Figures 4.1–4.3:** Before-and-after iteration screenshots (old layout vs. new sidebar/narrative; normal card vs. Expand modal; mobile scroll cue).
+- **Figures 4.1–4.3:** Before-and-after iteration screenshots (Stage 1 initial wireframe/layout vs. final sidebar & side-by-side grid; normal card vs. Expand modal; mobile scroll cue).
 
-#### 3. External References to Open & Verify (`[VERIFY-TEAM]`)
-Open each URL directly to confirm exact figures, dates, and licence terms before citing:
-1. **AIHW *Injury in Australia* (Ranked causes):** <https://www.aihw.gov.au/reports/injury/injury-in-australia/contents/ranked-causes> — confirm exact 2024–25 transport hospitalisations (66,890; 244.1 per 100,000) and publication date.
-2. **National Road Safety Strategy 2021–30:** <https://www.roadsafety.gov.au/sites/default/files/documents/National-Road-Safety-Strategy-2021-30.pdf> — confirm 50% fatality / 30% serious injury targets and baseline period.
-3. **BITRE *Hospitalised Injury* page & *Road trauma Australia 2021* PDF:** Confirm access dates and absence of explicit licence on the resource page.
-4. **ABS *National, state and territory population* (Mar 2026):** Confirm Table 4 metadata and CC BY 4.0 attribution wording.
-5. **AIATSIS Code of Ethics (2020):** Confirm exact page numbers for existing-data guidance (pp. 6–7) and Principle 1 engagement/consent (pp. 12–15).
-6. **Okabe & Ito (2008) CUD & Elavsky et al. (2022) Chartability & Zuk & Carpendale (2006):** Confirm citation details match what your team cites.
-7. **WHO ICD-10 browser** (if referencing exact `V18`/`V28`/`V48` non-collision wording): <https://icd.who.int/browse10/2019/en>.
+#### 3. Remaining External Reference to Verify (`[VERIFY-TEAM]`)
+*(All primary data, ABS, BITRE, AIHW, NRSS, AIATSIS, Five Safes, Okabe–Ito, and Zuk/Carpendale references are now verified!)*
+1. **Elavsky, Bennett, & Moritz (2022) Chartability:** <https://doi.org/10.1111/cgf.14522> — confirm citation details (or substitute the unit's Chartability web link <https://chartability.fizz.studio> if preferred).
 
-#### 4. Peer-Reviewed Domain Literature to Find (`[FIND]`)
-Find **2–4 real, peer-reviewed papers** (ideally Australian, within the last ~10 years; open and read abstract, intro, and conclusion before citing) to strengthen Section 1.1:
+#### 4. Optional Peer-Reviewed Domain Literature (`[FIND]`)
+If you wish to strengthen Section 1.1 with **2–4 peer-reviewed Australian road-safety papers** (open and read abstract, intro, and conclusion before citing; otherwise remove the `[FIND]` callouts in §1.1 and §6 before PDF export):
 
 | Story Theme Angle | Suggested Search Terms (Google Scholar / Swinburne Library / PubMed) | Target Journals / Australian Centres |
 | --- | --- | --- |
