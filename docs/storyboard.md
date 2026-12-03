@@ -29,7 +29,7 @@ Every page peels back one more headline assumption and hands an unanswered quest
 5. **Chapter 4 (`chapter-4.html`) — 4. Where does it hit hardest?**
    - **The headline assumption:** Australia’s most populous states (New South Wales, Victoria, and Queensland) record the biggest case counts, so they look like the hardest-hit places.
    - **What lies underneath:** Adjusting for population flips the map. Per 100,000 residents, smaller jurisdictions with large regional and remote communities stand out sharply: in `2021`, the Northern Territory recorded `286.1` hospitalisations per 100,000 residents—more than double New South Wales (`111.2`)—a gap that persisted across the decade.
-   - **Conclusion (`Bringing the story together`):** Pulls all four "headline vs. underneath" findings back into one synthesis, then lands on a clear takeaway for everyday readers: reducing serious road trauma means looking beyond annual death counts and two-car collisions toward single-vehicle rider safety, an ageing road-user population, and the realities of regional and remote roads—before pointing readers to `About the data`.
+   - **Conclusion (`Bringing the story together`):** Pulls all four "headline vs. underneath" findings back into one synthesis, then closes with a single data-grounded **"What this means in practice"** block tailored to everyday road users, journalists/researchers, and road planners—before pointing readers to `About the data`.
 
 ---
 

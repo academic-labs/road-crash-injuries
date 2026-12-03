@@ -654,12 +654,15 @@ main > .container > .intro-actions { justify-content: center; }
   margin-bottom: var(--space-1);
 }
 .conclusion-item p { margin: 0; font-size: 0.9375rem; }
-.story-conclusion__closing {
-  margin: var(--space-4) 0 0;
+.conclusion-practice {
+  margin-top: var(--space-5);
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
-  max-width: var(--prose-max);
 }
+.conclusion-practice h3 { margin-bottom: var(--space-3); }
+.conclusion-practice ul { margin-bottom: 0; padding-inline-start: 1.25rem; }
+.conclusion-practice li { margin-bottom: var(--space-2); }
+.conclusion-practice li:last-child { margin-bottom: 0; }
 
 .chapter-nav {
   display: flex;
